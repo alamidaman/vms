@@ -513,6 +513,7 @@
           'Total bayaran lebih (All - 80) = RM' +
           Number(totalExtraPayment).toFixed(0)
         );
+        lines.push('Jumlah unit = ' + filtered.length);
       }
 
       output.value = lines.join('\n');
