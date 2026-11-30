@@ -295,72 +295,61 @@
         }
 
         .resident-info {
-            margin-bottom: 16px;
-            padding: 14px 16px;
+            margin-bottom: 18px;
+            padding: 18px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .resident-title {
+            margin: 0 0 14px;
+            color: var(--navy);
+            font-size: 15px;
+            letter-spacing: .3px;
+        }
+
+        .resident-meta {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .resident-meta strong {
+            color: var(--navy);
+        }
+
+        .vehicle-category {
+            margin-top: 15px;
+            padding: 13px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
             background: #f8fafc;
         }
 
-        .resident-info strong {
-            display: block;
-            color: var(--navy);
-            margin-bottom: 5px;
-        }
-
-        .resident-info span {
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-        }
-
-        table {
-            width: 100%;
-            min-width: 620px;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        th, td {
-            padding: 13px 14px;
-            text-align: left;
-            border-bottom: 1px solid #edf0f4;
-        }
-
-        th {
-            background: #eaf2fa;
-            color: var(--navy);
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        tbody tr:last-child td { border-bottom: 0; }
-
-        .plate {
-            color: var(--navy);
-            font-weight: bold;
-            letter-spacing: .4px;
-            white-space: nowrap;
-        }
-
-        .category {
-            display: inline-block;
-            padding: 5px 8px;
-            border-radius: 6px;
-            background: #edf4fb;
+        .vehicle-category h4 {
+            margin: 0 0 10px;
             color: var(--blue);
-            font-size: 11px;
-            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: .4px;
+        }
+
+        .vehicle-line {
+            margin: 7px 0;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .vehicle-line strong {
+            color: var(--navy);
         }
 
         .empty {
-            padding: 25px 12px;
+            padding: 20px 12px;
             text-align: center;
             color: var(--muted);
             line-height: 1.7;
@@ -516,20 +505,6 @@
             </div>
 
             <div id="residentInfo"></div>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Bil.</th>
-                            <th>Kategori</th>
-                            <th>Jenis Kenderaan</th>
-                            <th>No. Plate</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recordsBody"></tbody>
-                </table>
-            </div>
         </section>
 
     </main>
@@ -551,7 +526,6 @@
         const searchButton = document.getElementById('searchButton');
         const statusBox = document.getElementById('status');
         const resultsPanel = document.getElementById('resultsPanel');
-        const recordsBody = document.getElementById('recordsBody');
         const residentInfo = document.getElementById('residentInfo');
         const recordCount = document.getElementById('recordCount');
 
@@ -608,23 +582,94 @@
 
         function clearResults() {
             resultsPanel.classList.remove('show');
-            recordsBody.replaceChildren();
             residentInfo.replaceChildren();
             recordCount.textContent = '0 rekod';
         }
 
-        function addResidentInfo(resident) {
+        function createTextElement(tagName, className, text) {
+            const element = document.createElement(tagName);
+            if (className) element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function isExtraCategory(category) {
+            return String(category || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[\\s_-]+/g, '')
+                .includes('extra');
+        }
+
+        function renderVehicleCategory(container, title, records) {
+            const section = document.createElement('div');
+            section.className = 'vehicle-category';
+
+            section.appendChild(createTextElement('h4', '', title));
+
+            if (!records.length) {
+                section.appendChild(
+                    createTextElement('p', 'vehicle-line', 'Tiada kenderaan.')
+                );
+            } else {
+                records.forEach(function (record, index) {
+                    const vehicleType = String(record.vehicleType || 'Kenderaan').trim();
+                    const plate = String(record.plate || '—').trim();
+
+                    const line = document.createElement('p');
+                    line.className = 'vehicle-line';
+
+                    const label = document.createElement('strong');
+                    label.textContent = 'Kenderaan ' + (index + 1) + ': ';
+
+                    line.append(
+                        label,
+                        document.createTextNode(vehicleType + ' - ' + plate)
+                    );
+
+                    section.appendChild(line);
+                });
+            }
+
+            container.appendChild(section);
+        }
+
+        function renderResidentVehicles(resident, records) {
             const box = document.createElement('div');
             box.className = 'resident-info';
 
-            const name = document.createElement('strong');
-            name.textContent = resident.name || 'Penduduk';
+            box.appendChild(
+                createTextElement('h4', 'resident-title', 'SENARAI TERKINI KENDERAAN')
+            );
 
-            const unit = document.createElement('span');
-            unit.textContent = 'Unit Rumah: ' + (resident.unit || '—');
+            const meta = document.createElement('div');
+            meta.className = 'resident-meta';
 
-            box.append(name, unit);
-            residentInfo.appendChild(box);
+            const unitLine = document.createElement('div');
+            const unitLabel = document.createElement('strong');
+            unitLabel.textContent = 'Unit Rumah: ';
+            unitLine.append(unitLabel, document.createTextNode(resident.unit || '—'));
+
+            const nameLine = document.createElement('div');
+            const nameLabel = document.createElement('strong');
+            nameLabel.textContent = 'Nama Penduduk: ';
+            nameLine.append(nameLabel, document.createTextNode(resident.name || '—'));
+
+            meta.append(unitLine, nameLine);
+            box.appendChild(meta);
+
+            const mainVehicles = records.filter(function (record) {
+                return !isExtraCategory(record.category);
+            });
+
+            const extraVehicles = records.filter(function (record) {
+                return isExtraCategory(record.category);
+            });
+
+            renderVehicleCategory(box, 'KENDERAAN UTAMA', mainVehicles);
+            renderVehicleCategory(box, 'KENDERAAN EXTRA', extraVehicles);
+
+            return box;
         }
 
         function renderRecords(data) {
@@ -633,39 +678,38 @@
             const residents = Array.isArray(data.residents) ? data.residents : [];
             const records = Array.isArray(data.records) ? data.records : [];
 
-            residents.forEach(addResidentInfo);
+            const sortedResidents = residents.slice().sort(function (a, b) {
+                return String(a.unit || '').localeCompare(
+                    String(b.unit || ''),
+                    undefined,
+                    { numeric: true, sensitivity: 'base' }
+                );
+            });
 
-            if (!records.length) {
-                const row = document.createElement('tr');
-                const cell = document.createElement('td');
-                cell.colSpan = 4;
-                cell.className = 'empty';
-                cell.textContent = 'Tiada nombor plat berdaftar ditemui untuk e-mel ini.';
-                row.appendChild(cell);
-                recordsBody.appendChild(row);
-            } else {
-                records.forEach(function (record, index) {
-                    const row = document.createElement('tr');
+            sortedResidents.forEach(function (resident) {
+                const unitKey = String(resident.unit || '').trim().toUpperCase();
 
-                    const numberCell = document.createElement('td');
-                    numberCell.textContent = String(index + 1);
+                const residentRecords = records
+                    .filter(function (record) {
+                        return String(record.unit || '').trim().toUpperCase() === unitKey;
+                    })
+                    .sort(function (a, b) {
+                        return Number(a.no || 0) - Number(b.no || 0);
+                    });
 
-                    const categoryCell = document.createElement('td');
-                    const category = document.createElement('span');
-                    category.className = 'category';
-                    category.textContent = record.category || '—';
-                    categoryCell.appendChild(category);
+                residentInfo.appendChild(
+                    renderResidentVehicles(resident, residentRecords)
+                );
+            });
 
-                    const typeCell = document.createElement('td');
-                    typeCell.textContent = record.vehicleType || '—';
-
-                    const plateCell = document.createElement('td');
-                    plateCell.className = 'plate';
-                    plateCell.textContent = record.plate || '—';
-
-                    row.append(numberCell, categoryCell, typeCell, plateCell);
-                    recordsBody.appendChild(row);
-                });
+            if (!sortedResidents.length) {
+                residentInfo.appendChild(
+                    createTextElement(
+                        'p',
+                        'empty',
+                        'Tiada maklumat penduduk ditemui.'
+                    )
+                );
             }
 
             recordCount.textContent = records.length + ' rekod';
