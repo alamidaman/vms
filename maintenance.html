@@ -351,7 +351,7 @@
      * Bina baris WhatsApp menggunakan asterisk (*) untuk bold.
      * Format: *B-01-01* | TT | 2X | 1P | *RM120* |
      */
-    function createLine(record) {
+    function createLine(record, removeTrailingPipe = false) {
       const unit = String(record.unit || '').trim();
       const residentName = String(record.name || '').trim();
       const isVacant = !residentName || residentName.toLowerCase() === 'rumah kosong';
@@ -379,7 +379,7 @@
       if (parkingCount > 0) parts.push(parkingCount + 'P');
 
       parts.push('RM' + Number(total).toFixed(0));
-      return parts.join(' | ') + ' |';
+      return parts.join(' | ') + (removeTrailingPipe ? '' : ' |');
     }
 
     function sortUnits(a, b) {
@@ -474,7 +474,7 @@
       filtered.sort(sortUnits);
 
       const selectionLabel = selection === 'ALL_EXTRA_FEE'
-        ? 'ALL EXTRA FEE (> RM80)'
+        ? 'Senarai Unit dengan Yuran Melebihi RM80'
         : selection;
 
       const lines = [
@@ -489,7 +489,9 @@
           ? 'Tiada unit dengan bayaran maintenance melebihi RM80.'
           : 'Tiada rekod penduduk untuk blok ini.');
       } else {
-        filtered.forEach(record => lines.push(createLine(record)));
+        filtered.forEach(record => {
+          lines.push(createLine(record, selection === 'ALL_EXTRA_FEE'));
+        });
       }
 
       output.value = lines.join('\n');
