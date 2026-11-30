@@ -639,23 +639,18 @@
             box.className = 'resident-info';
 
             box.appendChild(
-                createTextElement('h4', 'resident-title', 'SENARAI TERKINI KENDERAAN')
+                createTextElement('h4', 'resident-title', resident.unit || 'UNIT RUMAH')
             );
 
             const meta = document.createElement('div');
             meta.className = 'resident-meta';
-
-            const unitLine = document.createElement('div');
-            const unitLabel = document.createElement('strong');
-            unitLabel.textContent = 'Unit Rumah: ';
-            unitLine.append(unitLabel, document.createTextNode(resident.unit || '—'));
 
             const nameLine = document.createElement('div');
             const nameLabel = document.createElement('strong');
             nameLabel.textContent = 'Nama Penduduk: ';
             nameLine.append(nameLabel, document.createTextNode(resident.name || '—'));
 
-            meta.append(unitLine, nameLine);
+            meta.append(nameLine);
             box.appendChild(meta);
 
             const mainVehicles = records.filter(function (record) {
