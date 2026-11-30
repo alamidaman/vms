@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -335,6 +334,20 @@
     }
 
     /**
+     * Kira jumlah maintenance termasuk semua caj tambahan.
+     */
+    function calculateMaintenanceTotal(record) {
+      const extraVehicles = Math.max(0, Number(record.extraVehicles || 0));
+      const parkingCount = Math.max(0, Number(record.parkingCount || 0));
+      const additionalPayment = Math.max(0, Number(record.additionalPayment || 0));
+
+      return BASE_MAINTENANCE +
+        extraVehicles * VEHICLE_EXTRA_CHARGE +
+        parkingCount * PARKING_CHARGE +
+        additionalPayment;
+    }
+
+    /**
      * Bina baris WhatsApp menggunakan asterisk (*) untuk bold.
      * Format: *B-01-01* | TT | 2X | 1P | *RM120* |
      */
@@ -404,6 +417,12 @@
       const selected = blockInput.value;
       blockInput.replaceChildren();
 
+      // Pilihan khas untuk memaparkan semua unit yang membayar lebih RM80.
+      const extraFeeOption = document.createElement('option');
+      extraFeeOption.value = 'ALL_EXTRA_FEE';
+      extraFeeOption.textContent = 'All Extra Fee';
+      blockInput.appendChild(extraFeeOption);
+
       const blocks = [];
       for (let i = 1; i <= 3; i++) blocks.push('Blok ' + String(i).padStart(2, '0'));
       blocks.push('Blok 3A');
@@ -418,7 +437,7 @@
         blockInput.appendChild(option);
       });
 
-      if (selected && blocks.includes(selected)) {
+      if (selected === 'ALL_EXTRA_FEE' || blocks.includes(selected)) {
         blockInput.value = selected;
       } else {
         blockInput.value = 'Blok 01';
@@ -429,22 +448,46 @@
      * Jana output dari rekod terkini.
      */
     function renderRecords(records) {
-      const block = blockInput.value;
+      const selection = blockInput.value;
       const current = getCurrentMonthYear();
 
-      const filtered = (Array.isArray(records) ? records : [])
-        .filter(record => getBlockFromUnit(record.unit) === block)
-        .sort(sortUnits);
+      let filtered = (Array.isArray(records) ? records : []);
+
+      if (selection === 'ALL_EXTRA_FEE') {
+        filtered = filtered.filter(record => {
+          const residentName = String(record.name || '').trim();
+
+          // Tidak masukkan rumah kosong dalam senarai All Extra Fee.
+          if (!residentName || residentName.toLowerCase() === 'rumah kosong') {
+            return false;
+          }
+
+          // Paparkan semua blok yang jumlah maintenance melebihi RM80.
+          return calculateMaintenanceTotal(record) > BASE_MAINTENANCE;
+        });
+      } else {
+        filtered = filtered.filter(record =>
+          getBlockFromUnit(record.unit) === selection
+        );
+      }
+
+      filtered.sort(sortUnits);
+
+      const selectionLabel = selection === 'ALL_EXTRA_FEE'
+        ? 'ALL EXTRA FEE (> RM80)'
+        : selection;
 
       const lines = [
         '*REKOD BAYARAN MAINTENANCE*',
         'Bulan: *' + current.month + ' ' + current.year + '*',
-        '*' + block + '*',
+        '*' + selectionLabel + '*',
         ''
       ];
 
       if (!filtered.length) {
-        lines.push('Tiada rekod penduduk untuk blok ini.');
+        lines.push(selection === 'ALL_EXTRA_FEE'
+          ? 'Tiada unit dengan bayaran maintenance melebihi RM80.'
+          : 'Tiada rekod penduduk untuk blok ini.');
       } else {
         filtered.forEach(record => lines.push(createLine(record)));
       }
@@ -598,7 +641,10 @@
 
     blockInput.addEventListener('change', function() {
       output.value = '';
-      statusBox.textContent = 'Blok dipilih: ' + blockInput.value +
+      const selectionLabel = blockInput.value === 'ALL_EXTRA_FEE'
+        ? 'All Extra Fee'
+        : blockInput.value;
+      statusBox.textContent = 'Pilihan: ' + selectionLabel +
         '. Klik Jana Rekod untuk memaparkan rekod.';
     });
 
