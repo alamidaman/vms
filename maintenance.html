@@ -287,24 +287,25 @@
     let allRecords = [];
 
     /**
-     * Bulan semasa menggunakan timezone Malaysia.
+     * Bulan kutipan menggunakan timezone Malaysia.
+     * Jika tarikh melebihi 20hb, gunakan bulan berikutnya.
      */
     function getCurrentMonthYear() {
       const now = new Date();
 
       const monthNames = [
-        'Januari',
-        'Februari',
-        'Mac',
+        'January',
+        'February',
+        'March',
         'April',
-        'Mei',
-        'Jun',
-        'Julai',
-        'Ogos',
+        'May',
+        'June',
+        'July',
+        'August',
         'September',
-        'Oktober',
+        'October',
         'November',
-        'Disember'
+        'December'
       ];
 
       const malaysiaDate = new Date(
@@ -313,6 +314,11 @@
         })
       );
 
+      // Selepas 20hb, rekod bayaran menggunakan bulan berikutnya.
+      if (malaysiaDate.getDate() > 20) {
+        malaysiaDate.setMonth(malaysiaDate.getMonth() + 1);
+      }
+
       return {
         month: monthNames[malaysiaDate.getMonth()],
         year: malaysiaDate.getFullYear()
@@ -320,10 +326,8 @@
     }
 
     function updateCurrentMonth() {
-      const current = getCurrentMonthYear();
-
-      currentMonthInput.value =
-        current.month + ' ' + current.year;
+      // Paparan input kekal sebagai "Semasa".
+      currentMonthInput.value = 'Semasa';
     }
 
     /**
@@ -492,6 +496,23 @@
         filtered.forEach(record => {
           lines.push(createLine(record, selection === 'ALL_EXTRA_FEE'));
         });
+      }
+
+      // Paparkan jumlah lebihan berbanding maintenance asas RM80
+      // hanya apabila pilihan All Extra Fee digunakan.
+      if (selection === 'ALL_EXTRA_FEE') {
+        const totalExtraPayment = filtered.reduce((sum, record) => {
+          return sum + Math.max(
+            0,
+            calculateMaintenanceTotal(record) - BASE_MAINTENANCE
+          );
+        }, 0);
+
+        lines.push('');
+        lines.push(
+          'Total bayaran lebih (All - 80) = RM' +
+          Number(totalExtraPayment).toFixed(0)
+        );
       }
 
       output.value = lines.join('\n');
