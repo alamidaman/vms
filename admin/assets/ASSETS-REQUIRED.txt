@@ -1,4 +1,0 @@
-Letakkan fail imej asal di dalam folder ini:
-- logo.png
-- banner.jpg
-Fail ini tidak termasuk dalam bahan yang tersedia semasa penjanaan.
