@@ -46,6 +46,7 @@
         button { border: 0; border-radius: 8px; padding: 12px 18px; background: var(--blue); color: white; font-size: 13px; font-weight: bold; cursor: pointer; }
         button:disabled { opacity: .55; cursor: wait; }
         .btn-green { background: var(--green); }
+        .btn-orange { background: #d97706; color: #fff; }
         .btn-light { background: #e8eef5; color: var(--navy); }
         .btn-red { background: var(--red); }
         .status-message { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
@@ -61,7 +62,7 @@
         .badge.paid, .badge.valid { background: #e2f5e9; color: #187044; }
         .badge.temp { background: #fff0d5; color: #895900; }
         .badge.not-paid { background: #fee4e2; color: #b42318; }
-        .actions { display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: nowrap; min-width: 150px; }
+        .actions { display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: nowrap; min-width: 235px; }
         .actions button, .edit-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 8px 12px; border-radius: 7px; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; box-shadow: 0 2px 4px rgba(16,45,77,.12); transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
         .edit-btn { background: #245a91; color: #fff; }
         .edit-btn:hover { background: #194574; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(36,90,145,.22); }
@@ -218,7 +219,7 @@ function renderPage(){
  if(currentPage>totalPages)currentPage=totalPages;
  const start=(currentPage-1)*PAGE_SIZE;
  const pageRecords=records.slice(start,start+PAGE_SIZE);
- $('rows').innerHTML=pageRecords.length?pageRecords.map(r=>`<tr><td><b>${esc(r.unit)}</b></td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.category)}</td><td>${esc(r.vehicleType)}</td><td><b>${esc(r.plate)}</b></td><td>${esc(r.no)}</td><td><div class="actions"><button class="edit-btn" data-edit="${r.row}">EDIT</button><button class="btn-red" data-del="${r.row}">PADAM</button></div></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tiada rekod kenderaan ditemui.</td></tr>';
+ $('rows').innerHTML=pageRecords.length?pageRecords.map(r=>`<tr><td><b>${esc(r.unit)}</b></td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.category)}</td><td>${esc(r.vehicleType)}</td><td><b>${esc(r.plate)}</b>${r.blockStatus==='BLOCKED'?' <span class="badge not-paid">BLOCKED</span>':''}</td><td>${esc(r.no)}</td><td><div class="actions"><button class="edit-btn" data-edit="${r.row}">EDIT</button><button class="${r.blockStatus==='BLOCKED'?'btn-green':'btn-orange'}" data-block="${r.row}">${r.blockStatus==='BLOCKED'?'UNBLOCK':'BLOCK'}</button><button class="btn-red" data-del="${r.row}">PADAM</button></div></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tiada rekod kenderaan ditemui.</td></tr>';
  $('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod (${PAGE_SIZE} rekod setiap halaman).`:'0 rekod ditemui';
  const pagination=$('pagination');
  if(totalPages<=1){pagination.innerHTML='';return;}
@@ -258,7 +259,45 @@ async function submit(e){e.preventDefault();clear('formStatus');const p={unit:$(
 async function del(row){const r=records.find(x=>Number(x.row)===Number(row));if(!r||!confirm(`Padam ${r.plate} untuk ${r.unit}?`))return;try{const x=await api('delete',{row});if(!x.success)throw Error(x.message);message(x.message);await loadUnits();await search();}catch(e){message(e.message,'error')}}
 $('searchForm').onsubmit=e=>{e.preventDefault();search().catch(err=>message(err.message,'error'));};$('reset').onclick=()=>{$('q').value='';$('whatsappPanel').style.display='none';$('whatsappSummary').value='';$('summaryStatus').textContent='';search().catch(e=>message(e.message,'error'));};$('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText($('whatsappSummary').value);$('summaryStatus').textContent='Ringkasan berjaya disalin. Boleh paste ke WhatsApp.';$('summaryStatus').className='status-message success';}catch(e){$('whatsappSummary').focus();$('whatsappSummary').select();$('summaryStatus').textContent='Clipboard tidak dapat diakses. Teks telah dipilih; tekan Ctrl+C untuk salin.';$('summaryStatus').className='status-message error';}};$('add').onclick=()=>open('add');$('close').onclick=close;$('cancel').onclick=close;$('modal').onclick=e=>{if(e.target===$('modal'))close();};$('form').onsubmit=submit;
 $('pagination').onclick=e=>{const button=e.target.closest('[data-page]');if(!button||button.disabled)return;const page=Number(button.dataset.page);if(!Number.isInteger(page)||page<1||page>Math.ceil(records.length/PAGE_SIZE))return;currentPage=page;renderPage();};
-$('rows').onclick=e=>{const a=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]');if(a){const r=records.find(x=>Number(x.row)===Number(a.dataset.edit));if(r)open('edit',r);}if(d)del(d.dataset.del);};
+$('rows').onclick=async e=>{
+  const a=e.target.closest('[data-edit]');
+  const b=e.target.closest('[data-block]');
+  const d=e.target.closest('[data-del]');
+
+  if(a){
+    const r=records.find(x=>Number(x.row)===Number(a.dataset.edit));
+    if(r)open('edit',r);
+    return;
+  }
+
+  if(b){
+    const r=records.find(x=>Number(x.row)===Number(b.dataset.block));
+    if(!r)return;
+
+    const isBlocked=r.blockStatus==='BLOCKED';
+    const confirmed=confirm(
+      isBlocked
+        ? `Batalkan sekatan No. Plate ${r.plate} untuk ${r.unit}?`
+        : `Sekat No. Plate ${r.plate} untuk ${r.unit}?`
+    );
+    if(!confirmed)return;
+
+    b.disabled=true;
+    try{
+      const result=await api(isBlocked?'unblock':'block',{row:r.row});
+      if(!result.success)throw Error(result.message||'Tindakan gagal.');
+      message(result.message);
+      await search();
+    }catch(error){
+      message(error.message,'error');
+    }finally{
+      b.disabled=false;
+    }
+    return;
+  }
+
+  if(d)del(d.dataset.del);
+};
 $('logout').onclick=async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);};
 (async()=>{try{if(!API_URL||API_URL.startsWith('GANTIKAN_'))throw Error('Tetapkan API_URL deployment backend kenderaan.');const s=await loginCheck();if(!s.success||!s.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}message('Sesi sah. Memuatkan data kenderaan...');await loadUnits();await search();}catch(e){message(e.message,'error');$('count').textContent='Gagal memuatkan data';$('rows').innerHTML='<tr><td colspan="8" class="empty">'+esc(e.message)+'</td></tr>';}})();
 })();
