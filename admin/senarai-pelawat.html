@@ -102,11 +102,10 @@ function render(){
    $('rows').innerHTML=items.length?items.map(r=>{
      const status=String(r.status||'').trim().toUpperCase();
      const statusClass=status==='VALID'?'status-valid':status==='REJECTED'?'status-rejected':'status-unknown';
-     const inKey=localInKey(r);
-    const markedIn=isMarkedIn(r);
+     const markedIn=isMarkedIn(r);
     const inButton=markedIn
       ? '<span class="btn-in is-in">IN ✓</span>'
-      : `<button type="button" class="btn-in" data-mark-in="${esc(inKey)}">IN</button>`;
+      : `<button type="button" class="btn-in" data-mark-in="${esc(r.visitorId||'')}">IN</button>`;
     const rejectButton=r.visitorId
       ? `<a class="btn-view-license" style="background:var(--red)" href="https://alamidaman.github.io/vms/reject.html?visitorId=${encodeURIComponent(r.visitorId)}" target="_blank" rel="noopener noreferrer">REJECT</a>`
       : '';
