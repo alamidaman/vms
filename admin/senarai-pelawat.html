@@ -67,10 +67,10 @@ function setFilterFields(){const monthly=$('period').value==='monthly';$('dateGr
 function getDailyStatus(r){
  return String(r.inOut||'').trim().toUpperCase();
 }
-async function saveVisitorOut(r){
+async function saveVisitorStatus(r,status){
  if(!r.visitorId||!r.plate)throw Error('Visitor ID atau nombor plat tidak dijumpai.');
- const date=$('period').value==='daily' ? $('visitDate').value : dateLocal();
- return api('mark_out',{visitorId:r.visitorId,plate:r.plate,date});
+ const date=r.statusDate||($('period').value==='daily' ? $('visitDate').value : dateLocal());
+ return api(status==='IN'?'mark_in':'mark_out',{visitorId:r.visitorId,plate:r.plate,date});
 }
 function render(){
  const total=records.length,totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
@@ -105,11 +105,9 @@ function render(){
      const dailyStatus=getDailyStatus(r);
     const inButton=dailyStatus==='IN'
       ? '<span class="btn-in is-in">IN ✓</span>'
-      : dailyStatus==='OUT'
-        ? '<span class="status-badge status-unknown">OUT</span>'
-        : '<span class="status-badge status-unknown">—</span>';
+      : `<button type="button" class="btn-in" data-mark-status="IN" data-visitor-id="${esc(r.visitorId||'')}" data-plate="${esc(r.plate||'')}">IN</button>`;
     const outButton=dailyStatus==='IN'
-      ? `<button type="button" class="btn-out" data-mark-out="${esc(r.visitorId||'')}" data-plate="${esc(r.plate||'')}">OUT</button>`
+      ? `<button type="button" class="btn-out" data-mark-status="OUT" data-visitor-id="${esc(r.visitorId||'')}" data-plate="${esc(r.plate||'')}">OUT</button>`
       : '';
     const rejectButton=r.visitorId
       ? `<a class="btn-view-license" style="background:var(--red)" href="https://alamidaman.github.io/vms/reject.html?visitorId=${encodeURIComponent(r.visitorId)}" target="_blank" rel="noopener noreferrer">REJECT</a>`
@@ -152,21 +150,21 @@ async function loginCheck(){return jsonp(LOGIN_API_URL,{action:'api',task:'me'})
 $('period').onchange=setFilterFields;$('recordType').onchange=()=>{const type=$('recordType').value;$('q').placeholder=type==='delivery'?'Contoh: ABC1234 / J&T / Guard':type==='openhouse'?'Contoh: B-00-00 / Nama Tuan Rumah / OH ID':'Contoh: B-00-00 / ABC1234';search().catch(e=>message(e.message,'error'));};$('filterForm').onsubmit=e=>{e.preventDefault();search().catch(e=>message(e.message,'error'));};$('emailSearch').oninput=()=>{applyEmailFilter();currentPage=1;render();};
 $('reset').onclick=()=>{$('q').value='';$('emailSearch').value='';$('period').value='daily';$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();search().catch(e=>message(e.message,'error'));};
 $('rows').onclick=async e=>{
- const btn=e.target.closest('[data-mark-out]');
+ const btn=e.target.closest('[data-mark-status]');
  if(!btn)return;
- const visitorId=btn.dataset.markOut,plate=btn.dataset.plate;
+ const visitorId=btn.dataset.visitorId,plate=btn.dataset.plate,status=btn.dataset.markStatus;
  const record=allRecords.find(r=>String(r.visitorId||'')===String(visitorId)&&String(r.plate||'')===String(plate));
  if(!record){message('Rekod pelawat tidak dijumpai.','error');return;}
  btn.disabled=true;btn.textContent='SIMPAN...';
  try{
-   const result=await saveVisitorOut(record);
-   if(!result||!result.success)throw Error(result&&result.message?result.message:'Gagal menyimpan status OUT.');
-   record.inOut='OUT';
+   const result=await saveVisitorStatus(record,status);
+   if(!result||!result.success)throw Error(result&&result.message?result.message:'Gagal menyimpan status '+status+'.');
+   record.inOut=status;
    applyEmailFilter();render();
-   message(result.message||'Status OUT berjaya direkodkan.');
+   message(result.message||'Status '+status+' berjaya direkodkan.');
  }catch(err){
-   btn.disabled=false;btn.textContent='OUT';
-   message(err.message||'Gagal menyimpan status OUT.','error');
+   btn.disabled=false;btn.textContent=status;
+   message(err.message||'Gagal menyimpan status '+status+'.','error');
  }
 };
 $('pagination').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const p=Number(b.dataset.page);if(p<1||p>Math.ceil(records.length/PAGE_SIZE))return;currentPage=p;render();};
