@@ -5,678 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laporan Pemantauan Guard | Alam Idaman</title>
 <style>
-:root {
-  --navy:#102d4d;
-  --blue:#1769aa;
-  --bg:#f4f6f9;
-  --border:#e4e8ee;
-  --text:#253247;
-  --muted:#718096;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-}
-.header{background:var(--navy);color:white}
-.header-inner{max-width:1120px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:16px}
-.logo{width:66px;height:66px;object-fit:contain;background:white;padding:5px;border-radius:12px;flex-shrink:0}
-.brand h1{font-size:23px;margin:0 0 5px;letter-spacing:1px}
-.brand p{margin:0;color:#d6e4f2;font-size:13px;letter-spacing:.5px}
-.header-actions{margin-left:auto;display:flex;gap:10px}
-.header-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid rgba(255,255,255,.55);border-radius:10px;color:white;background:rgba(255,255,255,.1);font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap;gap:6px}
-.banner{position:relative;height:230px;overflow:hidden;background:#183c60}
-.banner img{width:100%;height:100%;object-fit:cover;display:block}
-.banner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(90deg,rgba(8,29,52,.76),rgba(8,29,52,.22))}
-.banner-content{color:white;max-width:760px}
-.banner-content h2{font-size:clamp(28px,4vw,43px);margin:0 0 12px}
-.banner-content p{font-size:15px;line-height:1.7;margin:0}
-.container{max-width:1120px;margin:auto;padding:32px 24px 45px}
-.panel{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:20px;
-  margin-bottom:18px;
-}
-.panel h2,.panel h3{margin:0 0 16px}
-.panel h2{font-size:18px}
-.panel h3{font-size:15px}
-.filters{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:13px;
-  align-items:end;
-}
-label{
-  display:block;
-  font-size:12px;
-  font-weight:bold;
-  margin-bottom:7px;
-}
-input,select{
-  width:100%;
-  height:42px;
-  border:1px solid #d8dee8;
-  border-radius:7px;
-  padding:0 11px;
-  font-size:14px;
-  background:white;
-  color:var(--text);
-}
-button{
-  border:0;
-  border-radius:7px;
-  padding:12px 17px;
-  cursor:pointer;
-  font-weight:bold;
-  font-size:12px;
-  background:var(--blue);
-  color:white;
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.btn-light{background:#edf1f5;color:#344054}
-.btn-green{background:#16834a}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.type-tabs{
-  display:flex;
-  gap:9px;
-  margin-bottom:18px;
-}
-.type-tabs button{
-  background:#edf1f5;
-  color:#46566b;
-  min-width:120px;
-}
-.type-tabs button.active{
-  background:var(--navy);
-  color:white;
-}
-.summary{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-}
-.stat{
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:16px;
-}
-.stat-label{font-size:12px;color:var(--muted)}
-.stat-value{font-size:27px;font-weight:bold;margin-top:7px}
-.filter-tabs{
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-bottom:16px;
-}
-.filter-tabs button{
-  background:#edf1f5;
-  color:#46566b;
-  padding:10px 14px;
-}
-.filter-tabs button.active{
-  background:var(--blue);
-  color:white;
-}
-.status{
-  display:inline-block;
-  border-radius:20px;
-  padding:5px 9px;
-  font-size:11px;
-  font-weight:bold;
-  background:#edf1f5;
-  color:#475467;
-}
-.status-VALID,.status-SCAN{
-  background:#e5f5eb;color:#137333;
-}
-.status-REJECTED,.status-EXPIRED{
-  background:#fde8e7;color:#b42318;
-}
-.table-wrap{overflow-x:auto}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:900px;
-  font-size:12px;
-}
-th{
-  background:#f1f4f8;
-  color:#475467;
-  text-align:left;
-  padding:12px 10px;
-  white-space:nowrap;
-}
-td{
-  padding:12px 10px;
-  border-bottom:1px solid #edf0f3;
-  white-space:nowrap;
-}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.status-message{
-  font-size:13px;
-  color:var(--muted);
-  margin-top:13px;
-}
-.status-message.error{color:#b42318}
-.status-message.success{color:#16834a}
-.pagination{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-top:18px;
-}
-.pagination button{
-  padding:9px 12px;
-}
-.pagination button.active{background:var(--navy)}
-.footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:23px 18px;font-size:12px;line-height:1.8}
-.footer strong{color:white}
-@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){
-  .header-inner{flex-wrap:wrap;padding:15px 16px}
-  .logo{width:54px;height:54px}
-  .brand h1{font-size:19px}
-  .brand p{font-size:10px}
-  .header-actions{width:100%;margin-left:0}
-  .header-btn{flex:1}
-  .banner{height:200px}
-  .container{padding:25px 13px 35px}
-  .panel{padding:15px}
-  .filters{grid-template-columns:1fr}
-  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:420px){
-  .filters{grid-template-columns:1fr}
-}
+:root{--navy:#102d4d;--blue:#1769aa;--bg:#f4f6f9;--border:#e4e8ee;--text:#253247;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--navy);color:#fff}.header-inner{max-width:1180px;margin:auto;padding:17px 22px;display:flex;align-items:center;gap:14px}
+.logo{width:58px;height:58px;object-fit:contain;background:#fff;padding:4px;border-radius:10px}.brand h1{font-size:21px;margin:0 0 5px}.brand p{margin:0;color:#d6e4f2;font-size:12px}
+.header-actions{margin-left:auto;display:flex;gap:8px}.header-actions a,.header-actions button{color:#fff;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff70;border-radius:8px;padding:11px 13px;font-size:12px;font-weight:bold;cursor:pointer}
+.banner{height:190px;position:relative;background:#183c60 url('assets/banner.jpg') center/cover no-repeat}.banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081d34c9,#081d3450)}
+.banner-content{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:white;padding:20px}.banner h2{font-size:clamp(25px,4vw,38px);margin:0 0 10px}.banner p{max-width:720px;line-height:1.6;margin:0;font-size:14px}
+.container{max-width:1180px;margin:auto;padding:28px 20px 42px}.intro{text-align:center;margin:0 0 22px}.intro h2{color:var(--navy);font-size:24px;margin:0 0 7px}.intro p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:19px;margin-bottom:17px}.panel h3{font-size:16px;margin:0 0 15px}
+.tabs,.actions,.filter-tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin-bottom:18px}.tabs button,.filter-tabs button{background:#edf1f5;color:#46566b}.tabs button.active,.filter-tabs button.active{background:var(--navy);color:#fff}
+button{border:0;border-radius:7px;padding:11px 15px;font-size:12px;font-weight:bold;cursor:pointer;background:var(--blue);color:#fff}button:disabled{opacity:.55;cursor:not-allowed}.light{background:#edf1f5;color:#344054}.green{background:#16834a}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}input{width:100%;height:41px;border:1px solid #d8dee8;border-radius:7px;padding:0 10px;font-size:14px;color:var(--text)}
+.hint,.message,.count{font-size:12px;color:var(--muted);line-height:1.6}.message{margin-top:12px}.message.error{color:#b42318}.message.success{color:#16834a}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.stat{border:1px solid var(--border);border-radius:9px;padding:14px}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:26px;font-weight:bold;margin-top:7px}
+.filter-tabs{margin-bottom:14px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}th{background:#f1f4f8;color:#475467;text-align:left;padding:12px 10px;white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #edf0f3;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:28px}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:bold;background:#edf1f5;color:#475467}.ok{background:#e5f5eb;color:#137333}.warn{background:#fff3d6;color:#946200}.bad{background:#fde8e7;color:#b42318}
+.pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:16px}.pagination button{padding:8px 11px}.pagination button.active{background:var(--navy)}
+footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:22px;font-size:12px;line-height:1.8}footer strong{color:#fff}
+@media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.header-inner{flex-wrap:wrap;padding:13px}.logo{width:48px;height:48px}.brand h1{font-size:18px}.header-actions{width:100%;margin:4px 0 0}.header-actions>*{flex:1;text-align:center}.container{padding:22px 12px 32px}.panel{padding:14px}.filters{grid-template-columns:1fr}.banner{height:175px}}
 </style>
 </head>
 <body>
-
-<header class="header"><div class="header-inner">
-  <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
-  <div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
-  <div class="header-actions">
-    <a class="header-btn" href="dashboard.html">← DASHBOARD</a>
-    <button class="header-btn" id="logout" type="button">🔐 LOG KELUAR</button>
-  </div>
+<header><div class="header-inner">
+<img src="assets/logo.png" class="logo" alt="Logo Alam Idaman">
+<div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
+<div class="header-actions"><a href="dashboard.html">← DASHBOARD</a><button id="logout">LOG KELUAR</button></div>
 </div></header>
-<section class="banner"><img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman">
-  <div class="banner-overlay"><div class="banner-content">
-    <h2>Laporan Pemantauan Guard</h2>
-    <p>Pemantauan rekod Pelawat, IN tanpa imbasan QR dan pendaftaran Open House di Alam Idaman.</p>
-  </div></div>
-</section>
-
+<section class="banner"><div class="banner-content"><h2>Laporan Pemantauan Guard</h2><p>Pemantauan rekod Pelawat, IN tanpa imbasan QR dan pendaftaran Open House di Alam Idaman.</p></div></section>
 <main class="container">
+<div class="intro"><h2>Rekod Pelawat &amp; Open House</h2><p>Laporan ini menggunakan data terus daripada tab Pelawat dan Open House dalam Sheet 2.</p></div>
 
-<div class="section-heading" style="text-align:center;margin:0 0 24px">
-  <h2 style="margin:0 0 8px;color:var(--navy);font-size:25px">Rekod Imbasan Pelawat &amp; Open House</h2>
-  <p style="margin:0;color:var(--muted);line-height:1.6">Pelawat dan IN Manual menggunakan rekod tab Pelawat. Status imbasan ditentukan melalui Scan Time Terakhir. Open House menggunakan tab Open House.</p>
+<section class="panel">
+<h3>Jenis Laporan</h3>
+<div class="tabs">
+<button class="active" data-type="Pelawat">PELAWAT</button>
+<button data-type="IN">IN (TANPA SCAN QR)</button>
+<button data-type="Open House">OPEN HOUSE</button>
 </div>
-
-<section class="panel">
-  <h2>Jenis Laporan</h2>
-  <div class="type-tabs">
-    <button type="button" class="active" data-type="Pelawat">PELAWAT</button>
-    <button type="button" data-type="IN Manual">IN (TANPA SCAN QR)</button>
-    <button type="button" data-type="Open House">OPEN HOUSE</button>
-  </div>
-
-  <h3>Penapis Laporan</h3>
-  <p id="filterHint" style="margin:-7px 0 14px;color:var(--muted);font-size:12px">Senarai Pelawat memaparkan rekod daripada tab Pelawat.</p>
-  <form id="filterForm" class="filters">
-    <div>
-      <label for="startDate">Tarikh Mula</label>
-      <input type="date" id="startDate" required>
-    </div>
-    <div>
-      <label for="endDate">Tarikh Akhir</label>
-      <input type="date" id="endDate" required>
-    </div>
-    <div>
-      <label for="q">Carian</label>
-      <input type="search" id="q" placeholder="Unit / Plat / Nama / ID">
-    </div>
-    <div class="actions">
-      <button type="submit" id="searchBtn">CARI</button>
-      <button type="button" class="btn-light" id="resetBtn">RESET</button>
-    </div>
-  </form>
-  <div id="status" class="status-message">Mengesahkan sesi login...</div>
+<h3>Penapis Laporan</h3>
+<p class="hint" id="hint">Pelawat memaparkan rekod daripada tab Pelawat. Status QR ditentukan melalui Scan Time Terakhir.</p>
+<form id="filterForm" class="filters">
+<div id="startWrap"><label for="startDate">Tarikh Mula</label><input type="date" id="startDate"></div>
+<div id="endWrap"><label for="endDate">Tarikh Akhir</label><input type="date" id="endDate"></div>
+<div><label for="q">Carian</label><input type="search" id="q" placeholder="Unit / Nama / Plat / ID"></div>
+<div class="actions"><button id="searchBtn" type="submit">CARI</button><button id="resetBtn" class="light" type="button">RESET</button></div>
+</form>
+<div id="message" class="message">Mengesahkan sesi login...</div>
 </section>
 
 <section class="panel">
-  <h3>Ringkasan Imbasan</h3>
-  <div class="summary">
-    <div class="stat">
-      <div class="stat-label" id="totalLabel">Jumlah Rekod Pelawat</div>
-      <div class="stat-value" id="total">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label" id="validLabel">SUDAH DIIMBAS</div>
-      <div class="stat-value" id="valid">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label" id="rejectedLabel">BELUM DIIMBAS</div>
-      <div class="stat-value" id="rejected">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label" id="otherLabel">—</div>
-      <div class="stat-value" id="other">0</div>
-    </div>
-  </div>
+<h3>Ringkasan</h3>
+<div class="summary">
+<div class="stat"><div class="stat-label" id="labelTotal">Jumlah Rekod</div><div class="stat-value" id="total">0</div></div>
+<div class="stat"><div class="stat-label" id="labelA">SUDAH DIIMBAS</div><div class="stat-value" id="statA">0</div></div>
+<div class="stat"><div class="stat-label" id="labelB">BELUM DIIMBAS</div><div class="stat-value" id="statB">0</div></div>
+<div class="stat"><div class="stat-label" id="labelC">IN MANUAL</div><div class="stat-value" id="statC">0</div></div>
+</div>
 </section>
 
 <section class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px">
-    <h3 style="margin:0">Senarai Rekod Imbasan</h3>
-    <div class="actions">
-      <button type="button" class="btn-green" id="whatsappBtn">KONGSI WHATSAPP</button>
-      <button type="button" class="btn-light" id="refreshBtn">↻ MUAT SEMULA</button>
-    </div>
-  </div>
-
-  <div class="filter-tabs" id="statusFilters">
-    <button type="button" class="active" data-status="">SEMUA</button>
-    <button type="button" data-status="VALID">VALID</button>
-    <button type="button" data-status="REJECTED">REJECTED</button>
-    <button type="button" data-status="OTHER">LAIN-LAIN</button>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead id="tableHead"></thead>
-      <tbody id="rows">
-        <tr><td class="empty">Memuatkan rekod...</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div id="count" class="status-message"></div>
-  <div id="pagination" class="pagination"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+<h3 style="margin:0">Senarai Rekod</h3><div class="actions"><button id="whatsapp" class="green" type="button">KONGSI WHATSAPP</button><button id="refresh" class="light" type="button">↻ MUAT SEMULA</button></div>
+</div>
+<div class="filter-tabs" id="ohFilters" style="display:none">
+<button class="active" data-status="">SEMUA</button><button data-status="ACTIVE">ACTIVE</button><button data-status="EXPIRED">EXPIRED</button><button data-status="OTHER">LAIN-LAIN</button>
+</div>
+<div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Memuatkan rekod...</td></tr></tbody></table></div>
+<div class="count" id="count"></div><div class="pagination" id="pagination"></div>
 </section>
-
 </main>
-
-<footer class="footer"><strong>ALAM IDAMAN</strong><br>
-Visitor Management System (VMS)<br>
-Laporan aktiviti imbasan pengawal keselamatan.</footer>
-
+<footer><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Laporan aktiviti pengawal keselamatan.</footer>
 <script>
 (() => {
 'use strict';
+const API_URL='https://script.google.com/macros/s/AKfycby9wbRoLvhfbOOS386zFsYE36vLdoyrGQ3eUq2V4hlZh0t2zKDUxkQK5bJQK319gzWScQ/exec';
+const LOGIN_API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_URL='https://alamidaman.github.io/vms/admin/';
+const TOKEN_KEY='PPAI_SESSION_TOKEN', PAGE_SIZE=10;
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem(TOKEN_KEY), selectedType='Pelawat', selectedStatus='', records=[], page=1, summary={};
 
-const API_URL = 'https://script.google.com/macros/s/AKfycby9wbRoLvhfbOOS386zFsYE36vLdoyrGQ3eUq2V4hlZh0t2zKDUxkQK5bJQK319gzWScQ/exec';
-const LOGIN_API_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
-const LOGIN_URL = 'https://alamidaman.github.io/vms/admin/';
-const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
-const PAGE_SIZE = 10;
-
-const $ = id => document.getElementById(id);
-let token = sessionStorage.getItem(TOKEN_KEY);
-let selectedType = 'Pelawat';
-let selectedStatus = '';
-let records = [];
-let currentPage = 1;
-let sessionValid = false;
-let summaryData = {};
-
-function todayLocal(){
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  return new Date(now.getTime() - offset * 60000).toISOString().slice(0,10);
-}
-
-function esc(value){
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[char]));
-}
-
-function jsonp(baseUrl,params = {},timeoutMs = 20000){
-  return new Promise((resolve,reject) => {
-    const callback = 'ppaiCb' + Date.now() + Math.floor(Math.random() * 10000);
-    const script = document.createElement('script');
-    const query = new URL(baseUrl);
-    Object.entries({...params,token,callback}).forEach(([key,value]) => {
-      query.searchParams.set(key,String(value ?? ''));
-    });
-    let finished = false;
-    const timer = setTimeout(
-      () => finish(Error('API tidak memberi respons. Sila semak deployment Apps Script.')),
-      timeoutMs
-    );
-    function finish(error,data){
-      if(finished)return;
-      finished = true;
-      clearTimeout(timer);
-      delete window[callback];
-      script.remove();
-      if(error)reject(error);
-      else resolve(data);
-    }
-    window[callback] = data => finish(null,data);
-    script.onerror = () => finish(Error('Gagal menghubungi API. Sila semak URL Web App dan akses deployment.'));
-    script.src = query.toString();
-    document.head.appendChild(script);
-  });
-}
-
-function loginCheck(){
-  return jsonp(LOGIN_API_URL,{action:'api',task:'me'},10000);
-}
-function reportJsonp(params = {}){
-  return jsonp(API_URL,params,30000);
-}
-function message(text,type=''){
-  $('status').textContent = text;
-  $('status').className = 'status-message' + (type ? ' '+type : '');
-}
-
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsonp(url,params={},timeout=20000){return new Promise((resolve,reject)=>{
+ const cb='ppaiReport'+Date.now()+Math.floor(Math.random()*10000),script=document.createElement('script'),u=new URL(url);
+ Object.entries({...params,callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));
+ let done=false;const timer=setTimeout(()=>finish(Error('API tidak memberi respons. Semak deployment Apps Script.')),timeout);
+ function finish(err,data){if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}
+ window[cb]=data=>finish(null,data);script.onerror=()=>finish(Error('Gagal menghubungi API.'));script.src=u.toString();document.head.appendChild(script);
+})}
+function msg(t,kind=''){ $('message').textContent=t;$('message').className='message '+kind }
 async function checkSession(){
-  token = sessionStorage.getItem(TOKEN_KEY);
-  if(!token){
-    location.replace(LOGIN_URL);
-    return false;
-  }
-  const result = await loginCheck();
-  if(!result || !result.success || !result.user){
-    sessionStorage.removeItem(TOKEN_KEY);
-    location.replace(LOGIN_URL);
-    return false;
-  }
-  sessionValid = true;
-  return true;
+ token=sessionStorage.getItem(TOKEN_KEY);if(!token){location.replace(LOGIN_URL);return false}
+ const r=await jsonp(LOGIN_API_URL,{action:'api',task:'me',token},10000);
+ if(!r||!r.success||!r.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return false}
+ return true;
 }
-
-function updateFilterMode(){
-  const isVisitor = selectedType === 'Pelawat';
-  const isManualIn = selectedType === 'IN Manual';
-  const isOpenHouse = selectedType === 'Open House';
-
-  $('startDate').disabled = !isOpenHouse;
-  $('endDate').disabled = !isOpenHouse;
-  $('startDate').parentElement.style.opacity = isOpenHouse ? '1' : '.45';
-  $('endDate').parentElement.style.opacity = isOpenHouse ? '1' : '.45';
-
-  if(isVisitor){
-    $('filterHint').textContent = 'Memaparkan semua rekod daripada tab Pelawat. Scan Time Terakhir menentukan status imbasan QR.';
-    $('totalLabel').textContent = 'Jumlah Rekod Pelawat';
-    $('validLabel').textContent = 'SUDAH DIIMBAS';
-    $('rejectedLabel').textContent = 'BELUM DIIMBAS';
-    $('otherLabel').textContent = 'IN Manual';
-  }else if(isManualIn){
-    $('filterHint').textContent = 'Hanya rekod tab Pelawat dengan Status IN = IN dan Scan Time Terakhir kosong.';
-    $('totalLabel').textContent = 'Jumlah IN Tanpa Scan QR';
-    $('validLabel').textContent = '—';
-    $('rejectedLabel').textContent = '—';
-    $('otherLabel').textContent = '—';
-  }else{
-    $('filterHint').textContent = 'Memaparkan rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House.';
-    $('totalLabel').textContent = 'Jumlah Pendaftaran';
-    $('validLabel').textContent = 'ACTIVE';
-    $('rejectedLabel').textContent = 'EXPIRED';
-    $('otherLabel').textContent = 'Lain-lain';
-  }
-
-  $('valid').parentElement.style.display = isManualIn ? 'none' : '';
-  $('rejected').parentElement.style.display = isManualIn ? 'none' : '';
-  $('other').parentElement.style.display = isManualIn ? 'none' : '';
-  $('statusFilters').style.display = isOpenHouse ? 'none' : 'none';
-  selectedStatus = '';
+function mode(){
+ const oh=selectedType==='Open House',manual=selectedType==='IN';
+ $('startWrap').style.display=oh?'':'none';$('endWrap').style.display=oh?'':'none';
+ $('ohFilters').style.display=oh?'flex':'none';if(!oh)selectedStatus='';
+ if(selectedType==='Pelawat'){
+  $('hint').textContent='Semua rekod tab Pelawat. Scan Time Terakhir berisi bermaksud sudah diimbas.';
+  $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN MANUAL';
+ }else if(manual){
+  $('hint').textContent='Hanya rekod Status IN = IN dan Scan Time Terakhir kosong. Sumber: tab Pelawat sahaja.';
+  $('labelTotal').textContent='Jumlah IN Tanpa Scan QR';$('labelA').textContent='—';$('labelB').textContent='—';$('labelC').textContent='—';
+ }else{
+  $('hint').textContent='Rekod pendaftaran daripada tab Open House. Count dipaparkan seperti dalam tab.';
+  $('labelTotal').textContent='Jumlah Pendaftaran';$('labelA').textContent='ACTIVE';$('labelB').textContent='EXPIRED';$('labelC').textContent='JUMLAH COUNT';
+ }
 }
-function apiSearch(){
-  if(!sessionValid) throw Error('Sesi login belum disahkan.');
-  const params = {
-    api:'guard_report',
-    token:token,
-    type:selectedType,
-    q:$('q').value.trim()
-  };
-  if(selectedType === 'Open House'){
-    params.startDate = $('startDate').value;
-    params.endDate = $('endDate').value;
-  }
-  return reportJsonp(params);
-}
-
 async function search(){
-  $('searchBtn').disabled = true;
-  message(selectedType === 'Pelawat'
-    ? 'Sedang mendapatkan rekod Pelawat...'
-    : selectedType === 'IN Manual'
-      ? 'Sedang mendapatkan rekod IN tanpa imbasan QR...'
-      : 'Sedang mendapatkan rekod Open House...');
-  $('rows').innerHTML = '<tr><td colspan="8" class="empty">Memuatkan rekod...</td></tr>';
-  try{
-    const result = await apiSearch();
-    if(!result || !result.success){
-      throw Error((result && result.message) || 'Carian laporan gagal.');
-    }
-    records = result.records || [];
-    summaryData = result.summary || {};
-    currentPage = 1;
-    $('total').textContent = summaryData.total || 0;
-    $('valid').textContent = selectedType === 'Pelawat'
-      ? (summaryData.scanned || 0) : (summaryData.active || 0);
-    $('rejected').textContent = selectedType === 'Pelawat'
-      ? (summaryData.notScanned || 0) : (summaryData.expired || 0);
-    $('other').textContent = selectedType === 'Pelawat'
-      ? (summaryData.manualIn || 0) : (summaryData.other || 0);
-    updateFilterMode();
-    render();
-    message(records.length + (selectedType === 'Pelawat'
-      ? ' rekod Pelawat ditemui.'
-      : selectedType === 'IN Manual'
-        ? ' rekod IN tanpa scan QR ditemui.'
-        : ' rekod Open House ditemui.'),'success');
-  }catch(error){
-    message(error.message || 'Ralat semasa mendapatkan laporan.','error');
-    $('rows').innerHTML = `<tr><td colspan="8" class="empty">${esc(error.message)}</td></tr>`;
-    throw error;
-  }finally{
-    $('searchBtn').disabled = false;
-  }
+ $('searchBtn').disabled=true;msg('Sedang mendapatkan data laporan...');
+ $('tbody').innerHTML='<tr><td class="empty">Memuatkan rekod...</td></tr>';
+ try{
+  const p={api:'guard_report_sheet2',type:selectedType,q:$('q').value.trim(),token};
+  if(selectedType==='Open House'){p.startDate=$('startDate').value;p.endDate=$('endDate').value}
+  const r=await jsonp(API_URL,p,30000);if(!r||!r.success)throw Error(r?.message||'Carian gagal.');
+  records=r.records||[];summary=r.summary||{};page=1;
+  $('total').textContent=summary.total||0;
+  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):'—';
+  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):'—';
+  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):'—';
+  mode();render();msg(records.length+' rekod ditemui.','success');
+ }catch(e){msg(e.message||'Ralat laporan.','error');$('tbody').innerHTML=`<tr><td class="empty">${esc(e.message)}</td></tr>`}
+ finally{$('searchBtn').disabled=false}
 }
-
-function isValidStatus(status){
-  return status === 'VALID' || status === 'SCAN';
+function filtered(){
+ if(selectedType!=='Open House')return records;
+ return records.filter(r=>!selectedStatus|| (selectedStatus==='OTHER'?!['ACTIVE','EXPIRED'].includes(String(r.status).toUpperCase()):String(r.status).toUpperCase()===selectedStatus));
 }
-function filteredRecords(){
-  return records;
-}
-
 function render(){
-  const items = filteredRecords();
-  const totalPages = Math.max(1,Math.ceil(items.length/PAGE_SIZE));
-  currentPage = Math.min(currentPage,totalPages);
-  const start = (currentPage-1)*PAGE_SIZE;
-  const pageItems = items.slice(start,start+PAGE_SIZE);
-
-  if(selectedType === 'Pelawat'){
-    $('tableHead').innerHTML = `<tr>
-      <th>Tarikh Rekod</th><th>Visitor ID</th><th>Unit Rumah</th>
-      <th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th>
-      <th>Jenis Pelawat</th><th>Count</th><th>Status QR</th><th>Scan Time Terakhir</th>
-    </tr>`;
-    $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
-      const scanned = Boolean(record.scanned);
-      const statusText = scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS';
-      const statusClass = scanned ? 'status-VALID' : 'status-EXPIRED';
-      return `<tr>
-        <td>${esc(record.timestamp)}</td>
-        <td>${esc(record.referenceId)}</td>
-        <td>${esc(record.unit)}</td>
-        <td>${esc(record.residentName)}</td>
-        <td>${esc(record.visitorName)}</td>
-        <td><b>${esc(record.plate)}</b></td>
-        <td>${esc(record.visitorType || record.recordType)}</td>
-        <td>${esc(record.count)}</td>
-        <td><span class="status ${statusClass}">${statusText}</span></td>
-        <td>${esc(record.lastScan || '—')}</td>
-      </tr>`;
-    }).join('') : '<tr><td colspan="10" class="empty">Tiada rekod Pelawat.</td></tr>';
-  }else if(selectedType === 'IN Manual'){
-    $('tableHead').innerHTML = `<tr>
-      <th>Tarikh Rekod</th><th>Visitor ID</th><th>Unit Rumah</th>
-      <th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th>
-      <th>Tarikh Lawatan</th><th>Check In</th><th>Status IN</th><th>Status QR</th>
-    </tr>`;
-    $('rows').innerHTML = pageItems.length ? pageItems.map(record => `<tr>
-      <td>${esc(record.timestamp)}</td>
-      <td>${esc(record.referenceId)}</td>
-      <td>${esc(record.unit)}</td>
-      <td>${esc(record.residentName)}</td>
-      <td>${esc(record.visitorName)}</td>
-      <td><b>${esc(record.plate)}</b></td>
-      <td>${esc(record.visitDate)}</td>
-      <td>${esc(record.checkIn || '—')}</td>
-      <td><span class="status status-VALID">${esc(record.statusIn)}</span></td>
-      <td><span class="status status-EXPIRED">TIDAK SCAN QR</span></td>
-    </tr>`).join('') : '<tr><td colspan="10" class="empty">Tiada rekod IN tanpa scan QR.</td></tr>';
-  }else{
-    $('tableHead').innerHTML = `<tr>
-      <th>Tarikh Daftar</th><th>Open House ID</th><th>Tarikh Open House</th>
-      <th>Nama Tuan Rumah</th><th>Unit Rumah</th><th>No. Telefon</th>
-      <th>Status</th><th>Count</th>
-    </tr>`;
-    $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
-      const status = String(record.status || '').toUpperCase();
-      const statusClass = 'status-' + status.replace(/[^A-Z0-9_-]/g,'');
-      return `<tr>
-        <td>${esc(record.timestamp)}</td>
-        <td>${esc(record.referenceId)}</td>
-        <td>${esc(record.eventDate)}</td>
-        <td>${esc(record.residentName)}</td>
-        <td>${esc(record.unit)}</td>
-        <td>${esc(record.phone)}</td>
-        <td><span class="status ${statusClass}">${esc(status)}</span></td>
-        <td>${esc(record.count)}</td>
-      </tr>`;
-    }).join('') : '<tr><td colspan="8" class="empty">Tiada rekod Open House untuk tempoh ini.</td></tr>';
-  }
-
-  $('count').textContent = items.length
-    ? `Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,items.length)} daripada ${items.length} rekod.`
-    : '0 rekod ditemui.';
-  renderPagination(totalPages);
+ const items=filtered(),pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));page=Math.min(page,pages);
+ const subset=items.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+ let heads='',body='';
+ if(selectedType==='Pelawat'||selectedType==='IN'){
+  heads='<tr><th>Visitor ID</th><th>Unit</th><th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Lawatan</th><th>Scan Time Terakhir</th><th>Status QR</th><th>Status IN</th><th>Status Rekod</th></tr>';
+  body=subset.map(r=>`<tr><td>${esc(r.referenceId)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.visitorName)}</td><td><b>${esc(r.plate)}</b></td><td>${esc(r.visitDate)}</td><td>${esc(r.lastScan||'—')}</td><td><span class="status ${r.scanned?'ok':'warn'}">${r.scanned?'SUDAH DIIMBAS':'BELUM DIIMBAS'}</span></td><td>${esc(r.statusIn||'—')}</td><td>${esc(r.passStatus||'—')}</td></tr>`).join('');
+ }else{
+  heads='<tr><th>Open House ID</th><th>Tarikh Daftar</th><th>Tarikh Open House</th><th>Unit</th><th>Nama Tuan Rumah</th><th>No. Telefon</th><th>Count</th><th>Status</th><th>Email Pendaftar</th></tr>';
+  body=subset.map(r=>`<tr><td>${esc(r.openHouseId)}</td><td>${esc(r.timestamp)}</td><td>${esc(r.eventDate)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.phone)}</td><td><b>${esc(r.count)}</b></td><td><span class="status ${r.status==='ACTIVE'?'ok':r.status==='EXPIRED'?'bad':'warn'}">${esc(r.status)}</span></td><td>${esc(r.registrantEmail)}</td></tr>`).join('');
+ }
+ $('thead').innerHTML=heads;$('tbody').innerHTML=body||`<tr><td colspan="10" class="empty">Tiada rekod ditemui.</td></tr>`;
+ $('count').textContent=items.length?`Memaparkan ${((page-1)*PAGE_SIZE)+1}–${Math.min(page*PAGE_SIZE,items.length)} daripada ${items.length} rekod.`:'0 rekod.';
+ $('pagination').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button data-page="${i+1}" class="${page===i+1?'active':''}">${i+1}</button>`).join(''):'';
 }
-function renderPagination(totalPages){
-  let html = '';
-  if(totalPages > 1){
-    for(let page=1;page<=totalPages;page++){
-      html += `<button type="button" data-page="${page}" class="${page===currentPage?'active':''}">${page}</button>`;
-    }
-  }
-  $('pagination').innerHTML = html;
+function share(){
+ const items=filtered();if(!items.length){msg('Tiada rekod untuk dikongsi.','error');return}
+ let t='*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\\nJenis: '+selectedType+'\\nJumlah: '+items.length+'\\n';
+ items.forEach((r,i)=>{t+=`\\n${i+1}. ${r.referenceId}\\nUnit: ${r.unit}\\nNama: ${r.residentName}\\n`;
+  if(selectedType==='Open House')t+=`Tarikh OH: ${r.eventDate}\\nCount: ${r.count}\\nStatus: ${r.status}\\n`;
+  else t+=`Pelawat: ${r.visitorName}\\nPlat: ${r.plate}\\nQR: ${r.scanned?'SUDAH DIIMBAS':'BELUM DIIMBAS'}\\nStatus IN: ${r.statusIn||'-'}\\n`;
+ });
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
-
-function shareWhatsApp(){
-  const items = filteredRecords();
-  if(!items.length){
-    message('Tiada rekod untuk dikongsi.','error');
-    return;
-  }
-
-  let text = '*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\n';
-  text += `*Jenis:* ${selectedType}\n`;
-  text += `*Jumlah:* ${summaryData.total || 0}\n\n`;
-
-  if(selectedType === 'IN Manual'){
-    text += '*SENARAI IN TANPA SCAN QR*\n';
-    items.forEach((record,index) => {
-      text += `\n${index+1}. ${record.referenceId}\n`;
-      text += `Unit: ${record.unit}\nPenduduk: ${record.residentName}\n`;
-      text += `Pelawat: ${record.visitorName}\nPlat: ${record.plate}\n`;
-      text += 'Status: IN - TIDAK SCAN QR\n';
-    });
-  }else if(selectedType === 'Pelawat'){
-    text += `Sudah diimbas: ${summaryData.scanned || 0}\n`;
-    text += `Belum diimbas: ${summaryData.notScanned || 0}\n\n`;
-    text += '*SENARAI PELAWAT*\n';
-    items.forEach((record,index) => {
-      text += `\n${index+1}. ${record.referenceId}\n`;
-      text += `Unit: ${record.unit}\nPenduduk: ${record.residentName}\n`;
-      text += `Pelawat: ${record.visitorName}\nPlat: ${record.plate}\n`;
-      text += `Status QR: ${record.scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS'}\n`;
-      text += `Scan Time Terakhir: ${record.lastScan || '—'}\n`;
-    });
-  }else{
-    text += `*Tarikh Open House:* ${$('startDate').value} hingga ${$('endDate').value}\n\n`;
-    text += '*SENARAI OPEN HOUSE*\n';
-    items.forEach((record,index) => {
-      text += `\n${index+1}. ${record.referenceId}\n`;
-      text += `Tarikh: ${record.eventDate}\nTuan Rumah: ${record.residentName}\n`;
-      text += `Unit: ${record.unit}\nTelefon: ${record.phone}\n`;
-      text += `Status: ${record.status}\nCount: ${record.count}\n`;
-    });
-  }
-
-  window.open('https://wa.me/?text=' + encodeURIComponent(text),'_blank');
-}
-document.querySelectorAll('[data-type]').forEach(button => {
-  button.addEventListener('click',() => {
-    selectedType = button.dataset.type;
-    document.querySelectorAll('[data-type]').forEach(item => item.classList.toggle('active',item === button));
-    updateFilterMode();
-    search().catch(() => {});
-  });
-});
-
-document.querySelectorAll('[data-status]').forEach(button => {
-  button.addEventListener('click',() => {
-    selectedStatus = button.dataset.status;
-    document.querySelectorAll('[data-status]').forEach(item => item.classList.toggle('active',item === button));
-    currentPage = 1;
-    render();
-  });
-});
-
-$('filterForm').addEventListener('submit',event => {
-  event.preventDefault();
-  search().catch(() => {});
-});
-$('resetBtn').addEventListener('click',() => {
-  $('startDate').value = todayLocal();
-  $('endDate').value = todayLocal();
-  $('q').value = '';
-  selectedStatus = '';
-  document.querySelectorAll('[data-status]').forEach(button => button.classList.toggle('active',button.dataset.status === ''));
-  search().catch(() => {});
-});
-$('refreshBtn').addEventListener('click',() => search().catch(() => {}));
-$('whatsappBtn').addEventListener('click',shareWhatsApp);
-$('logout').addEventListener('click',async() => {
-  try{ await jsonp(LOGIN_API_URL,{action:'api',task:'logout'},10000); }catch(error){}
-  sessionStorage.removeItem(TOKEN_KEY);
-  location.replace(LOGIN_URL);
-});
-$('pagination').addEventListener('click',event => {
-  const button = event.target.closest('[data-page]');
-  if(!button)return;
-  currentPage = Number(button.dataset.page);
-  render();
-});
-
-(async() => {
-  $('startDate').value = todayLocal();
-  $('endDate').value = todayLocal();
-  updateFilterMode();
-  try{
-    const valid = await checkSession();
-    if(!valid)return;
-    await search();
-  }catch(error){
-    message(error.message,'error');
-  }
-})();
-
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{selectedType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));mode();search()}));
+document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{selectedStatus=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));page=1;render()}));
+$('filterForm').addEventListener('submit',e=>{e.preventDefault();search()});
+$('resetBtn').addEventListener('click',()=>{$('startDate').value=today();$('endDate').value=today();$('q').value='';selectedStatus='';document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));search()});
+$('refresh').addEventListener('click',search);$('whatsapp').addEventListener('click',share);
+$('pagination').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){page=Number(b.dataset.page);render()}});
+$('logout').addEventListener('click',async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout',token},10000)}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL)});
+(async()=>{$('startDate').value=today();$('endDate').value=today();mode();try{if(await checkSession())await search()}catch(e){msg(e.message,'error')}})();
 })();
 </script>
 </body>
