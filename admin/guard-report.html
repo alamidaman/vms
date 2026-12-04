@@ -179,30 +179,30 @@ function share(){
  const items=filtered();
  if(!items.length){msg('Tiada rekod untuk dikongsi.','error');return}
 
- let t='*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\\n';
+ let t='*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\n';
 
  if(selectedType==='Pelawat'){
   const scannedItems=items.filter(r=>r.scanned);
   const manualItems=items.filter(r=>String(r.statusIn||'').trim().toUpperCase()==='IN'&&!r.scanned);
   const notScannedItems=items.filter(r=>!r.scanned&&!manualItems.includes(r));
 
-  t+=`\\n*Jumlah Rekod Pelawat*\\n*${summary.total??items.length}*`;
-  t+=`\\n\\n*SUDAH DIIMBAS*\\n*${summary.scanned??scannedItems.length}*`;
-  scannedItems.forEach(r=>{t+=`\\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+  t+=`\n*Jumlah Rekod Pelawat*\n*${summary.total??items.length}*`;
+  t+=`\n\n*SUDAH DIIMBAS*\n*${summary.scanned??scannedItems.length}*`;
+  scannedItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
 
-  t+=`\\n\\n*BELUM DIIMBAS*\\n*${summary.notScanned??(notScannedItems.length+manualItems.length)}*`;
-  notScannedItems.forEach(r=>{t+=`\\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+  t+=`\n\n*BELUM DIIMBAS*\n*${summary.notScanned??(notScannedItems.length+manualItems.length)}*`;
+  notScannedItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
 
-  t+=`\\n\\n*IN MANUAL*\\n*${summary.manualIn??manualItems.length}*`;
-  manualItems.forEach(r=>{t+=`\\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+  t+=`\n\n*IN MANUAL*\n*${summary.manualIn??manualItems.length}*`;
+  manualItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
  }else if(selectedType==='IN'){
-  t+=`\\n*Jumlah IN Manual*\\n*${summary.total??items.length}*`;
-  items.forEach(r=>{t+=`\\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+  t+=`\n*Jumlah IN Manual*\n*${summary.total??items.length}*`;
+  items.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
  }else{
-  t+=`\\nJenis: ${selectedType}\\nJumlah: ${items.length}\\n`;
+  t+=`\nJenis: ${selectedType}\nJumlah: ${items.length}\n`;
   items.forEach((r,i)=>{
-   t+=`\\n${i+1}. ${r.referenceId}\\nUnit: ${r.unit||'-'}\\nNo. Plat: ${r.plate||'-'}\\nNama: ${r.residentName||'-'}\\n`;
-   t+=`Tarikh OH: ${r.eventDate}\\nCount: ${r.count}\\nStatus: ${r.status}\\n`;
+   t+=`\n${i+1}. ${r.referenceId}\nUnit: ${r.unit||'-'}\nNo. Plat: ${r.plate||'-'}\nNama: ${r.residentName||'-'}\n`;
+   t+=`Tarikh OH: ${r.eventDate}\nCount: ${r.count}\nStatus: ${r.status}\n`;
   });
  }
 
