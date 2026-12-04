@@ -209,7 +209,7 @@ td{
 <section class="banner"><img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman">
   <div class="banner-overlay"><div class="banner-content">
     <h2>Laporan Pemantauan Guard</h2>
-    <p>Pemantauan rekod imbasan pengawal keselamatan bagi kategori Pelawat dan Open House di pintu masuk Alam Idaman.</p>
+    <p>Pemantauan rekod Pelawat, IN tanpa imbasan QR dan pendaftaran Open House di Alam Idaman.</p>
   </div></div>
 </section>
 
@@ -217,19 +217,19 @@ td{
 
 <div class="section-heading" style="text-align:center;margin:0 0 24px">
   <h2 style="margin:0 0 8px;color:var(--navy);font-size:25px">Rekod Imbasan Pelawat &amp; Open House</h2>
-  <p style="margin:0;color:var(--muted);line-height:1.6">Pelawat memaparkan semua Visitor Pass yang masih aktif. Open House memaparkan rekod imbasan mengikut tempoh tarikh.</p>
+  <p style="margin:0;color:var(--muted);line-height:1.6">Pelawat dan IN Manual menggunakan rekod tab Pelawat. Status imbasan ditentukan melalui Scan Time Terakhir. Open House menggunakan tab Open House.</p>
 </div>
 
 <section class="panel">
   <h2>Jenis Laporan</h2>
   <div class="type-tabs">
     <button type="button" class="active" data-type="Pelawat">PELAWAT</button>
-    <button type="button" data-type="IN">IN (TANPA SCAN QR)</button>
+    <button type="button" data-type="IN Manual">IN (TANPA SCAN QR)</button>
     <button type="button" data-type="Open House">OPEN HOUSE</button>
   </div>
 
   <h3>Penapis Laporan</h3>
-  <p id="filterHint" style="margin:-7px 0 14px;color:var(--muted);font-size:12px">Senarai Pelawat menunjukkan semua Visitor Pass yang masih aktif.</p>
+  <p id="filterHint" style="margin:-7px 0 14px;color:var(--muted);font-size:12px">Senarai Pelawat memaparkan rekod daripada tab Pelawat.</p>
   <form id="filterForm" class="filters">
     <div>
       <label for="startDate">Tarikh Mula</label>
@@ -241,7 +241,7 @@ td{
     </div>
     <div>
       <label for="q">Carian</label>
-      <input type="search" id="q" placeholder="Unit / Plat / Guard / ID">
+      <input type="search" id="q" placeholder="Unit / Plat / Nama / ID">
     </div>
     <div class="actions">
       <button type="submit" id="searchBtn">CARI</button>
@@ -255,7 +255,7 @@ td{
   <h3>Ringkasan Imbasan</h3>
   <div class="summary">
     <div class="stat">
-      <div class="stat-label" id="totalLabel">Jumlah Visitor Pass Aktif</div>
+      <div class="stat-label" id="totalLabel">Jumlah Rekod Pelawat</div>
       <div class="stat-value" id="total">0</div>
     </div>
     <div class="stat">
@@ -397,41 +397,40 @@ async function checkSession(){
 
 function updateFilterMode(){
   const isVisitor = selectedType === 'Pelawat';
-  const isManualIn = selectedType === 'IN';
-  const isDateFiltered = selectedType === 'Open House';
+  const isManualIn = selectedType === 'IN Manual';
+  const isOpenHouse = selectedType === 'Open House';
 
-  $('startDate').disabled = !isDateFiltered;
-  $('endDate').disabled = !isDateFiltered;
-  $('startDate').parentElement.style.opacity = isDateFiltered ? '1' : '.45';
-  $('endDate').parentElement.style.opacity = isDateFiltered ? '1' : '.45';
+  $('startDate').disabled = !isOpenHouse;
+  $('endDate').disabled = !isOpenHouse;
+  $('startDate').parentElement.style.opacity = isOpenHouse ? '1' : '.45';
+  $('endDate').parentElement.style.opacity = isOpenHouse ? '1' : '.45';
 
   if(isVisitor){
-    $('filterHint').textContent = 'Pelawat memaparkan semua Visitor Pass yang masih aktif. Penapis tarikh tidak digunakan.';
-    $('totalLabel').textContent = 'Jumlah Visitor Pass Aktif';
+    $('filterHint').textContent = 'Memaparkan semua rekod daripada tab Pelawat. Scan Time Terakhir menentukan status imbasan QR.';
+    $('totalLabel').textContent = 'Jumlah Rekod Pelawat';
     $('validLabel').textContent = 'SUDAH DIIMBAS';
     $('rejectedLabel').textContent = 'BELUM DIIMBAS';
-    $('otherLabel').textContent = '—';
+    $('otherLabel').textContent = 'IN Manual';
   }else if(isManualIn){
-    $('filterHint').textContent = 'Memaparkan rekod yang mempunyai nilai IN dalam kolum IN dan tidak mempunyai imbasan QR berjaya.';
+    $('filterHint').textContent = 'Hanya rekod tab Pelawat dengan Status IN = IN dan Scan Time Terakhir kosong.';
     $('totalLabel').textContent = 'Jumlah IN Tanpa Scan QR';
     $('validLabel').textContent = '—';
     $('rejectedLabel').textContent = '—';
     $('otherLabel').textContent = '—';
   }else{
-    $('filterHint').textContent = 'Open House memaparkan rekod imbasan mengikut tarikh mula dan tarikh akhir.';
-    $('totalLabel').textContent = 'Jumlah Imbasan';
-    $('validLabel').textContent = 'VALID';
-    $('rejectedLabel').textContent = 'REJECTED';
-    $('otherLabel').textContent = 'Status Lain';
+    $('filterHint').textContent = 'Memaparkan rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House.';
+    $('totalLabel').textContent = 'Jumlah Pendaftaran';
+    $('validLabel').textContent = 'ACTIVE';
+    $('rejectedLabel').textContent = 'EXPIRED';
+    $('otherLabel').textContent = 'Lain-lain';
   }
 
   $('valid').parentElement.style.display = isManualIn ? 'none' : '';
   $('rejected').parentElement.style.display = isManualIn ? 'none' : '';
   $('other').parentElement.style.display = isManualIn ? 'none' : '';
-  $('statusFilters').style.display = isDateFiltered ? 'flex' : 'none';
-  if(!isDateFiltered) selectedStatus = '';
+  $('statusFilters').style.display = isOpenHouse ? 'none' : 'none';
+  selectedStatus = '';
 }
-
 function apiSearch(){
   if(!sessionValid) throw Error('Sesi login belum disahkan.');
   const params = {
@@ -450,8 +449,10 @@ function apiSearch(){
 async function search(){
   $('searchBtn').disabled = true;
   message(selectedType === 'Pelawat'
-    ? 'Sedang mendapatkan Visitor Pass yang masih aktif...'
-    : 'Sedang mendapatkan rekod imbasan Open House...');
+    ? 'Sedang mendapatkan rekod Pelawat...'
+    : selectedType === 'IN Manual'
+      ? 'Sedang mendapatkan rekod IN tanpa imbasan QR...'
+      : 'Sedang mendapatkan rekod Open House...');
   $('rows').innerHTML = '<tr><td colspan="8" class="empty">Memuatkan rekod...</td></tr>';
   try{
     const result = await apiSearch();
@@ -463,18 +464,18 @@ async function search(){
     currentPage = 1;
     $('total').textContent = summaryData.total || 0;
     $('valid').textContent = selectedType === 'Pelawat'
-      ? (summaryData.scanned || 0) : (summaryData.valid || 0);
+      ? (summaryData.scanned || 0) : (summaryData.active || 0);
     $('rejected').textContent = selectedType === 'Pelawat'
-      ? (summaryData.notScanned || 0) : (summaryData.rejected || 0);
-    $('other').textContent = selectedType === 'Pelawat' || selectedType === 'IN'
-      ? '—' : (summaryData.other || 0);
+      ? (summaryData.notScanned || 0) : (summaryData.expired || 0);
+    $('other').textContent = selectedType === 'Pelawat'
+      ? (summaryData.manualIn || 0) : (summaryData.other || 0);
     updateFilterMode();
     render();
     message(records.length + (selectedType === 'Pelawat'
-      ? ' Visitor Pass aktif ditemui.'
-      : selectedType === 'IN'
+      ? ' rekod Pelawat ditemui.'
+      : selectedType === 'IN Manual'
         ? ' rekod IN tanpa scan QR ditemui.'
-        : ' rekod imbasan ditemui.'),'success');
+        : ' rekod Open House ditemui.'),'success');
   }catch(error){
     message(error.message || 'Ralat semasa mendapatkan laporan.','error');
     $('rows').innerHTML = `<tr><td colspan="8" class="empty">${esc(error.message)}</td></tr>`;
@@ -488,14 +489,7 @@ function isValidStatus(status){
   return status === 'VALID' || status === 'SCAN';
 }
 function filteredRecords(){
-  if(selectedType === 'Pelawat' || selectedType === 'IN') return records;
-  return records.filter(record => {
-    const status = String(record.status || '').toUpperCase();
-    if(selectedStatus === 'VALID') return isValidStatus(status);
-    if(selectedStatus === 'REJECTED') return status === 'REJECTED';
-    if(selectedStatus === 'OTHER') return !isValidStatus(status) && status !== 'REJECTED';
-    return true;
-  });
+  return records;
 }
 
 function render(){
@@ -507,58 +501,65 @@ function render(){
 
   if(selectedType === 'Pelawat'){
     $('tableHead').innerHTML = `<tr>
-      <th>Visitor ID</th><th>Unit Rumah</th><th>Nama Penduduk</th>
-      <th>Nama Pelawat</th><th>No. Plat</th><th>Tempoh Sah</th>
-      <th>Status Imbasan</th><th>Imbasan Terakhir</th><th>Guard Terakhir</th>
+      <th>Tarikh Rekod</th><th>Visitor ID</th><th>Unit Rumah</th>
+      <th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th>
+      <th>Jenis Pelawat</th><th>Count</th><th>Status QR</th><th>Scan Time Terakhir</th>
     </tr>`;
     $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
       const scanned = Boolean(record.scanned);
       const statusText = scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS';
-      const statusClass = scanned ? 'status-VALID' : 'status-REJECTED';
+      const statusClass = scanned ? 'status-VALID' : 'status-EXPIRED';
       return `<tr>
+        <td>${esc(record.timestamp)}</td>
         <td>${esc(record.referenceId)}</td>
         <td>${esc(record.unit)}</td>
         <td>${esc(record.residentName)}</td>
         <td>${esc(record.visitorName)}</td>
         <td><b>${esc(record.plate)}</b></td>
-        <td>${esc(record.validFrom)} – ${esc(record.validUntil)}</td>
+        <td>${esc(record.visitorType || record.recordType)}</td>
+        <td>${esc(record.count)}</td>
         <td><span class="status ${statusClass}">${statusText}</span></td>
-        <td>${esc(record.lastScan || 'Belum diimbas')}</td>
-        <td>${esc(record.lastGuard || '—')}</td>
+        <td>${esc(record.lastScan || '—')}</td>
       </tr>`;
-    }).join('') : '<tr><td colspan="9" class="empty">Tiada Visitor Pass aktif.</td></tr>';
-  }else if(selectedType === 'IN'){
+    }).join('') : '<tr><td colspan="10" class="empty">Tiada rekod Pelawat.</td></tr>';
+  }else if(selectedType === 'IN Manual'){
     $('tableHead').innerHTML = `<tr>
-      <th>Visitor ID</th><th>Unit Rumah</th><th>Nama Penduduk</th>
-      <th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Sah</th>
-      <th>IN</th><th>Status QR</th>
+      <th>Tarikh Rekod</th><th>Visitor ID</th><th>Unit Rumah</th>
+      <th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th>
+      <th>Tarikh Lawatan</th><th>Check In</th><th>Status IN</th><th>Status QR</th>
     </tr>`;
     $('rows').innerHTML = pageItems.length ? pageItems.map(record => `<tr>
+      <td>${esc(record.timestamp)}</td>
       <td>${esc(record.referenceId)}</td>
       <td>${esc(record.unit)}</td>
       <td>${esc(record.residentName)}</td>
       <td>${esc(record.visitorName)}</td>
       <td><b>${esc(record.plate)}</b></td>
-      <td>${esc(record.validFrom)} – ${esc(record.validUntil)}</td>
-      <td><span class="status status-VALID">IN</span></td>
-      <td><span class="status status-REJECTED">TIDAK SCAN QR</span></td>
-    </tr>`).join('') : '<tr><td colspan="8" class="empty">Tiada rekod IN tanpa scan QR.</td></tr>';
+      <td>${esc(record.visitDate)}</td>
+      <td>${esc(record.checkIn || '—')}</td>
+      <td><span class="status status-VALID">${esc(record.statusIn)}</span></td>
+      <td><span class="status status-EXPIRED">TIDAK SCAN QR</span></td>
+    </tr>`).join('') : '<tr><td colspan="10" class="empty">Tiada rekod IN tanpa scan QR.</td></tr>';
   }else{
     $('tableHead').innerHTML = `<tr>
-      <th>Tarikh & Masa</th><th>Open House ID</th><th>Nama Guard</th>
-      <th>Status</th><th>Unit Rumah</th><th>Nama Tuan Rumah</th><th>No. Plat</th>
+      <th>Tarikh Daftar</th><th>Open House ID</th><th>Tarikh Open House</th>
+      <th>Nama Tuan Rumah</th><th>Unit Rumah</th><th>No. Telefon</th>
+      <th>Status</th><th>Count</th>
     </tr>`;
     $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
       const status = String(record.status || '').toUpperCase();
       const statusClass = 'status-' + status.replace(/[^A-Z0-9_-]/g,'');
       return `<tr>
-        <td>${esc(record.timestamp)}</td><td>${esc(record.referenceId)}</td>
-        <td>${esc(record.guard)}</td>
+        <td>${esc(record.timestamp)}</td>
+        <td>${esc(record.referenceId)}</td>
+        <td>${esc(record.eventDate)}</td>
+        <td>${esc(record.residentName)}</td>
+        <td>${esc(record.unit)}</td>
+        <td>${esc(record.phone)}</td>
         <td><span class="status ${statusClass}">${esc(status)}</span></td>
-        <td>${esc(record.unit)}</td><td>${esc(record.residentName)}</td>
-        <td><b>${esc(record.plate)}</b></td>
+        <td>${esc(record.count)}</td>
       </tr>`;
-    }).join('') : '<tr><td colspan="7" class="empty">Tiada rekod untuk pilihan ini.</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">Tiada rekod Open House untuk tempoh ini.</td></tr>';
   }
 
   $('count').textContent = items.length
@@ -566,7 +567,6 @@ function render(){
     : '0 rekod ditemui.';
   renderPagination(totalPages);
 }
-
 function renderPagination(totalPages){
   let html = '';
   if(totalPages > 1){
@@ -583,10 +583,12 @@ function shareWhatsApp(){
     message('Tiada rekod untuk dikongsi.','error');
     return;
   }
-  let text = '*LAPORAN PEMANTAUAN GUARD*\n';
-  text += `*Jenis:* ${selectedType}\n\n`;
-  if(selectedType === 'IN'){
-    text += `Jumlah IN tanpa scan QR: ${summaryData.total || 0}\n\n`;
+
+  let text = '*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\n';
+  text += `*Jenis:* ${selectedType}\n`;
+  text += `*Jumlah:* ${summaryData.total || 0}\n\n`;
+
+  if(selectedType === 'IN Manual'){
     text += '*SENARAI IN TANPA SCAN QR*\n';
     items.forEach((record,index) => {
       text += `\n${index+1}. ${record.referenceId}\n`;
@@ -595,33 +597,29 @@ function shareWhatsApp(){
       text += 'Status: IN - TIDAK SCAN QR\n';
     });
   }else if(selectedType === 'Pelawat'){
-    text += `Jumlah Visitor Pass Aktif: ${summaryData.total || 0}\n`;
-    text += `Sudah Diimbas: ${summaryData.scanned || 0}\n`;
-    text += `Belum Diimbas: ${summaryData.notScanned || 0}\n\n`;
-    text += '*SENARAI VISITOR PASS AKTIF*\n';
+    text += `Sudah diimbas: ${summaryData.scanned || 0}\n`;
+    text += `Belum diimbas: ${summaryData.notScanned || 0}\n\n`;
+    text += '*SENARAI PELAWAT*\n';
     items.forEach((record,index) => {
       text += `\n${index+1}. ${record.referenceId}\n`;
       text += `Unit: ${record.unit}\nPenduduk: ${record.residentName}\n`;
       text += `Pelawat: ${record.visitorName}\nPlat: ${record.plate}\n`;
-      text += `Status: ${record.scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS'}\n`;
-      text += `Imbasan terakhir: ${record.lastScan || 'Belum diimbas'}\n`;
+      text += `Status QR: ${record.scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS'}\n`;
+      text += `Scan Time Terakhir: ${record.lastScan || '—'}\n`;
     });
   }else{
-    text += `*Tarikh:* ${$('startDate').value} hingga ${$('endDate').value}\n`;
-    const valid = items.filter(r => isValidStatus(String(r.status || '').toUpperCase())).length;
-    const rejected = items.filter(r => String(r.status || '').toUpperCase() === 'REJECTED').length;
-    const other = items.length - valid - rejected;
-    text += `Jumlah Imbasan: ${items.length}\nVALID: ${valid}\nREJECTED: ${rejected}\nLain-lain: ${other}\n\n`;
-    text += '*SENARAI REKOD*\n';
+    text += `*Tarikh Open House:* ${$('startDate').value} hingga ${$('endDate').value}\n\n`;
+    text += '*SENARAI OPEN HOUSE*\n';
     items.forEach((record,index) => {
-      text += `\n${index+1}. ${record.timestamp}\nGuard: ${record.guard}\n`;
-      text += `Unit: ${record.unit}\nPlat: ${record.plate}\nStatus: ${record.status}\n`;
-      text += `Tuan Rumah: ${record.residentName}\nOpen House ID: ${record.referenceId}\n`;
+      text += `\n${index+1}. ${record.referenceId}\n`;
+      text += `Tarikh: ${record.eventDate}\nTuan Rumah: ${record.residentName}\n`;
+      text += `Unit: ${record.unit}\nTelefon: ${record.phone}\n`;
+      text += `Status: ${record.status}\nCount: ${record.count}\n`;
     });
   }
+
   window.open('https://wa.me/?text=' + encodeURIComponent(text),'_blank');
 }
-
 document.querySelectorAll('[data-type]').forEach(button => {
   button.addEventListener('click',() => {
     selectedType = button.dataset.type;
