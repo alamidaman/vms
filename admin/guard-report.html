@@ -217,7 +217,7 @@ td{
 
 <div class="section-heading" style="text-align:center;margin:0 0 24px">
   <h2 style="margin:0 0 8px;color:var(--navy);font-size:25px">Rekod Imbasan Pelawat &amp; Open House</h2>
-  <p style="margin:0;color:var(--muted);line-height:1.6">Semak, tapis dan pantau aktiviti imbasan pengawal keselamatan mengikut tempoh tarikh.</p>
+  <p style="margin:0;color:var(--muted);line-height:1.6">Pelawat memaparkan semua Visitor Pass yang masih aktif. Open House memaparkan rekod imbasan mengikut tempoh tarikh.</p>
 </div>
 
 <section class="panel">
@@ -228,6 +228,7 @@ td{
   </div>
 
   <h3>Penapis Laporan</h3>
+  <p id="filterHint" style="margin:-7px 0 14px;color:var(--muted);font-size:12px">Senarai Pelawat menunjukkan semua Visitor Pass yang masih aktif.</p>
   <form id="filterForm" class="filters">
     <div>
       <label for="startDate">Tarikh Mula</label>
@@ -253,19 +254,19 @@ td{
   <h3>Ringkasan Imbasan</h3>
   <div class="summary">
     <div class="stat">
-      <div class="stat-label">Jumlah Imbasan</div>
+      <div class="stat-label" id="totalLabel">Jumlah Visitor Pass Aktif</div>
       <div class="stat-value" id="total">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">VALID</div>
+      <div class="stat-label" id="validLabel">SUDAH DIIMBAS</div>
       <div class="stat-value" id="valid">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">REJECTED</div>
+      <div class="stat-label" id="rejectedLabel">BELUM DIIMBAS</div>
       <div class="stat-value" id="rejected">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Status Lain</div>
+      <div class="stat-label" id="otherLabel">—</div>
       <div class="stat-value" id="other">0</div>
     </div>
   </div>
@@ -280,7 +281,7 @@ td{
     </div>
   </div>
 
-  <div class="filter-tabs">
+  <div class="filter-tabs" id="statusFilters">
     <button type="button" class="active" data-status="">SEMUA</button>
     <button type="button" data-status="VALID">VALID</button>
     <button type="button" data-status="REJECTED">REJECTED</button>
@@ -318,49 +319,38 @@ const PAGE_SIZE = 10;
 
 const $ = id => document.getElementById(id);
 let token = sessionStorage.getItem(TOKEN_KEY);
-
 let selectedType = 'Pelawat';
 let selectedStatus = '';
 let records = [];
 let currentPage = 1;
 let sessionValid = false;
+let summaryData = {};
 
 function todayLocal(){
   const now = new Date();
   const offset = now.getTimezoneOffset();
-  return new Date(now.getTime() - offset * 60000)
-    .toISOString().slice(0,10);
+  return new Date(now.getTime() - offset * 60000).toISOString().slice(0,10);
 }
 
 function esc(value){
   return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[char]));
 }
 
-// JSONP untuk Login API — disamakan dengan dashboard.html.
-// JSONP yang sama seperti halaman Senarai Pelawat.
-// Token sessionStorage dihantar secara automatik kepada Login API dan VMS API.
 function jsonp(baseUrl,params = {},timeoutMs = 20000){
   return new Promise((resolve,reject) => {
-    const callback = 'ppaiCb' + Date.now() +
-      Math.floor(Math.random() * 10000);
+    const callback = 'ppaiCb' + Date.now() + Math.floor(Math.random() * 10000);
     const script = document.createElement('script');
     const query = new URL(baseUrl);
     Object.entries({...params,token,callback}).forEach(([key,value]) => {
       query.searchParams.set(key,String(value ?? ''));
     });
-
     let finished = false;
     const timer = setTimeout(
       () => finish(Error('API tidak memberi respons. Sila semak deployment Apps Script.')),
       timeoutMs
     );
-
     function finish(error,data){
       if(finished)return;
       finished = true;
@@ -370,7 +360,6 @@ function jsonp(baseUrl,params = {},timeoutMs = 20000){
       if(error)reject(error);
       else resolve(data);
     }
-
     window[callback] = data => finish(null,data);
     script.onerror = () => finish(Error('Gagal menghubungi API. Sila semak URL Web App dan akses deployment.'));
     script.src = query.toString();
@@ -378,19 +367,12 @@ function jsonp(baseUrl,params = {},timeoutMs = 20000){
   });
 }
 
-// Login API berasingan seperti halaman Senarai Pelawat.
 function loginCheck(){
-  return jsonp(LOGIN_API_URL,{
-    action:'api',
-    task:'me'
-  },10000);
+  return jsonp(LOGIN_API_URL,{action:'api',task:'me'},10000);
 }
-
-// VMS API hanya digunakan untuk mendapatkan data laporan.
 function reportJsonp(params = {}){
-  return jsonp(API_URL,params,20000);
+  return jsonp(API_URL,params,30000);
 }
-
 function message(text,type=''){
   $('status').textContent = text;
   $('status').className = 'status-message' + (type ? ' '+type : '');
@@ -398,61 +380,80 @@ function message(text,type=''){
 
 async function checkSession(){
   token = sessionStorage.getItem(TOKEN_KEY);
-
   if(!token){
     location.replace(LOGIN_URL);
     return false;
   }
-
   const result = await loginCheck();
-
-  if(!result.success || !result.user){
+  if(!result || !result.success || !result.user){
     sessionStorage.removeItem(TOKEN_KEY);
     location.replace(LOGIN_URL);
     return false;
   }
-
   sessionValid = true;
   return true;
 }
 
+function updateFilterMode(){
+  const isVisitor = selectedType === 'Pelawat';
+  $('startDate').disabled = isVisitor;
+  $('endDate').disabled = isVisitor;
+  $('startDate').parentElement.style.opacity = isVisitor ? '.45' : '1';
+  $('endDate').parentElement.style.opacity = isVisitor ? '.45' : '1';
+  $('filterHint').textContent = isVisitor
+    ? 'Pelawat memaparkan semua Visitor Pass yang masih aktif. Penapis tarikh tidak digunakan.'
+    : 'Open House memaparkan rekod imbasan mengikut tarikh mula dan tarikh akhir.';
+  $('totalLabel').textContent = isVisitor ? 'Jumlah Visitor Pass Aktif' : 'Jumlah Imbasan';
+  $('validLabel').textContent = isVisitor ? 'SUDAH DIIMBAS' : 'VALID';
+  $('rejectedLabel').textContent = isVisitor ? 'BELUM DIIMBAS' : 'REJECTED';
+  $('otherLabel').textContent = isVisitor ? '—' : 'Status Lain';
+  $('statusFilters').style.display = isVisitor ? 'none' : 'flex';
+  if(isVisitor) selectedStatus = '';
+}
+
 function apiSearch(){
   if(!sessionValid) throw Error('Sesi login belum disahkan.');
-
-  return reportJsonp({
+  const params = {
     api:'guard_report',
     token:token,
     type:selectedType,
-    startDate:$('startDate').value,
-    endDate:$('endDate').value,
     q:$('q').value.trim()
-  });
+  };
+  if(selectedType === 'Open House'){
+    params.startDate = $('startDate').value;
+    params.endDate = $('endDate').value;
+  }
+  return reportJsonp(params);
 }
 
 async function search(){
   $('searchBtn').disabled = true;
-  message('Sedang mendapatkan rekod imbasan...');
-  $('rows').innerHTML =
-    '<tr><td colspan="8" class="empty">Memuatkan rekod...</td></tr>';
-
+  message(selectedType === 'Pelawat'
+    ? 'Sedang mendapatkan Visitor Pass yang masih aktif...'
+    : 'Sedang mendapatkan rekod imbasan Open House...');
+  $('rows').innerHTML = '<tr><td colspan="8" class="empty">Memuatkan rekod...</td></tr>';
   try{
     const result = await apiSearch();
-
-    if(!result.success){
-      throw Error(result.message || 'Carian laporan gagal.');
+    if(!result || !result.success){
+      throw Error((result && result.message) || 'Carian laporan gagal.');
     }
-
     records = result.records || [];
+    summaryData = result.summary || {};
     currentPage = 1;
-
-    $('total').textContent = result.summary.total || 0;
-    $('valid').textContent = result.summary.valid || 0;
-    $('rejected').textContent = result.summary.rejected || 0;
-    $('other').textContent = result.summary.other || 0;
-
+    $('total').textContent = summaryData.total || 0;
+    $('valid').textContent = selectedType === 'Pelawat'
+      ? (summaryData.scanned || 0) : (summaryData.valid || 0);
+    $('rejected').textContent = selectedType === 'Pelawat'
+      ? (summaryData.notScanned || 0) : (summaryData.rejected || 0);
+    $('other').textContent = selectedType === 'Pelawat' ? '—' : (summaryData.other || 0);
+    updateFilterMode();
     render();
-    message(records.length + ' rekod ditemui.','success');
-
+    message(records.length + (selectedType === 'Pelawat'
+      ? ' Visitor Pass aktif ditemui.' : ' rekod imbasan ditemui.'),'success');
+  }catch(error){
+    message(error.message || 'Ralat semasa mendapatkan laporan.','error');
+    $('rows').innerHTML = `<tr><td colspan="8" class="empty">${esc(error.message)}</td></tr>`;
+    throw error;
   }finally{
     $('searchBtn').disabled = false;
   }
@@ -461,15 +462,13 @@ async function search(){
 function isValidStatus(status){
   return status === 'VALID' || status === 'SCAN';
 }
-
 function filteredRecords(){
+  if(selectedType === 'Pelawat') return records;
   return records.filter(record => {
     const status = String(record.status || '').toUpperCase();
-
     if(selectedStatus === 'VALID') return isValidStatus(status);
     if(selectedStatus === 'REJECTED') return status === 'REJECTED';
     if(selectedStatus === 'OTHER') return !isValidStatus(status) && status !== 'REJECTED';
-
     return true;
   });
 }
@@ -478,142 +477,114 @@ function render(){
   const items = filteredRecords();
   const totalPages = Math.max(1,Math.ceil(items.length/PAGE_SIZE));
   currentPage = Math.min(currentPage,totalPages);
-
   const start = (currentPage-1)*PAGE_SIZE;
   const pageItems = items.slice(start,start+PAGE_SIZE);
 
-  $('tableHead').innerHTML = selectedType === 'Open House'
-    ? `<tr>
-        <th>Tarikh & Masa</th>
-        <th>Open House ID</th>
-        <th>Nama Guard</th>
-        <th>Status</th>
-        <th>Unit Rumah</th>
-        <th>Nama Tuan Rumah</th>
-        <th>No. Plat</th>
-      </tr>`
-    : `<tr>
-        <th>Tarikh & Masa</th>
-        <th>Visitor ID</th>
-        <th>Guard</th>
-        <th>Status</th>
-        <th>Unit Rumah</th>
-        <th>No. Plat</th>
-        <th>Nama Pelawat</th>
+  if(selectedType === 'Pelawat'){
+    $('tableHead').innerHTML = `<tr>
+      <th>Visitor ID</th><th>Unit Rumah</th><th>Nama Penduduk</th>
+      <th>Nama Pelawat</th><th>No. Plat</th><th>Tempoh Sah</th>
+      <th>Status Imbasan</th><th>Imbasan Terakhir</th><th>Guard Terakhir</th>
+    </tr>`;
+    $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
+      const scanned = Boolean(record.scanned);
+      const statusText = scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS';
+      const statusClass = scanned ? 'status-VALID' : 'status-REJECTED';
+      return `<tr>
+        <td>${esc(record.referenceId)}</td>
+        <td>${esc(record.unit)}</td>
+        <td>${esc(record.residentName)}</td>
+        <td>${esc(record.visitorName)}</td>
+        <td><b>${esc(record.plate)}</b></td>
+        <td>${esc(record.validFrom)} – ${esc(record.validUntil)}</td>
+        <td><span class="status ${statusClass}">${statusText}</span></td>
+        <td>${esc(record.lastScan || 'Belum diimbas')}</td>
+        <td>${esc(record.lastGuard || '—')}</td>
       </tr>`;
-
-  $('rows').innerHTML = pageItems.length
-    ? pageItems.map(record => {
-        const status = String(record.status || '').toUpperCase();
-        const statusClass = 'status-' + status.replace(/[^A-Z0-9_-]/g,'');
-
-        if(selectedType === 'Open House'){
-          return `<tr>
-            <td>${esc(record.timestamp)}</td>
-            <td>${esc(record.referenceId)}</td>
-            <td>${esc(record.guard)}</td>
-            <td><span class="status ${statusClass}">${esc(status)}</span></td>
-            <td>${esc(record.unit)}</td>
-            <td>${esc(record.residentName)}</td>
-            <td><b>${esc(record.plate)}</b></td>
-          </tr>`;
-        }
-
-        return `<tr>
-          <td>${esc(record.timestamp)}</td>
-          <td>${esc(record.referenceId)}</td>
-          <td>${esc(record.guard)}</td>
-          <td><span class="status ${statusClass}">${esc(status)}</span></td>
-          <td>${esc(record.unit)}</td>
-          <td><b>${esc(record.plate)}</b></td>
-          <td>${esc(record.visitorName)}</td>
-        </tr>`;
-      }).join('')
-    : `<tr><td colspan="7" class="empty">Tiada rekod untuk pilihan ini.</td></tr>`;
+    }).join('') : '<tr><td colspan="9" class="empty">Tiada Visitor Pass aktif.</td></tr>';
+  }else{
+    $('tableHead').innerHTML = `<tr>
+      <th>Tarikh & Masa</th><th>Open House ID</th><th>Nama Guard</th>
+      <th>Status</th><th>Unit Rumah</th><th>Nama Tuan Rumah</th><th>No. Plat</th>
+    </tr>`;
+    $('rows').innerHTML = pageItems.length ? pageItems.map(record => {
+      const status = String(record.status || '').toUpperCase();
+      const statusClass = 'status-' + status.replace(/[^A-Z0-9_-]/g,'');
+      return `<tr>
+        <td>${esc(record.timestamp)}</td><td>${esc(record.referenceId)}</td>
+        <td>${esc(record.guard)}</td>
+        <td><span class="status ${statusClass}">${esc(status)}</span></td>
+        <td>${esc(record.unit)}</td><td>${esc(record.residentName)}</td>
+        <td><b>${esc(record.plate)}</b></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">Tiada rekod untuk pilihan ini.</td></tr>';
+  }
 
   $('count').textContent = items.length
     ? `Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,items.length)} daripada ${items.length} rekod.`
     : '0 rekod ditemui.';
-
   renderPagination(totalPages);
 }
 
 function renderPagination(totalPages){
   let html = '';
-
   if(totalPages > 1){
     for(let page=1;page<=totalPages;page++){
       html += `<button type="button" data-page="${page}" class="${page===currentPage?'active':''}">${page}</button>`;
     }
   }
-
   $('pagination').innerHTML = html;
 }
 
 function shareWhatsApp(){
   const items = filteredRecords();
-  const startDate = $('startDate').value;
-  const endDate = $('endDate').value;
-
   if(!items.length){
     message('Tiada rekod untuk dikongsi.','error');
     return;
   }
-
-  const valid = items.filter(r => isValidStatus(r.status)).length;
-  const rejected = items.filter(r => r.status === 'REJECTED').length;
-  const other = items.length - valid - rejected;
-
-  let text = `*LAPORAN PEMANTAUAN GUARD*\n`;
-  text += `*Jenis:* ${selectedType}\n`;
-  text += `*Tarikh:* ${startDate} hingga ${endDate}\n\n`;
-  text += `Jumlah Imbasan: ${items.length}\n`;
-  text += `VALID: ${valid}\n`;
-  text += `REJECTED: ${rejected}\n`;
-  text += `Lain-lain: ${other}\n\n`;
-  text += `*SENARAI REKOD*\n`;
-
-  items.forEach((record,index) => {
-    text += `\n${index+1}. ${record.timestamp}\n`;
-    text += `Guard: ${record.guard}\n`;
-    text += `Unit: ${record.unit}\n`;
-    text += `Plat: ${record.plate}\n`;
-    text += `Status: ${record.status}\n`;
-    if(selectedType === 'Open House'){
-      text += `Tuan Rumah: ${record.residentName}\n`;
-      text += `Open House ID: ${record.referenceId}\n`;
-    }else{
-      text += `Pelawat: ${record.visitorName}\n`;
-      text += `Visitor ID: ${record.referenceId}\n`;
-    }
-  });
-
-  window.open(
-    'https://wa.me/?text=' + encodeURIComponent(text),
-    '_blank'
-  );
+  let text = '*LAPORAN PEMANTAUAN GUARD*\n';
+  text += `*Jenis:* ${selectedType}\n\n`;
+  if(selectedType === 'Pelawat'){
+    text += `Jumlah Visitor Pass Aktif: ${summaryData.total || 0}\n`;
+    text += `Sudah Diimbas: ${summaryData.scanned || 0}\n`;
+    text += `Belum Diimbas: ${summaryData.notScanned || 0}\n\n`;
+    text += '*SENARAI VISITOR PASS AKTIF*\n';
+    items.forEach((record,index) => {
+      text += `\n${index+1}. ${record.referenceId}\n`;
+      text += `Unit: ${record.unit}\nPenduduk: ${record.residentName}\n`;
+      text += `Pelawat: ${record.visitorName}\nPlat: ${record.plate}\n`;
+      text += `Status: ${record.scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS'}\n`;
+      text += `Imbasan terakhir: ${record.lastScan || 'Belum diimbas'}\n`;
+    });
+  }else{
+    text += `*Tarikh:* ${$('startDate').value} hingga ${$('endDate').value}\n`;
+    const valid = items.filter(r => isValidStatus(String(r.status || '').toUpperCase())).length;
+    const rejected = items.filter(r => String(r.status || '').toUpperCase() === 'REJECTED').length;
+    const other = items.length - valid - rejected;
+    text += `Jumlah Imbasan: ${items.length}\nVALID: ${valid}\nREJECTED: ${rejected}\nLain-lain: ${other}\n\n`;
+    text += '*SENARAI REKOD*\n';
+    items.forEach((record,index) => {
+      text += `\n${index+1}. ${record.timestamp}\nGuard: ${record.guard}\n`;
+      text += `Unit: ${record.unit}\nPlat: ${record.plate}\nStatus: ${record.status}\n`;
+      text += `Tuan Rumah: ${record.residentName}\nOpen House ID: ${record.referenceId}\n`;
+    });
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text),'_blank');
 }
 
 document.querySelectorAll('[data-type]').forEach(button => {
   button.addEventListener('click',() => {
     selectedType = button.dataset.type;
-
-    document.querySelectorAll('[data-type]').forEach(item => {
-      item.classList.toggle('active',item === button);
-    });
-
-    search().catch(error => message(error.message,'error'));
+    document.querySelectorAll('[data-type]').forEach(item => item.classList.toggle('active',item === button));
+    updateFilterMode();
+    search().catch(() => {});
   });
 });
 
 document.querySelectorAll('[data-status]').forEach(button => {
   button.addEventListener('click',() => {
     selectedStatus = button.dataset.status;
-
-    document.querySelectorAll('[data-status]').forEach(item => {
-      item.classList.toggle('active',item === button);
-    });
-
+    document.querySelectorAll('[data-status]').forEach(item => item.classList.toggle('active',item === button));
     currentPage = 1;
     render();
   });
@@ -621,43 +592,26 @@ document.querySelectorAll('[data-status]').forEach(button => {
 
 $('filterForm').addEventListener('submit',event => {
   event.preventDefault();
-  search().catch(error => message(error.message,'error'));
+  search().catch(() => {});
 });
-
 $('resetBtn').addEventListener('click',() => {
   $('startDate').value = todayLocal();
   $('endDate').value = todayLocal();
   $('q').value = '';
   selectedStatus = '';
-
-  document.querySelectorAll('[data-status]').forEach(button => {
-    button.classList.toggle('active',button.dataset.status === '');
-  });
-
-  search().catch(error => message(error.message,'error'));
+  document.querySelectorAll('[data-status]').forEach(button => button.classList.toggle('active',button.dataset.status === ''));
+  search().catch(() => {});
 });
-
-$('refreshBtn').addEventListener('click',() => {
-  search().catch(error => message(error.message,'error'));
-});
-
+$('refreshBtn').addEventListener('click',() => search().catch(() => {}));
 $('whatsappBtn').addEventListener('click',shareWhatsApp);
-
 $('logout').addEventListener('click',async() => {
-  try{
-    await jsonp(LOGIN_API_URL,{
-      action:'api',
-      task:'logout'
-    },10000);
-  }catch(error){}
+  try{ await jsonp(LOGIN_API_URL,{action:'api',task:'logout'},10000); }catch(error){}
   sessionStorage.removeItem(TOKEN_KEY);
   location.replace(LOGIN_URL);
 });
-
 $('pagination').addEventListener('click',event => {
   const button = event.target.closest('[data-page]');
   if(!button)return;
-
   currentPage = Number(button.dataset.page);
   render();
 });
@@ -665,7 +619,7 @@ $('pagination').addEventListener('click',event => {
 (async() => {
   $('startDate').value = todayLocal();
   $('endDate').value = todayLocal();
-
+  updateFilterMode();
   try{
     const valid = await checkSession();
     if(!valid)return;
