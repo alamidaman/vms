@@ -114,11 +114,14 @@ function mode(){
  if(!oh)selectedStatus='';
 
  if(selectedType==='Pelawat'){
-  $('hint').textContent='Rekod tab Pelawat berdasarkan Tarikh Lawatan. Scan Time Terakhir berisi bermaksud sudah diimbas.';
+  $('hint').textContent='Memaparkan pas pelawat yang masih sah hari ini, termasuk pas mingguan. Status QR dikira berdasarkan imbasan pada hari ini sahaja.';
   $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN MANUAL';
  }else if(manual){
-  $('hint').textContent='Hanya rekod Status IN = IN dan Scan Time Terakhir kosong, berdasarkan Tarikh Lawatan. Sumber: tab Pelawat sahaja.';
-  $('labelTotal').textContent='Jumlah IN Tanpa Scan QR';$('labelA').textContent='—';$('labelB').textContent='—';$('labelC').textContent='—';
+  $('hint').textContent='Memaparkan rekod yang mempunyai Status IN = IN dan belum diimbas melalui QR pada hari ini. Imbasan pada hari sebelumnya juga dikira BELUM DIIMBAS hari ini. Sumber: tab Pelawat.';
+  $('labelTotal').textContent='Jumlah IN Manual';
+  $('labelA').textContent='STATUS IN = IN';
+  $('labelB').textContent='BELUM SCAN HARI INI';
+  $('labelC').textContent='SUDAH SCAN HARI INI';
  }else{
   $('hint').textContent='Rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House. Count dipaparkan seperti dalam tab.';
   $('labelTotal').textContent='Jumlah Pendaftaran';$('labelA').textContent='ACTIVE';$('labelB').textContent='EXPIRED';$('labelC').textContent='JUMLAH COUNT';
@@ -146,9 +149,9 @@ async function search(){
   const r=await jsonp(API_URL,p,30000);if(!r||!r.success)throw Error(r?.message||'Carian gagal.');
   records=r.records||[];summary=r.summary||{};page=1;
   $('total').textContent=summary.total||0;
-  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):'—';
-  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):'—';
-  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):'—';
+  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):(summary.manualIn||0);
+  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):(summary.notScanned||0);
+  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):(summary.scanned||0);
   mode();render();msg(records.length+' rekod ditemui.','success');
  }catch(e){msg(e.message||'Ralat laporan.','error');$('tbody').innerHTML=`<tr><td class="empty">${esc(e.message)}</td></tr>`}
  finally{$('searchBtn').disabled=false}
@@ -162,7 +165,7 @@ function render(){
  const subset=items.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
  let heads='',body='';
  if(selectedType==='Pelawat'||selectedType==='IN'){
-  heads='<tr><th>Visitor ID</th><th>Unit</th><th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Lawatan</th><th>Scan Time Terakhir</th><th>Status QR</th><th>Status IN</th><th>Status Rekod</th></tr>';
+  heads='<tr><th>Visitor ID</th><th>Unit</th><th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Lawatan</th><th>Scan Time Terakhir</th><th>Status QR Hari Ini</th><th>Status IN</th><th>Status Rekod</th></tr>';
   body=subset.map(r=>`<tr><td>${esc(r.referenceId)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.visitorName)}</td><td><b>${esc(r.plate)}</b></td><td>${esc(r.visitDate)}</td><td>${esc(r.lastScan||'—')}</td><td><span class="status ${r.scanned?'ok':'warn'}">${r.scanned?'SUDAH DIIMBAS':'BELUM DIIMBAS'}</span></td><td>${esc(r.statusIn||'—')}</td><td>${esc(r.passStatus||'—')}</td></tr>`).join('');
  }else{
   heads='<tr><th>Open House ID</th><th>Tarikh Daftar</th><th>Tarikh Open House</th><th>Unit</th><th>Nama Tuan Rumah</th><th>No. Telefon</th><th>Count</th><th>Status</th><th>Email Pendaftar</th></tr>';
