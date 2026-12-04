@@ -312,7 +312,7 @@ const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
 const PAGE_SIZE = 10;
 
 const $ = id => document.getElementById(id);
-const token = sessionStorage.getItem(TOKEN_KEY);
+let token = sessionStorage.getItem(TOKEN_KEY);
 
 let selectedType = 'Pelawat';
 let selectedStatus = '';
@@ -337,20 +337,23 @@ function esc(value){
   }[char]));
 }
 
-function jsonp(url, params = {}){
+// JSONP untuk Login API — disamakan dengan dashboard.html.
+function loginJsonp(params = {}){
   return new Promise((resolve,reject) => {
-    const callback = 'ppaiGuard' + Date.now() +
-      Math.floor(Math.random() * 10000);
+    const callback = 'ppaiCb_' + Date.now() + '_' +
+      Math.floor(Math.random() * 100000);
     const script = document.createElement('script');
-    let settled = false;
+    const query = new URLSearchParams({...params,callback});
+    let finished = false;
 
-    const timer = setTimeout(() => {
-      finish(Error('Sambungan tamat masa. Sila cuba lagi.'));
-    },20000);
+    const timer = setTimeout(
+      () => finish(Error('Sambungan Login API tamat masa.')),
+      10000
+    );
 
     function finish(error,data){
-      if(settled)return;
-      settled = true;
+      if(finished)return;
+      finished = true;
       clearTimeout(timer);
       delete window[callback];
       script.remove();
@@ -359,14 +362,39 @@ function jsonp(url, params = {}){
     }
 
     window[callback] = data => finish(null,data);
-    script.onerror = () => finish(Error('Gagal menghubungi API.'));
+    script.onerror = () => finish(Error('Login API tidak dapat dihubungi.'));
+    script.src = LOGIN_API_URL + '?action=api&' + query.toString();
+    document.body.appendChild(script);
+  });
+}
 
-    const requestUrl = new URL(url);
-    Object.entries({...params,token,callback}).forEach(([key,value]) => {
-      requestUrl.searchParams.set(key,String(value ?? ''));
-    });
+// JSONP untuk VMS API — hanya mengambil data laporan, bukan mengesahkan login.
+function reportJsonp(params = {}){
+  return new Promise((resolve,reject) => {
+    const callback = 'ppaiReport' + Date.now() +
+      Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    const query = new URLSearchParams({...params,callback});
+    let finished = false;
 
-    script.src = requestUrl.toString();
+    const timer = setTimeout(
+      () => finish(Error('Sambungan VMS API tamat masa.')),
+      20000
+    );
+
+    function finish(error,data){
+      if(finished)return;
+      finished = true;
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+      if(error)reject(error);
+      else resolve(data);
+    }
+
+    window[callback] = data => finish(null,data);
+    script.onerror = () => finish(Error('VMS API tidak dapat dihubungi.'));
+    script.src = API_URL + '?' + query.toString();
     document.head.appendChild(script);
   });
 }
@@ -377,14 +405,28 @@ function message(text,type=''){
 }
 
 async function checkSession(){
+  // Ikut dashboard.html: terima token URL jika dibekalkan, simpan dan buang dari URL.
+  const pageUrl = new URL(window.location.href);
+  const incomingToken = pageUrl.searchParams.get('token');
+
+  if(incomingToken){
+    sessionStorage.setItem(TOKEN_KEY,incomingToken);
+    pageUrl.searchParams.delete('token');
+    history.replaceState({},document.title,
+      pageUrl.pathname + pageUrl.search + pageUrl.hash);
+  }
+
+  token = sessionStorage.getItem(TOKEN_KEY);
+
   if(!token){
     location.replace(LOGIN_URL);
     return false;
   }
 
-  const result = await jsonp(LOGIN_API_URL,{
-    action:'api',
-    task:'me'
+  // Pengesahan dibuat melalui Login API berasingan, sama seperti dashboard.html.
+  const result = await loginJsonp({
+    task:'me',
+    token:token
   });
 
   if(!result.success || !result.user){
@@ -400,7 +442,7 @@ async function checkSession(){
 function apiSearch(){
   if(!sessionValid) throw Error('Sesi login belum disahkan.');
 
-  return jsonp(API_URL,{
+  return reportJsonp({
     api:'guard_report',
     token:token,
     type:selectedType,
@@ -625,8 +667,9 @@ $('refreshBtn').addEventListener('click',() => {
 $('whatsappBtn').addEventListener('click',shareWhatsApp);
 
 $('logout').addEventListener('click',async() => {
+  const logoutToken = sessionStorage.getItem(TOKEN_KEY);
   try{
-    await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});
+    if(logoutToken) await loginJsonp({task:'logout',token:logoutToken});
   }catch(error){
     // Sesi tempatan tetap dibuang jika API logout tidak dapat dihubungi.
   }
