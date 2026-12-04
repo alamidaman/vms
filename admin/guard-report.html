@@ -105,16 +105,22 @@ async function checkSession(){
 }
 function mode(){
  const oh=selectedType==='Open House',manual=selectedType==='IN';
- $('startWrap').style.display=oh?'':'none';$('endWrap').style.display=oh?'':'none';
- $('ohFilters').style.display=oh?'flex':'none';if(!oh)selectedStatus='';
+
+ // Julat tarikh digunakan untuk semua jenis laporan.
+ $('startWrap').style.display='';
+ $('endWrap').style.display='';
+
+ $('ohFilters').style.display=oh?'flex':'none';
+ if(!oh)selectedStatus='';
+
  if(selectedType==='Pelawat'){
-  $('hint').textContent='Semua rekod tab Pelawat. Scan Time Terakhir berisi bermaksud sudah diimbas.';
+  $('hint').textContent='Rekod tab Pelawat berdasarkan Tarikh Lawatan. Scan Time Terakhir berisi bermaksud sudah diimbas.';
   $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN MANUAL';
  }else if(manual){
-  $('hint').textContent='Hanya rekod Status IN = IN dan Scan Time Terakhir kosong. Sumber: tab Pelawat sahaja.';
+  $('hint').textContent='Hanya rekod Status IN = IN dan Scan Time Terakhir kosong, berdasarkan Tarikh Lawatan. Sumber: tab Pelawat sahaja.';
   $('labelTotal').textContent='Jumlah IN Tanpa Scan QR';$('labelA').textContent='—';$('labelB').textContent='—';$('labelC').textContent='—';
  }else{
-  $('hint').textContent='Rekod pendaftaran daripada tab Open House. Count dipaparkan seperti dalam tab.';
+  $('hint').textContent='Rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House. Count dipaparkan seperti dalam tab.';
   $('labelTotal').textContent='Jumlah Pendaftaran';$('labelA').textContent='ACTIVE';$('labelB').textContent='EXPIRED';$('labelC').textContent='JUMLAH COUNT';
  }
 }
@@ -122,8 +128,21 @@ async function search(){
  $('searchBtn').disabled=true;msg('Sedang mendapatkan data laporan...');
  $('tbody').innerHTML='<tr><td class="empty">Memuatkan rekod...</td></tr>';
  try{
-  const p={api:'guard_report_sheet2',type:selectedType,q:$('q').value.trim(),token};
-  if(selectedType==='Open House'){p.startDate=$('startDate').value;p.endDate=$('endDate').value}
+  const startDate=$('startDate').value;
+  const endDate=$('endDate').value;
+
+  if(!startDate||!endDate)throw Error('Sila pilih Tarikh Mula dan Tarikh Akhir.');
+  if(startDate>endDate)throw Error('Tarikh Mula tidak boleh melebihi Tarikh Akhir.');
+
+  const p={
+   api:'guard_report_sheet2',
+   type:selectedType,
+   q:$('q').value.trim(),
+   token,
+   startDate,
+   endDate
+  };
+
   const r=await jsonp(API_URL,p,30000);if(!r||!r.success)throw Error(r?.message||'Carian gagal.');
   records=r.records||[];summary=r.summary||{};page=1;
   $('total').textContent=summary.total||0;
