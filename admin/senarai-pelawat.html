@@ -14,7 +14,7 @@
 .banner{position:relative;height:260px;overflow:hidden;background:#183c60}.banner img{width:100%;height:100%;object-fit:cover;display:block}.banner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(90deg,rgba(8,29,52,.76),rgba(8,29,52,.22))}.banner-content{color:white;max-width:760px}.banner-content h2{font-size:clamp(28px,4vw,43px);margin:0 0 12px}.banner-content p{font-size:15px;line-height:1.7;margin:0}
 .container{max-width:1120px;margin:auto;padding:35px 24px 45px}.section-heading{text-align:center;margin-bottom:25px}.section-heading h2{color:var(--navy);font-size:27px;margin:0 0 10px}.section-heading p{color:var(--muted);margin:0;line-height:1.6}
 .panel{background:white;border:1px solid var(--border);border-radius:15px;padding:22px;margin-bottom:22px;box-shadow:0 8px 26px rgba(16,45,77,.04)}.panel h3{color:var(--navy);margin:0 0 17px;font-size:19px}
-.filter-grid{display:grid;grid-template-columns: minmax(140px,.8fr) minmax(140px,.8fr) minmax(170px,1fr) minmax(190px,1.2fr) auto auto;gap:10px;align-items:end}
+.filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
 .form-group label{display:block;margin-bottom:7px;font-size:13px;font-weight:bold;color:var(--navy)}
 input,select{width:100%;min-width:0;padding:12px 13px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--text);font-size:14px}
 button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color:white;font-size:13px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.btn-green{background:var(--green)}.btn-light{background:#e8eef5;color:var(--navy)}
@@ -43,10 +43,11 @@ button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color
 <div class="form-group" id="dateGroup"><label for="visitDate">Tarikh</label><input id="visitDate" type="date" required></div>
 <div class="form-group" id="monthGroup" style="display:none"><label for="visitMonth">Bulan</label><input id="visitMonth" type="month"></div>
 <div class="form-group"><label for="q">Carian (Unit / No Plate)</label><input id="q" type="search" placeholder="Contoh: B-00-00 / ABC1234" autocomplete="off"></div>
+<div class="form-group"><label for="emailSearch">Search Email</label><input id="emailSearch" type="search" placeholder="Contoh: nama@email.com" autocomplete="off"></div>
 <button id="reset" type="button" class="btn-light">RESET</button><button id="search" type="submit">CARI</button>
 </form><div id="status" class="status-message">Sedang mengesahkan sesi login...</div></section>
 <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px"><h3 id="tableTitle" style="margin:0">Senarai Rekod Pelawat</h3><span id="periodLabel" class="status-message" style="margin:0"></span></div>
-<div class="table-wrap"><table><thead id="tableHead"><tr><th>Unit Rumah</th><th>No Plate</th><th>Status</th><th>Check In</th><th>Tujuan Lawatan</th><th>Tempoh</th><th>Tarikh Daftar</th><th>Scan Terakhir</th><th>Count</th><th>Email Pendaftar</th></tr></thead><tbody id="rows"><tr><td colspan="10" class="empty">Pilih tarikh atau bulan untuk memuatkan rekod.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead id="tableHead"><tr><th>Unit Rumah</th><th>No Plate</th><th>Status</th><th>Check In</th><th>Tujuan Lawatan</th><th>Tempoh</th><th>Tarikh Daftar</th><th>Scan Terakhir</th><th>Count</th><th>Email Pendaftar</th><th>Tindakan</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">Pilih tarikh atau bulan untuk memuatkan rekod.</td></tr></tbody></table></div>
 <div id="pagination" class="pagination" aria-label="Navigasi halaman rekod"></div><div id="count" class="status-message"></div></section>
 </main>
 <footer class="footer"><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Senarai rekod pelawat untuk rujukan pengurusan.</footer>
@@ -55,7 +56,7 @@ button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color
 const API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
 const LOGIN_API_URL=API_URL, LOGIN_URL='https://alamidaman.github.io/vms/admin/';
 const TOKEN_KEY='PPAI_SESSION_TOKEN', token=sessionStorage.getItem(TOKEN_KEY), $=id=>document.getElementById(id);
-let records=[],currentPage=1;const PAGE_SIZE=10;
+let records=[],allRecords=[],currentPage=1;const PAGE_SIZE=10;
 if(!token){location.replace(LOGIN_URL);return;}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function jsonp(baseUrl,params={}){return new Promise((resolve,reject)=>{const cb='ppaiCb'+Date.now()+Math.floor(Math.random()*10000),script=document.createElement('script');let settled=false;const timer=setTimeout(()=>{cleanup();reject(Error('API tidak memberi respons. Sila semak deployment Apps Script.'));},20000);function cleanup(){if(settled)return;settled=true;clearTimeout(timer);delete window[cb];script.remove();}window[cb]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(Error('Gagal menghubungi API. Semak URL Web App dan akses deployment.'));};const url=new URL(baseUrl);Object.entries({...params,token,callback:cb}).forEach(([k,v])=>url.searchParams.set(k,String(v??'')));script.src=url.toString();document.head.appendChild(script);});}
@@ -89,12 +90,15 @@ function render(){
    }).join(''):'<tr><td colspan="9" class="empty">Tiada rekod Open House ditemui bagi pilihan ini.</td></tr>';
  }else{
    $('tableTitle').textContent='Senarai Rekod Pelawat';
-   $('tableHead').innerHTML='<tr><th>Unit Rumah</th><th>No Plate</th><th>Status</th><th>Check In</th><th>Tujuan Lawatan</th><th>Tempoh</th><th>Tarikh Daftar</th><th>Scan Terakhir</th><th>Count</th><th>Email Pendaftar</th></tr>';
+   $('tableHead').innerHTML='<tr><th>Unit Rumah</th><th>No Plate</th><th>Status</th><th>Check In</th><th>Tujuan Lawatan</th><th>Tempoh</th><th>Tarikh Daftar</th><th>Scan Terakhir</th><th>Count</th><th>Email Pendaftar</th><th>Tindakan</th></tr>';
    $('rows').innerHTML=items.length?items.map(r=>{
      const status=String(r.status||'').trim().toUpperCase();
      const statusClass=status==='VALID'?'status-valid':status==='REJECTED'?'status-rejected':'status-unknown';
-     return `<tr><td class="unit">${esc(r.unit)}</td><td><b>${esc(r.plate)}</b></td><td><span class="status-badge ${statusClass}">${esc(status||'—')}</span></td><td>${esc(r.checkIn||'—')}</td><td>${esc(r.purpose)}</td><td>${esc(r.duration)}</td><td>${esc(r.registerDate)}</td><td>${esc(r.lastScan||'—')}</td><td><b>${esc(r.count??0)}</b></td><td>${esc(r.registrarEmail)}</td></tr>`;
-   }).join(''):'<tr><td colspan="10" class="empty">Tiada rekod pelawat ditemui bagi pilihan ini.</td></tr>';
+     const rejectButton=r.visitorId
+     ? `<a class="btn-view-license" style="background:var(--red)" href="https://alamidaman.github.io/vms/reject.html?visitorId=${encodeURIComponent(r.visitorId)}" target="_blank" rel="noopener noreferrer">REJECT</a>`
+     : '<span class="status-badge status-unknown">—</span>';
+    return `<tr><td class="unit">${esc(r.unit)}</td><td><b>${esc(r.plate)}</b></td><td><span class="status-badge ${statusClass}">${esc(status||'—')}</span></td><td>${esc(r.checkIn||'—')}</td><td>${esc(r.purpose)}</td><td>${esc(r.duration)}</td><td>${esc(r.registerDate)}</td><td>${esc(r.lastScan||'—')}</td><td><b>${esc(r.count??0)}</b></td><td>${esc(r.registrarEmail||'—')}</td><td>${rejectButton}</td></tr>`;
+   }).join(''):'<tr><td colspan="11" class="empty">Tiada rekod pelawat ditemui bagi pilihan ini.</td></tr>';
  }
  $('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod.`:'0 rekod ditemui';
  const pag=$('pagination');if(totalPages<=1){pag.innerHTML='';return;}
@@ -102,6 +106,13 @@ function render(){
  const pages=new Set([1,totalPages]);for(let p=Math.max(1,currentPage-2);p<=Math.min(totalPages,currentPage+2);p++)pages.add(p);
  let prev=0;for(const p of [...pages].sort((a,b)=>a-b)){if(prev&&p-prev>1)out+='<span class="ellipsis">…</span>';out+=`<button type="button" data-page="${p}" class="${p===currentPage?'active':''}" ${p===currentPage?'aria-current="page"':''}>${p}</button>`;prev=p;}
  out+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button><div class="pagination-info">Halaman ${currentPage} daripada ${totalPages}</div>`;pag.innerHTML=out;
+}
+function applyEmailFilter(){
+  const email=$('emailSearch').value.trim().toLowerCase();
+  records=!email?allRecords.slice():allRecords.filter(r=>{
+    const value=String(r.registrarEmail||r.registrantEmail||r.hostEmail||r.email||'').toLowerCase();
+    return value.includes(email);
+  });
 }
 async function search(){
  const type=$('recordType').value;
@@ -116,13 +127,13 @@ async function search(){
  const task=isDelivery?'delivery':isOpenHouse?'openhouse':'search';
  const result=await api(task,p);
  if(!result.success)throw Error(result.message||'Carian rekod gagal.');
- records=result.records||[];currentPage=1;
+ allRecords=result.records||[];applyEmailFilter();currentPage=1;
  $('periodLabel').textContent=p.period==='daily'?'Tarikh: '+p.date:'Bulan: '+p.month;
  render();message('Carian selesai. '+records.length+' rekod '+label+' ditemui.');
 }
 async function loginCheck(){return jsonp(LOGIN_API_URL,{action:'api',task:'me'});}
-$('period').onchange=setFilterFields;$('recordType').onchange=()=>{const type=$('recordType').value;$('q').placeholder=type==='delivery'?'Contoh: ABC1234 / J&T / Guard':type==='openhouse'?'Contoh: B-00-00 / Nama Tuan Rumah / OH ID':'Contoh: B-00-00 / ABC1234';search().catch(e=>message(e.message,'error'));};$('filterForm').onsubmit=e=>{e.preventDefault();search().catch(e=>message(e.message,'error'));};
-$('reset').onclick=()=>{$('q').value='';$('period').value='daily';$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();search().catch(e=>message(e.message,'error'));};
+$('period').onchange=setFilterFields;$('recordType').onchange=()=>{const type=$('recordType').value;$('q').placeholder=type==='delivery'?'Contoh: ABC1234 / J&T / Guard':type==='openhouse'?'Contoh: B-00-00 / Nama Tuan Rumah / OH ID':'Contoh: B-00-00 / ABC1234';search().catch(e=>message(e.message,'error'));};$('filterForm').onsubmit=e=>{e.preventDefault();search().catch(e=>message(e.message,'error'));};$('emailSearch').oninput=()=>{applyEmailFilter();currentPage=1;render();};
+$('reset').onclick=()=>{$('q').value='';$('emailSearch').value='';$('period').value='daily';$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();search().catch(e=>message(e.message,'error'));};
 $('pagination').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const p=Number(b.dataset.page);if(p<1||p>Math.ceil(records.length/PAGE_SIZE))return;currentPage=p;render();};
 $('logout').onclick=async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);};
 (async()=>{try{$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();const s=await loginCheck();if(!s.success||!s.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}await search();}catch(e){message(e.message,'error');}})();
