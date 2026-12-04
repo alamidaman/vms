@@ -115,7 +115,7 @@ function mode(){
 
  if(selectedType==='Pelawat'){
   $('hint').textContent='Memaparkan pas pelawat yang masih sah hari ini, termasuk pas mingguan. Status QR dikira berdasarkan imbasan pada hari ini sahaja.';
-  $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN MANUAL';
+  $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN (BELUM DIIMBAS)';
  }else if(manual){
   $('hint').textContent='Memaparkan rekod yang mempunyai Status IN = IN dan belum diimbas melalui QR pada hari ini. Imbasan pada hari sebelumnya juga dikira BELUM DIIMBAS hari ini. Sumber: tab Pelawat.';
   $('labelTotal').textContent='Jumlah IN Manual';
@@ -193,7 +193,7 @@ function share(){
   t+=`\n\n*BELUM DIIMBAS*\n*${summary.notScanned??(notScannedItems.length+manualItems.length)}*`;
   notScannedItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
 
-  t+=`\n\n*IN MANUAL*\n*${summary.manualIn??manualItems.length}*`;
+  t+=`\n\n*IN (BELUM DIIMBAS)*\n*${summary.manualIn??manualItems.length}*`;
   manualItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
  }else if(selectedType==='IN'){
   t+=`\n*Jumlah IN Manual*\n*${summary.total??items.length}*`;
