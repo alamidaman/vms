@@ -20,7 +20,7 @@ input,select{width:100%;min-width:0;padding:12px 13px;border:1px solid #cbd5e1;b
 button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color:white;font-size:13px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.btn-green{background:var(--green)}.btn-light{background:#e8eef5;color:var(--navy)}
 .status-message{margin-top:14px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.status-message.error{color:var(--red)}.status-message.success{color:var(--green)}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:13px 12px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}th{color:var(--navy);background:#f5f8fc;white-space:nowrap}td{overflow-wrap:anywhere}.unit{font-weight:bold;color:var(--navy);white-space:nowrap}.status-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2px;white-space:nowrap}.status-valid{background:#e2f5e9;color:#187044}.status-rejected{background:#fde5e5;color:#c62828}.status-unknown{background:#edf2f7;color:#64748b}
-.empty{padding:24px 10px;text-align:center;color:var(--muted);line-height:1.7}.btn-view-license{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:7px;background:var(--green);color:#fff;font-size:11px;font-weight:bold;white-space:nowrap}.btn-view-license:hover{filter:brightness(1.08)}
+.empty{padding:24px 10px;text-align:center;color:var(--muted);line-height:1.7}.btn-view-license{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:7px;background:var(--green);color:#fff;font-size:11px;font-weight:bold;white-space:nowrap}.btn-view-license:hover{filter:brightness(1.08)}.btn-in{display:inline-flex;align-items:center;justify-content:center;min-width:58px;padding:8px 12px;border-radius:7px;background:var(--green);color:#fff;font-size:11px;font-weight:bold;cursor:pointer}.btn-in.is-in{background:#e2f5e9;color:#187044;border:1px solid #b7e4c7}.action-stack{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:18px}.pagination button{min-width:38px;min-height:36px;padding:8px 11px;border:1px solid #d6e0eb;border-radius:8px;background:#fff;color:var(--navy);font-size:12px}.pagination button.active{background:var(--blue);border-color:var(--blue);color:#fff}.pagination button:disabled{opacity:.4;cursor:not-allowed}.pagination .ellipsis{display:inline-flex;align-items:center;justify-content:center;min-width:20px;color:var(--muted);font-size:14px}.pagination-info{width:100%;margin-top:3px;text-align:center;color:var(--muted);font-size:12px}
 .footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:23px 18px;font-size:12px;line-height:1.8}.footer strong{color:white}
 @media(max-width:900px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid button{width:100%}}
@@ -64,6 +64,27 @@ function api(task,p={}){return jsonp(API_URL+'?'+new URLSearchParams({action:'vi
 function message(msg,type='success'){$('status').textContent=msg;$('status').className='status-message'+(type==='error'?' error':' success');}
 function dateLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function setFilterFields(){const monthly=$('period').value==='monthly';$('dateGroup').style.display=monthly?'none':'block';$('monthGroup').style.display=monthly?'block':'none';$('visitDate').required=!monthly;$('visitMonth').required=monthly;}
+function todayKey(){return dateLocal();}
+function localInKey(r){
+ const identity=r.visitorId||[r.unit,r.plate,r.registrarEmail,r.registerDate].join('|');
+ return 'PPAI_VISITOR_IN_'+todayKey()+'_'+identity;
+}
+function wasScannedToday(value){
+ const raw=String(value||'').trim();
+ if(!raw)return false;
+ const today=todayKey();
+ if(raw.includes(today))return true;
+ const parsed=new Date(raw);
+ return !Number.isNaN(parsed.getTime())&&
+   `${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`===today;
+}
+function isMarkedIn(r){
+ if(wasScannedToday(r.lastScan))return true;
+ try{return localStorage.getItem(localInKey(r))==='1';}catch(e){return false;}
+}
+function markIn(identity){
+ try{localStorage.setItem(identity,'1');}catch(e){}
+}
 function render(){
  const total=records.length,totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
  currentPage=Math.min(currentPage,totalPages);
@@ -94,10 +115,15 @@ function render(){
    $('rows').innerHTML=items.length?items.map(r=>{
      const status=String(r.status||'').trim().toUpperCase();
      const statusClass=status==='VALID'?'status-valid':status==='REJECTED'?'status-rejected':'status-unknown';
-     const rejectButton=r.visitorId
-     ? `<a class="btn-view-license" style="background:var(--red)" href="https://alamidaman.github.io/vms/reject.html?visitorId=${encodeURIComponent(r.visitorId)}" target="_blank" rel="noopener noreferrer">REJECT</a>`
-     : '<span class="status-badge status-unknown">—</span>';
-    return `<tr><td class="unit">${esc(r.unit)}</td><td><b>${esc(r.plate)}</b></td><td><span class="status-badge ${statusClass}">${esc(status||'—')}</span></td><td>${esc(r.lastScan||'—')}</td><td><b>${esc(r.count??0)}</b></td><td>${esc(r.purpose||'—')}</td><td>${esc(r.duration||'—')}</td><td>${esc(r.registerDate||'—')}</td><td>${esc(r.checkIn||'—')}</td><td>${esc(r.registrarEmail||'—')}</td><td>${rejectButton}</td></tr>`;
+     const inKey=localInKey(r);
+    const markedIn=isMarkedIn(r);
+    const inButton=markedIn
+      ? '<span class="btn-in is-in">IN ✓</span>'
+      : `<button type="button" class="btn-in" data-mark-in="${esc(inKey)}">IN</button>`;
+    const rejectButton=r.visitorId
+      ? `<a class="btn-view-license" style="background:var(--red)" href="https://alamidaman.github.io/vms/reject.html?visitorId=${encodeURIComponent(r.visitorId)}" target="_blank" rel="noopener noreferrer">REJECT</a>`
+      : '';
+    return `<tr><td class="unit">${esc(r.unit)}</td><td><b>${esc(r.plate)}</b></td><td><span class="status-badge ${statusClass}">${esc(status||'—')}</span></td><td>${esc(r.lastScan||'—')}</td><td><b>${esc(r.count??0)}</b></td><td>${esc(r.purpose||'—')}</td><td>${esc(r.duration||'—')}</td><td>${esc(r.registerDate||'—')}</td><td>${esc(r.checkIn||'—')}</td><td>${esc(r.registrarEmail||'—')}</td><td><div class="action-stack">${inButton}${rejectButton}</div></td></tr>`;
    }).join(''):'<tr><td colspan="11" class="empty">Tiada rekod pelawat ditemui bagi pilihan ini.</td></tr>';
  }
  $('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod.`:'0 rekod ditemui';
@@ -134,6 +160,12 @@ async function search(){
 async function loginCheck(){return jsonp(LOGIN_API_URL,{action:'api',task:'me'});}
 $('period').onchange=setFilterFields;$('recordType').onchange=()=>{const type=$('recordType').value;$('q').placeholder=type==='delivery'?'Contoh: ABC1234 / J&T / Guard':type==='openhouse'?'Contoh: B-00-00 / Nama Tuan Rumah / OH ID':'Contoh: B-00-00 / ABC1234';search().catch(e=>message(e.message,'error'));};$('filterForm').onsubmit=e=>{e.preventDefault();search().catch(e=>message(e.message,'error'));};$('emailSearch').oninput=()=>{applyEmailFilter();currentPage=1;render();};
 $('reset').onclick=()=>{$('q').value='';$('emailSearch').value='';$('period').value='daily';$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();search().catch(e=>message(e.message,'error'));};
+$('rows').onclick=e=>{
+ const btn=e.target.closest('[data-mark-in]');
+ if(!btn)return;
+ markIn(btn.dataset.markIn);
+ render();
+};
 $('pagination').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const p=Number(b.dataset.page);if(p<1||p>Math.ceil(records.length/PAGE_SIZE))return;currentPage=p;render();};
 $('logout').onclick=async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);};
 (async()=>{try{$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();const s=await loginCheck();if(!s.success||!s.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}await search();}catch(e){message(e.message,'error');}})();
