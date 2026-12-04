@@ -64,26 +64,13 @@ function api(task,p={}){return jsonp(API_URL+'?'+new URLSearchParams({action:'vi
 function message(msg,type='success'){$('status').textContent=msg;$('status').className='status-message'+(type==='error'?' error':' success');}
 function dateLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function setFilterFields(){const monthly=$('period').value==='monthly';$('dateGroup').style.display=monthly?'none':'block';$('monthGroup').style.display=monthly?'block':'none';$('visitDate').required=!monthly;$('visitMonth').required=monthly;}
-function todayKey(){return dateLocal();}
-function localInKey(r){
- const identity=r.visitorId||[r.unit,r.plate,r.registrarEmail,r.registerDate].join('|');
- return 'PPAI_VISITOR_IN_'+todayKey()+'_'+identity;
-}
-function wasScannedToday(value){
- const raw=String(value||'').trim();
- if(!raw)return false;
- const today=todayKey();
- if(raw.includes(today))return true;
- const parsed=new Date(raw);
- return !Number.isNaN(parsed.getTime())&&
-   `${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`===today;
-}
 function isMarkedIn(r){
- if(wasScannedToday(r.lastScan))return true;
- try{return localStorage.getItem(localInKey(r))==='1';}catch(e){return false;}
+ const value=String(r.inStatus||r.in||r.visitorIn||'').trim().toUpperCase();
+ return value==='IN'||value==='TRUE'||value==='YES';
 }
-function markIn(identity){
- try{localStorage.setItem(identity,'1');}catch(e){}
+async function saveVisitorIn(visitorId){
+ if(!visitorId)throw Error('Visitor ID tidak dijumpai.');
+ return jsonp(API_URL,{action:'guard',api:'mark_in',visitorId});
 }
 function render(){
  const total=records.length,totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
@@ -160,11 +147,23 @@ async function search(){
 async function loginCheck(){return jsonp(LOGIN_API_URL,{action:'api',task:'me'});}
 $('period').onchange=setFilterFields;$('recordType').onchange=()=>{const type=$('recordType').value;$('q').placeholder=type==='delivery'?'Contoh: ABC1234 / J&T / Guard':type==='openhouse'?'Contoh: B-00-00 / Nama Tuan Rumah / OH ID':'Contoh: B-00-00 / ABC1234';search().catch(e=>message(e.message,'error'));};$('filterForm').onsubmit=e=>{e.preventDefault();search().catch(e=>message(e.message,'error'));};$('emailSearch').oninput=()=>{applyEmailFilter();currentPage=1;render();};
 $('reset').onclick=()=>{$('q').value='';$('emailSearch').value='';$('period').value='daily';$('visitDate').value=dateLocal();$('visitMonth').value=dateLocal().slice(0,7);setFilterFields();search().catch(e=>message(e.message,'error'));};
-$('rows').onclick=e=>{
+$('rows').onclick=async e=>{
  const btn=e.target.closest('[data-mark-in]');
  if(!btn)return;
- markIn(btn.dataset.markIn);
- render();
+ const visitorId=btn.dataset.markIn;
+ if(!visitorId){message('Visitor ID tidak dijumpai.','error');return;}
+ btn.disabled=true;btn.textContent='SIMPAN...';
+ try{
+   const result=await saveVisitorIn(visitorId);
+   if(!result||!result.success)throw Error(result&&result.message?result.message:'Gagal menyimpan status IN.');
+   const record=allRecords.find(r=>String(r.visitorId||'')===String(visitorId));
+   if(record){record.inStatus='IN';record.in='IN';}
+   applyEmailFilter();render();
+   message(result.message||'Status IN berjaya disimpan ke Google Sheets.');
+ }catch(err){
+   btn.disabled=false;btn.textContent='IN';
+   message(err.message||'Gagal menyimpan status IN.','error');
+ }
 };
 $('pagination').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const p=Number(b.dataset.page);if(p<1||p>Math.ceil(records.length/PAGE_SIZE))return;currentPage=p;render();};
 $('logout').onclick=async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);};
