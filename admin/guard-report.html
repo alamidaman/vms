@@ -20,18 +20,20 @@ body{
   color:var(--text);
   font-family:Arial,sans-serif;
 }
-.header{
-  background:var(--navy);
-  color:white;
-  padding:25px 20px;
-}
-.header-inner,.container,.footer{
-  max-width:1200px;
-  margin:auto;
-}
-.header h1{font-size:22px;margin:0 0 7px}
-.header p{font-size:13px;margin:0;color:#d5e1ed}
-.container{padding:25px 18px}
+.header{background:var(--navy);color:white}
+.header-inner{max-width:1120px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:16px}
+.logo{width:66px;height:66px;object-fit:contain;background:white;padding:5px;border-radius:12px;flex-shrink:0}
+.brand h1{font-size:23px;margin:0 0 5px;letter-spacing:1px}
+.brand p{margin:0;color:#d6e4f2;font-size:13px;letter-spacing:.5px}
+.header-actions{margin-left:auto;display:flex;gap:10px}
+.header-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid rgba(255,255,255,.55);border-radius:10px;color:white;background:rgba(255,255,255,.1);font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap;gap:6px}
+.banner{position:relative;height:230px;overflow:hidden;background:#183c60}
+.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.banner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(90deg,rgba(8,29,52,.76),rgba(8,29,52,.22))}
+.banner-content{color:white;max-width:760px}
+.banner-content h2{font-size:clamp(28px,4vw,43px);margin:0 0 12px}
+.banner-content p{font-size:15px;line-height:1.7;margin:0}
+.container{max-width:1120px;margin:auto;padding:32px 24px 45px}
 .panel{
   background:white;
   border:1px solid var(--border);
@@ -173,18 +175,21 @@ td{
   padding:9px 12px;
 }
 .pagination button.active{background:var(--navy)}
-.footer{
-  text-align:center;
-  padding:22px 15px 30px;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
-}
+.footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:23px 18px;font-size:12px;line-height:1.8}
+.footer strong{color:white}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
-  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .container{padding:16px 12px}
+  .header-inner{flex-wrap:wrap;padding:15px 16px}
+  .logo{width:54px;height:54px}
+  .brand h1{font-size:19px}
+  .brand p{font-size:10px}
+  .header-actions{width:100%;margin-left:0}
+  .header-btn{flex:1}
+  .banner{height:200px}
+  .container{padding:25px 13px 35px}
   .panel{padding:15px}
+  .filters{grid-template-columns:1fr}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:420px){
   .filters{grid-template-columns:1fr}
@@ -193,12 +198,20 @@ td{
 </head>
 <body>
 
-<header class="header">
-  <div class="header-inner">
-    <h1>Laporan Pemantauan Guard</h1>
-    <p>ALAM IDAMAN · Visitor Management System (VMS)</p>
+<header class="header"><div class="header-inner">
+  <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
+  <div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
+  <div class="header-actions">
+    <a class="header-btn" href="dashboard.html">← DASHBOARD</a>
+    <button class="header-btn" id="logout" type="button">🔐 LOG KELUAR</button>
   </div>
-</header>
+</div></header>
+<section class="banner"><img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman">
+  <div class="banner-overlay"><div class="banner-content">
+    <h2>Laporan Pemantauan Guard</h2>
+    <p>Rekod aktiviti imbasan Pelawat dan Open House di pintu masuk Alam Idaman.</p>
+  </div></div>
+</section>
 
 <main class="container">
 
@@ -284,11 +297,9 @@ td{
 
 </main>
 
-<footer class="footer">
-  <strong>ALAM IDAMAN</strong><br>
-  Visitor Management System (VMS)<br>
-  Laporan aktiviti imbasan pengawal keselamatan.
-</footer>
+<footer class="footer"><strong>ALAM IDAMAN</strong><br>
+Visitor Management System (VMS)<br>
+Laporan aktiviti imbasan pengawal keselamatan.</footer>
 
 <script>
 (() => {
@@ -351,7 +362,7 @@ function jsonp(url, params = {}){
     script.onerror = () => finish(Error('Gagal menghubungi API.'));
 
     const requestUrl = new URL(url);
-    Object.entries({...params,callback}).forEach(([key,value]) => {
+    Object.entries({...params,token,callback}).forEach(([key,value]) => {
       requestUrl.searchParams.set(key,String(value ?? ''));
     });
 
@@ -373,8 +384,7 @@ async function checkSession(){
 
   const result = await jsonp(LOGIN_API_URL,{
     action:'api',
-    task:'me',
-    token:token
+    task:'me'
   });
 
   if(!result.success || !result.user){
@@ -613,6 +623,16 @@ $('refreshBtn').addEventListener('click',() => {
 });
 
 $('whatsappBtn').addEventListener('click',shareWhatsApp);
+
+$('logout').addEventListener('click',async() => {
+  try{
+    await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});
+  }catch(error){
+    // Sesi tempatan tetap dibuang jika API logout tidak dapat dihubungi.
+  }
+  sessionStorage.removeItem(TOKEN_KEY);
+  location.replace(LOGIN_URL);
+});
 
 $('pagination').addEventListener('click',event => {
   const button = event.target.closest('[data-page]');
