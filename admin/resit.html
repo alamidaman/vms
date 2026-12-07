@@ -1,224 +1,63 @@
 <!DOCTYPE html>
-<html lang="ms">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102d4d">
-<title>Pengurusan Resit | Alam Idaman</title>
+<html lang="ms"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d4d"><title>Pengurusan Resit | Alam Idaman</title>
 <style>
-:root{--navy:#102d4d;--blue:#245a91;--green:#187044;--red:#b42318;--text:#1c2d40;--muted:#65758a;--background:#f3f6fa;--border:#e1e8f0}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--background)}a{text-decoration:none}
-.header{background:var(--navy);color:white}.header-inner{max-width:1120px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:16px}
-.logo{width:66px;height:66px;object-fit:contain;background:white;padding:5px;border-radius:12px;flex-shrink:0}.brand h1{font-size:23px;margin:0 0 5px;letter-spacing:1px}.brand p{margin:0;color:#d6e4f2;font-size:13px;letter-spacing:.5px}
-.header-actions{margin-left:auto;display:flex;gap:10px}.header-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid rgba(255,255,255,.55);border-radius:8px;color:white;background:rgba(255,255,255,.1);font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap}
-.banner{position:relative;height:200px;overflow:hidden;background:#183c60}.banner img{width:100%;height:100%;object-fit:cover;display:block}.banner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(90deg,rgba(8,29,52,.76),rgba(8,29,52,.22))}.banner-content{color:white;max-width:760px}.banner-content h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px}.banner-content p{font-size:14px;line-height:1.7;margin:0}
-.container{max-width:1120px;margin:auto;padding:30px 24px 45px}.section-heading{text-align:center;margin-bottom:23px}.section-heading h2{color:var(--navy);font-size:27px;margin:0 0 9px}.section-heading p{color:var(--muted);margin:0;line-height:1.6}
-.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:22px;margin-bottom:22px;box-shadow:0 8px 26px rgba(16,45,77,.04)}.panel h3{color:var(--navy);margin:0 0 17px;font-size:19px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.form-group label{display:block;margin-bottom:7px;font-size:13px;font-weight:bold;color:var(--navy)}
-input,select{width:100%;min-width:0;padding:12px 13px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--text);font-size:14px}input[readonly]{background:#f5f8fc;color:#526276}
-button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:white;font-size:12px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
-.btn-green{background:var(--green)}.btn-light{background:#e8eef5;color:var(--navy)}.btn-red{background:var(--red)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.items-wrap{overflow-x:auto}#itemsTable{width:100%;border-collapse:collapse;min-width:650px}#itemsTable th,#itemsTable td{padding:10px 8px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}#itemsTable th{font-size:12px;color:var(--navy);background:#f5f8fc}#itemsTable input{padding:9px;font-size:13px}#itemsTable .qty{width:85px}#itemsTable .price{width:130px}#itemsTable .line-total{font-weight:bold;white-space:nowrap}#itemsTable .remove{background:#fde8e7;color:#a51d17;padding:8px 10px}
-.status{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}.status.error{color:var(--red)}.status.success{color:var(--green)}
-.footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:23px 18px;font-size:12px;line-height:1.8}.footer strong{color:white}
-.receipt{width:210mm;min-height:297mm;margin:24px auto;background:white;padding:18mm 20mm 16mm;position:relative;box-shadow:0 2px 16px #00000012;display:flex;flex-direction:column;color:#171717}
-.receipt-watermark{position:absolute;inset:0;overflow:hidden;pointer-events:none}.diamond{position:absolute;background:#f3f3f3;transform:rotate(45deg)}.d1{width:105px;height:105px;left:-75px;top:35px}.d2{width:170px;height:170px;left:-105px;top:155px}.d3{width:105px;height:105px;left:45px;top:255px}
-.receipt-content{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
-.receipt-head{display:flex;justify-content:flex-end;text-align:right;min-height:42mm}.receipt-logo{width:34mm;height:auto;object-fit:contain;display:block;margin:0 0 3mm auto}
-.org{font-size:10pt;line-height:1.5;font-weight:700}.org-detail{font-size:9.5pt;line-height:1.45}
-.receipt-title{font-size:29pt;font-weight:400;letter-spacing:1px;margin:0 0 8mm}
-.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-bottom:10mm;font-size:10pt}.meta-left{display:grid;grid-template-columns:30mm 1fr;row-gap:4mm}.meta-right{display:grid;grid-template-columns:20mm 1fr;align-content:start}.field-label{font-weight:bold}.bill-address{line-height:1.55}
-.receipt-table{width:100%;border-collapse:collapse;font-size:10pt}.receipt-table thead{border-top:1px dotted #777;border-bottom:1px dotted #777}.receipt-table th{padding:4mm 2mm;text-align:center;font-weight:bold}.receipt-table td{padding:5mm 2mm;text-align:center;color:#666}.receipt-table td.desc{text-align:left}.receipt-table tbody{border-bottom:1px dotted #777}
-.receipt-total{display:flex;justify-content:flex-end;gap:17mm;align-items:center;font-size:16pt;font-weight:bold;padding:7mm 0 0}
-.receipt-spacer{flex:1;min-height:32mm}.payment-sign{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 7mm}.bank{font-size:10pt;line-height:1.75}.bank-row{display:grid;grid-template-columns:23mm 7mm auto}.signature{font-family:cursive;font-size:24pt;font-style:italic;transform:rotate(-7deg);margin:0 5mm 3mm 0;color:#222}
-.terms{border-top:1px dotted #777;padding-top:4mm;color:#777;font-size:7.6pt;font-style:italic;line-height:1.25;text-align:justify}
-.receipt-tools{max-width:1120px;margin:0 auto;padding:0 24px 20px;display:flex;gap:8px;justify-content:flex-end}
-.receipt-list-wrap{overflow-x:auto}.receipt-list{width:100%;border-collapse:collapse;min-width:680px}.receipt-list th,.receipt-list td{padding:11px 9px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}.receipt-list th{background:#f5f8fc;color:var(--navy);font-size:12px}.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px}.pagination-info{font-size:12px;color:var(--muted)}.pagination-actions{display:flex;gap:7px}.btn-view{padding:7px 10px;font-size:11px}
-@media(max-width:760px){.header-inner{flex-wrap:wrap;padding:15px 16px}.logo{width:54px;height:54px}.brand h1{font-size:19px}.brand p{font-size:10px}.header-actions{width:100%;margin-left:0}.header-btn{flex:1}.banner{height:180px}.container{padding:25px 13px 35px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.receipt{width:100%;min-height:auto;aspect-ratio:210/297;padding:7%;margin:15px auto}.receipt-title{font-size:clamp(20px,5vw,29pt)}.org{font-size:clamp(7px,1.7vw,10pt)}.org-detail{font-size:clamp(7px,1.6vw,9.5pt)}.receipt-meta,.receipt-table,.bank{font-size:clamp(7px,1.7vw,10pt)}.terms{font-size:clamp(5px,1.25vw,7.6pt)}.receipt-tools{padding:0 13px 18px}}
-@media print{@page{size:A4;margin:0}body{background:white}.header,.banner,.container,.footer,.receipt-tools{display:none!important}.receipt{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;padding:18mm 20mm 16mm;page-break-after:avoid}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
-</style>
-</head>
-<body>
-<header class="header"><div class="header-inner">
- <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
- <div class="brand"><h1>ALAM IDAMAN</h1><p>PERSATUAN PENDUDUK ALAM IDAMAN (PPAI)</p></div>
- <div class="header-actions"><a class="header-btn" href="dashboard.html">← DASHBOARD</a><button class="header-btn" id="logout" type="button">🔐 LOG KELUAR</button></div>
-</div></header>
-<section class="banner"><img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman"><div class="banner-overlay"><div class="banner-content"><h2>Pengurusan Resit</h2><p>Sistem pengeluaran dan carian resit rasmi Persatuan Penduduk Alam Idaman.</p></div></div></section>
-<main class="container">
- <div class="section-heading"><h2>Borang Resit PPAI</h2><p>Lengkapkan maklumat pembayar dan butiran bayaran. Resit akan disimpan ke Google Sheets sebelum dicetak.</p></div>
- <section class="panel"><h3>Maklumat Resit</h3>
-  <div class="form-grid">
-   <div class="form-group"><label for="receiptNo">No. Resit (Auto Generate)</label><input id="receiptNo" readonly placeholder="Memuatkan..."></div>
-   <div class="form-group"><label for="receiptDate">Tarikh Resit</label><input id="receiptDate" type="date" required></div>
-   <div class="form-group"><label for="payerName">Nama Pembayar</label><input id="payerName" type="text" placeholder="Contoh: En. Amirul" required></div>
-   <div class="form-group"><label for="unit">Unit Rumah</label><select id="unit" required><option value="">Pilih unit rumah</option></select></div>
-  </div>
- </section>
- <section class="panel"><h3>Kandungan Bayaran</h3>
-  <div class="items-wrap"><table id="itemsTable"><thead><tr><th style="width:5%">No.</th><th>Kandungan</th><th style="width:15%">Kuantiti</th><th style="width:20%">Harga Seunit (RM)</th><th style="width:17%">Jumlah (RM)</th><th style="width:8%"></th></tr></thead><tbody id="itemRows"></tbody></table></div>
-  <div class="actions"><button type="button" class="btn-light" id="addItem">+ TAMBAH KANDUNGAN</button></div>
- </section>
- <section class="panel"><h3>Jumlah Bayaran</h3>
-  <div style="display:flex;justify-content:flex-end;align-items:center;gap:28px;font-size:19px;font-weight:bold;flex-wrap:wrap"><span>Jumlah Keseluruhan</span><span id="grandTotal">RM0.00</span></div>
-  <div class="actions"><button type="button" class="btn-green" id="savePrintBtn">SIMPAN RESIT</button><button type="button" class="btn-light" id="viewSavedReceipt" style="display:none">VIEW RESIT</button><button type="button" class="btn-light" id="resetBtn">RESET BORANG</button></div>
-  <div class="status" id="formStatus">Menyambung ke sistem resit...</div>
- </section>
- <section class="panel"><h3>Senarai Semua Resit</h3>
-  <div class="form-grid"><div class="form-group"><label for="receiptSearch">Carian Resit</label><input id="receiptSearch" placeholder="Cari no. resit, nama atau unit rumah"></div><div class="form-group" style="align-self:end"><button type="button" id="refreshReceipts" class="btn-light">CARI / MUAT SEMULA</button></div></div>
-  <div class="receipt-list-wrap" style="margin-top:16px"><table class="receipt-list"><thead><tr><th>No. Resit</th><th>Tarikh</th><th>Nama Pembayar</th><th>Unit</th><th>Jumlah</th><th>Tindakan</th></tr></thead><tbody id="receiptListRows"><tr><td colspan="6">Memuatkan senarai resit...</td></tr></tbody></table></div>
-  <div class="pagination"><div class="pagination-info" id="paginationInfo">—</div><div class="pagination-actions"><button type="button" class="btn-light" id="prevPage">← Sebelum</button><button type="button" class="btn-light" id="nextPage">Seterusnya →</button></div></div>
-  <div class="status" id="searchStatus"></div>
- </section>
-</main>
-<footer class="footer"><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Persatuan Penduduk Alam Idaman, Taman Tasik Puchong.</footer>
-<div class="receipt-tools no-print"><button type="button" class="btn-light" id="printAgain" style="display:none">CETAK RESIT</button></div>
-<section class="receipt" id="receiptPreview" aria-label="Pratonton resit" style="display:none">
- <div class="receipt-watermark"><div class="diamond d1"></div><div class="diamond d2"></div><div class="diamond d3"></div></div>
- <div class="receipt-content">
-  <header class="receipt-head"><div><img src="assets/logo.png" alt="Logo Alam Idaman" class="receipt-logo"><div class="org">PERSATUAN PENDUDUK ALAM IDAMAN<br>(PPAI) 0554-11-SEL</div><div class="org-detail">Taman Tasik Puchong, 47120 Puchong<br>Selangor, Malaysia<br>013 - 800 2538</div></div></header>
-  <h1 class="receipt-title">RESIT</h1>
-  <section class="receipt-meta"><div class="meta-left"><div class="field-label">No. Resit:</div><div id="outReceiptNo">—</div><div class="field-label">Bill to:</div><div class="bill-address"><span id="outName">—</span><br><span id="outUnit">—</span>, Alam Idaman,<br>Taman Tasik Puchong,<br>47120 Puchong, Selangor.</div></div><div class="meta-right"><div class="field-label">Date:</div><div id="outDate">—</div></div></section>
-  <table class="receipt-table"><thead><tr><th style="width:9%">No</th><th style="width:43%">Kandungan</th><th style="width:13%">Kuantiti</th><th style="width:18%">Harga Seunit</th><th style="width:17%">Jumlah</th></tr></thead><tbody id="outItems"></tbody></table>
-  <div class="receipt-total"><span>Jumlah:</span><span id="outGrandTotal">RM0.00</span></div>
-  <div class="receipt-spacer"></div>
-  <section class="payment-sign"><div class="bank"><div class="bank-row"><strong>Nama</strong><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bank-row"><strong>Bank</strong><span>:</span><span>Maybank</span></div><div class="bank-row"><strong>No. Akaun</strong><span>:</span><span>5628 8900 6947</span></div></div><img src="assets/signature.png" alt="Tandatangan rasmi" style="width:145px;max-height:75px;object-fit:contain"></section>
-  <footer class="terms">Resit ini adalah bukti penerimaan bayaran rasmi oleh Persatuan Penduduk Alam Idaman dan hanya sah dengan cop rasmi Persatuan. Semua bayaran yang diterima adalah untuk tujuan yang dinyatakan dan tidak boleh dikembalikan kecuali dengan kelulusan Jawatankuasa Persatuan. Pembayar bertanggungjawab memastikan maklumat pada resit adalah tepat semasa penerimaan. Pembayaran hendaklah dibuat melalui pindahan ke akaun rasmi Persatuan. Sila simpan resit ini sebagai rujukan.</footer>
- </div>
-</section>
+:root{--navy:#102d4d;--blue:#245a91;--green:#187044;--red:#b42318;--text:#1c2d40;--muted:#65758a;--bg:#f3f6fa;--border:#e1e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}.header,.footer{background:var(--navy);color:white}.header-inner{max-width:1160px;margin:auto;padding:16px 22px;display:flex;align-items:center;gap:14px}.logo{width:60px;height:60px;object-fit:contain;background:white;padding:4px;border-radius:10px}.brand h1{font-size:21px;margin:0 0 5px}.brand p{font-size:12px;margin:0;color:#d6e4f2}.header-actions{margin-left:auto;display:flex;gap:8px}.header-btn{color:white;background:#ffffff18;border:1px solid #ffffff88;border-radius:7px;padding:9px 12px;font-size:11px;font-weight:bold;cursor:pointer;text-decoration:none}.banner{height:180px;position:relative;background:#183c60}.banner img{width:100%;height:100%;object-fit:cover}.banner-overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(90deg,#081d52bb,#081d5233);color:white}.banner h2{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.banner p{font-size:14px;margin:0}.container{max-width:1160px;margin:auto;padding:28px 22px 40px}.heading{text-align:center;margin-bottom:22px}.heading h2{color:var(--navy);margin:0 0 8px}.heading p{color:var(--muted);margin:0}.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:19px;box-shadow:0 6px 22px #102d4d0a}.panel h3{margin:0 0 15px;color:var(--navy);font-size:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-weight:bold;font-size:13px;color:var(--navy);margin-bottom:6px}input,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--text);font-size:14px}input[readonly]{background:#f5f8fc}button{border:0;border-radius:7px;padding:10px 13px;background:var(--blue);color:white;font-size:12px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.green{background:var(--green)}.light{background:#e8eef5;color:var(--navy)}.red{background:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.note,.status{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.5}.error{color:var(--red)}.success{color:var(--green)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px 9px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}th{background:#f5f8fc;color:var(--navy);font-size:12px;white-space:nowrap}#itemsTable input{padding:8px;font-size:13px}#itemsTable .qty{width:80px}#itemsTable .price{width:120px}.remove{background:#fde8e7;color:#a51d17}.total-line{display:flex;justify-content:flex-end;gap:24px;font-size:19px;font-weight:bold}.filters{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:end}.filters label{font-size:12px}.in{color:var(--green);font-weight:bold}.out{color:var(--red);font-weight:bold}.amount-out{color:var(--red);font-weight:bold}.amount-in{color:var(--green);font-weight:bold}.cancelled{text-decoration:line-through;opacity:.6}.pill{padding:4px 8px;border-radius:20px;background:#f1f5f9;font-size:11px;font-weight:bold}.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.pagination-info{font-size:12px;color:var(--muted)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.summary-card{border:1px solid var(--border);border-radius:9px;padding:13px}.summary-card span{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.summary-card strong{font-size:20px}.summary-card.in strong{color:var(--green)}.summary-card.out strong{color:var(--red)}.footer{text-align:center;padding:22px;font-size:12px;line-height:1.8}
+@media(max-width:760px){.header-inner{flex-wrap:wrap;padding:13px}.logo{width:52px;height:52px}.brand h1{font-size:18px}.brand p{font-size:10px}.header-actions{width:100%;margin:0}.header-btn{flex:1;text-align:center}.banner{height:155px}.container{padding:20px 12px}.panel{padding:14px}.grid,.filters,.summary{grid-template-columns:1fr}.summary-card{display:flex;justify-content:space-between;align-items:center}.summary-card span{margin:0}}
+</style></head><body>
+<header class="header"><div class="header-inner"><img class="logo" src="assets/logo.png" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN</h1><p>PERSATUAN PENDUDUK ALAM IDAMAN (PPAI)</p></div><div class="header-actions"><a class="header-btn" href="dashboard.html">← DASHBOARD</a><button class="header-btn" id="logout">LOG KELUAR</button></div></div></header>
+<section class="banner"><img src="assets/banner.jpg" alt="Alam Idaman"><div class="banner-overlay"><div><h2>Pengurusan Resit</h2><p>Sistem pengeluaran dan carian resit rasmi PPAI.</p></div></div></section>
+<main class="container"><div class="heading"><h2>RESIT BAYARAN PPAI</h2><p>Satu format resit untuk transaksi Masuk dan Keluar.</p></div>
+<section class="panel"><h3>Maklumat Resit</h3><div class="grid">
+<div class="field"><label>No. Resit</label><input id="receiptNo" readonly placeholder="Memuatkan..."></div><div class="field"><label for="receiptDate">Tarikh Resit</label><input id="receiptDate" type="date" required></div>
+<div class="field"><label for="receiptType">Jenis Resit</label><select id="receiptType"><option value="MASUK">Masuk</option><option value="KELUAR">Keluar</option></select></div>
+<div class="field"><label for="payerName">Dibayar Oleh</label><input id="payerName" required placeholder="Nama pembayar"></div>
+<div class="field"><label for="payerUnit">Unit Rumah Pembayar (Jika berkaitan)</label><select id="payerUnit"><option value="">Tidak berkaitan / Pilih unit</option></select></div>
+<div class="field"><label for="payerAddress">Alamat Pembayar</label><input id="payerAddress" placeholder="Alamat pembayar (jika berkaitan)"></div>
+<div class="field"><label for="recipientName">Penerima</label><input id="recipientName" required placeholder="Nama penerima bayaran"></div>
+<div class="field"><label for="recipientAddress">Alamat Penerima</label><input id="recipientAddress" placeholder="Alamat penerima (jika berkaitan)"></div>
+</div><div class="note" id="typeHint">Masuk: penduduk membuat bayaran kepada PPAI.</div></section>
+<section class="panel"><h3>Kandungan Bayaran</h3><div class="table-wrap"><table id="itemsTable"><thead><tr><th>No.</th><th>Kandungan</th><th>Kuantiti</th><th>Harga Seunit (RM)</th><th>Jumlah (RM)</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div><div class="actions"><button class="light" id="addItem" type="button">+ TAMBAH KANDUNGAN</button></div></section>
+<section class="panel"><h3>Jumlah Bayaran</h3><div class="total-line"><span>Jumlah Keseluruhan</span><span id="grandTotal">RM0.00</span></div><div class="actions"><button class="green" id="saveBtn" type="button">SIMPAN RESIT</button><button class="light" id="viewSaved" type="button" hidden>VIEW RESIT</button><button class="light" id="resetBtn" type="button">RESET BORANG</button></div><div class="status" id="formStatus">Menyambung ke sistem resit...</div></section>
+<section class="panel"><h3>Senarai Semua Resit</h3><div class="filters">
+<div class="field"><label for="filterYear">Tahun</label><select id="filterYear"><option value="all">All</option></select></div>
+<div class="field"><label for="filterMonth">Bulan</label><select id="filterMonth"><option value="all">All</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Mac</option><option value="04">April</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Julai</option><option value="08">Ogos</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Disember</option></select></div>
+<div class="field"><label for="receiptSearch">Carian Resit</label><input id="receiptSearch" placeholder="No. resit, nama, unit atau tujuan"></div><div class="field"><button class="light" id="refreshBtn" type="button">CARI / MUAT SEMULA</button></div></div>
+<div class="table-wrap" style="margin-top:15px"><table class="receipt-list"><thead><tr><th>No. Resit</th><th>Tarikh</th><th>Dibayar Oleh</th><th>Penerima</th><th>Jumlah</th><th>Remark</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="receiptRows"><tr><td colspan="8">Memuatkan...</td></tr></tbody></table></div>
+<div class="pagination"><div class="pagination-info" id="pageInfo">—</div><div><button class="light" id="prevPage" type="button">← Sebelum</button> <button class="light" id="nextPage" type="button">Seterusnya →</button></div></div>
+<div class="summary"><div class="summary-card in"><span>Jumlah Masuk</span><strong id="sumIn">RM0.00</strong></div><div class="summary-card out"><span>Jumlah Keluar</span><strong id="sumOut">RM0.00</strong></div><div class="summary-card"><span>Baki Bersih</span><strong id="sumBalance">RM0.00</strong></div></div><div class="status" id="listStatus"></div>
+</section></main><footer class="footer"><strong>ALAM IDAMAN</strong><br>Pengurusan Resit Bayaran<br>Persatuan Penduduk Alam Idaman, Taman Tasik Puchong.</footer>
 <script>
-(() => {
- const API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
- const LOGIN_API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
- const LOGIN_URL='https://alamidaman.github.io/vms/admin/';
- const TOKEN_KEY='PPAI_SESSION_TOKEN';
- const token=sessionStorage.getItem(TOKEN_KEY);
- const $=id=>document.getElementById(id);
- let RESIDENT_LIST=[];
- let currentReceipt=null;
- let receiptPage=1;
- const RECEIPT_PAGE_SIZE=10;
-
- function jsonp(url,params={}){
-  return new Promise((resolve,reject)=>{
-   const cb='ppaiReceiptCb'+Date.now()+Math.floor(Math.random()*10000);
-   const script=document.createElement('script');let settled=false;
-   const timer=setTimeout(()=>finish(Error('Sambungan tamat masa.')),25000);
-   function finish(err,data){if(settled)return;settled=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data);}
-   window[cb]=data=>finish(null,data);
-   script.onerror=()=>finish(Error('Gagal menghubungi API Google Apps Script.'));
-   const query=new URLSearchParams({...params,callback:cb});
-   script.src=url+(url.includes('?')?'&':'?')+query.toString();
-   document.head.appendChild(script);
-  });
- }
- function api(task,extra={}){return jsonp(API_URL,{action:'resit',task,token,...extra});}
- function loginApi(){return jsonp(LOGIN_API_URL,{action:'api',task:'me',token});}
- function status(message,type=''){ $('formStatus').textContent=message;$('formStatus').className='status'+(type?' '+type:'');}
- function money(n){return 'RM'+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
- function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
- function formatDate(v){if(!v)return '—';const [y,m,d]=String(v).slice(0,10).split('-');const months=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];return `${Number(d)} ${months[Number(m)-1]} ${y}`;}
- function addRow(content='',qty=1,price=''){
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td class="row-no"></td><td><input class="content" type="text" placeholder="Contoh: Deposit - Tapak Roro" value="${escapeHtml(content)}"></td><td><input class="qty" type="number" min="1" step="1" value="${qty}"></td><td><input class="price" type="number" min="0" step="0.01" placeholder="0.00" value="${price}"></td><td class="line-total">RM0.00</td><td><button class="remove" type="button">×</button></td>`;
-  $('itemRows').appendChild(tr);updateTotals();
- }
- function collectItems(){return [...$('itemRows').querySelectorAll('tr')].map(tr=>({content:tr.querySelector('.content').value.trim(),qty:Number(tr.querySelector('.qty').value),price:Number(tr.querySelector('.price').value)}));}
- function updateTotals(){
-  let total=0;[...$('itemRows').querySelectorAll('tr')].forEach((tr,i)=>{const q=Number(tr.querySelector('.qty').value)||0,p=Number(tr.querySelector('.price').value)||0,line=q*p;tr.querySelector('.row-no').textContent=i+1;tr.querySelector('.line-total').textContent=money(line);total+=line;});
-  $('grandTotal').textContent=money(total);return Math.round((total+Number.EPSILON)*100)/100;
- }
- function receiptDocument(r){
-  const signatureUrl=new URL('assets/signature.png',location.href).href;
-  const logoUrl=new URL('assets/logo.png',location.href).href;
-  const rows=(r.items||[]).map((x,i)=>`<tr><td>${i+1}.</td><td class="desc">${escapeHtml(x.content)}</td><td>${Number(x.qty)}</td><td>${Number(x.price).toFixed(2)}</td><td>${Number(x.total??x.qty*x.price).toFixed(2)}</td></tr>`).join('');
-  return `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resit ${escapeHtml(r.receiptNo)}</title><style>
-  *{box-sizing:border-box}body{margin:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif;color:#171717}.toolbar{max-width:210mm;margin:18px auto 10px;display:flex;justify-content:flex-end;gap:8px}.toolbar button{border:0;border-radius:6px;padding:10px 16px;background:#245a91;color:white;font-weight:bold;cursor:pointer}.paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:18mm 20mm 16mm;position:relative;display:flex;flex-direction:column;box-shadow:0 2px 16px #0002;overflow:hidden}.watermark{position:absolute;inset:0;overflow:hidden;pointer-events:none}.diamond{position:absolute;background:#f3f3f3;transform:rotate(45deg)}.d1{width:105px;height:105px;left:-75px;top:35px}.d2{width:170px;height:170px;left:-105px;top:155px}.d3{width:105px;height:105px;left:45px;top:255px}.content{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}.head{text-align:right;min-height:42mm}.logo{width:34mm;height:auto;object-fit:contain;display:block;margin:0 0 3mm auto}.org{font-size:10pt;line-height:1.5;font-weight:700}.detail{font-size:9.5pt;line-height:1.45}.title{font-size:29pt;font-weight:400;letter-spacing:1px;margin:0 0 8mm}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-bottom:10mm;font-size:10pt}.left{display:grid;grid-template-columns:30mm 1fr;row-gap:4mm}.right{display:grid;grid-template-columns:20mm 1fr;align-content:start}.label{font-weight:bold}.address{line-height:1.55}.items{width:100%;border-collapse:collapse;font-size:10pt}.items thead{border-top:1px dotted #777;border-bottom:1px dotted #777}.items th{padding:4mm 2mm;text-align:center}.items td{padding:5mm 2mm;text-align:center;color:#555}.items td.desc{text-align:left}.items tbody{border-bottom:1px dotted #777}.total{display:flex;justify-content:flex-end;gap:17mm;align-items:center;font-size:16pt;font-weight:bold;padding:7mm 0 0}.spacer{flex:1;min-height:32mm}.payment{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 7mm}.bank{font-size:10pt;line-height:1.75}.bank-row{display:grid;grid-template-columns:23mm 7mm auto}.signature{width:42mm;max-height:24mm;object-fit:contain;object-position:right bottom}.terms{border-top:1px dotted #777;padding-top:4mm;color:#777;font-size:7.6pt;font-style:italic;line-height:1.25;text-align:justify}@media(max-width:760px){.paper{width:100%;min-height:100vh;padding:7%;}.toolbar{padding:0 12px}.title{font-size:24pt}}@media print{@page{size:A4;margin:0}body{background:white}.toolbar{display:none!important}.paper{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;padding:18mm 20mm 16mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
-  </style></head><body><div class="toolbar"><button onclick="window.print()">CETAK RESIT</button></div><main class="paper"><div class="watermark"><div class="diamond d1"></div><div class="diamond d2"></div><div class="diamond d3"></div></div><div class="content"><header class="head"><div><img class="logo" src="${logoUrl}" alt="Logo Alam Idaman"><div class="org">PERSATUAN PENDUDUK ALAM IDAMAN<br>(PPAI) 0554-11-SEL</div><div class="detail">Taman Tasik Puchong, 47120 Puchong<br>Selangor, Malaysia<br>013 - 800 2538</div></div></header><h1 class="title">RESIT</h1><section class="meta"><div class="left"><div class="label">No. Resit:</div><div>${escapeHtml(r.receiptNo)}</div><div class="label">Bill to:</div><div class="address">${escapeHtml(r.name)}<br>${escapeHtml(r.unit)}, Alam Idaman,<br>Taman Tasik Puchong,<br>47120 Puchong, Selangor.</div></div><div class="right"><div class="label">Date:</div><div>${formatDate(r.date)}</div></div></section><table class="items"><thead><tr><th style="width:9%">No</th><th style="width:43%">Kandungan</th><th style="width:13%">Kuantiti</th><th style="width:18%">Harga Seunit</th><th style="width:17%">Jumlah</th></tr></thead><tbody>${rows}</tbody></table><div class="total"><span>Jumlah:</span><span>${money(r.total)}</span></div><div class="spacer"></div><section class="payment"><div class="bank"><div class="bank-row"><strong>Nama</strong><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bank-row"><strong>Bank</strong><span>:</span><span>Maybank</span></div><div class="bank-row"><strong>No. Akaun</strong><span>:</span><span>5628 8900 6947</span></div></div><img class="signature" src="${signatureUrl}" alt="Tandatangan rasmi"></section><footer class="terms">Resit ini adalah bukti penerimaan bayaran rasmi oleh Persatuan Penduduk Alam Idaman dan hanya sah dengan cop rasmi Persatuan. Semua bayaran yang diterima adalah untuk tujuan yang dinyatakan dan tidak boleh dikembalikan kecuali dengan kelulusan Jawatankuasa Persatuan. Pembayar bertanggungjawab memastikan maklumat pada resit adalah tepat semasa penerimaan. Pembayaran hendaklah dibuat melalui pindahan ke akaun rasmi Persatuan. Sila simpan resit ini sebagai rujukan.</footer></div></main></body></html>`;
- }
- function openReceiptTab(r){
-  const tab=window.open('about:blank','_blank');
-  if(!tab){alert('Popup disekat oleh browser. Sila benarkan popup untuk laman ini dan cuba lagi.');return;}
-  tab.document.open();tab.document.write(receiptDocument(r));tab.document.close();
- }
- function showViewButton(r){currentReceipt=r;$('viewSavedReceipt').style.display='inline-block';}
- async function loadNextNo(){const r=await api('next');if(!r.success)throw Error(r.message||'Gagal mendapatkan nombor resit.');$('receiptNo').value=r.receiptNo;}
- async function loadResidentUnits(){
-  const r=await api('units');
-  if(!r.success)throw Error(r.message||'Gagal mendapatkan senarai unit daripada tab Penduduk.');
-  RESIDENT_LIST=Array.isArray(r.residents)?r.residents:[];
-  $('unit').innerHTML='<option value="">Pilih unit rumah</option>';
-  RESIDENT_LIST.forEach(item=>{const o=document.createElement('option');o.value=item.unit;o.textContent=item.unit;$('unit').appendChild(o);});
-  if(!RESIDENT_LIST.length)throw Error('Tiada unit rumah ditemui dalam tab Penduduk.');
- }
- async function saveAndPrint(){
-  const name=$('payerName').value.trim(),unit=$('unit').value,date=$('receiptDate').value,items=collectItems();
-  if(!name||!unit||!date){alert('Sila lengkapkan nama, unit rumah dan tarikh resit.');return;}
-  if(!items.length||items.some(x=>!x.content||!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.price)||x.price<0)){alert('Sila semak kandungan, kuantiti dan harga seunit bagi setiap baris.');return;}
-  if(!confirm('Simpan resit ini ke Google Sheets dan teruskan cetakan?'))return;
-  $('savePrintBtn').disabled=true;status('Sedang menyimpan resit ke Google Sheets...');
-  try{
-   const payload=JSON.stringify({name,unit,date,items});
-   const result=await api('save',{payload});
-   if(!result.success)throw Error(result.message||'Gagal menyimpan resit.');
-   showViewButton(result.receipt);status(result.message+' No. Resit: '+result.receipt.receiptNo+'. Klik VIEW RESIT untuk buka dalam tab baharu.','success');
-   await loadReceiptList(1);
-   await loadNextNo();
-  }catch(e){status(e.message,'error');}
-  finally{$('savePrintBtn').disabled=false;}
- }
- async function loadReceiptList(page=receiptPage){
-  receiptPage=page;
-  $('receiptListRows').innerHTML='<tr><td colspan="6">Sedang memuatkan...</td></tr>';
-  try{
-   const r=await api('list',{page:receiptPage,pageSize:RECEIPT_PAGE_SIZE,q:$('receiptSearch').value.trim()});
-   if(!r.success)throw Error(r.message||'Gagal memuatkan senarai resit.');
-   receiptPage=Number(r.page)||1;
-   if(!r.records.length){$('receiptListRows').innerHTML='<tr><td colspan="6">Tiada rekod resit ditemui.</td></tr>';}
-   else $('receiptListRows').innerHTML=r.records.map(x=>`<tr><td>${escapeHtml(x.receiptNo)}</td><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.unit)}</td><td>${money(Number(String(x.total).replace(/,/g,''))||0)}</td><td><button type="button" class="btn-view" data-receipt="${escapeHtml(x.receiptNo)}">VIEW RESIT</button></td></tr>`).join('');
-   $('paginationInfo').textContent=`Memaparkan ${r.total?((receiptPage-1)*RECEIPT_PAGE_SIZE+1):0}–${Math.min(receiptPage*RECEIPT_PAGE_SIZE,r.total)} daripada ${r.total} resit | Halaman ${receiptPage}/${r.totalPages}`;
-   $('prevPage').disabled=receiptPage<=1;$('nextPage').disabled=receiptPage>=r.totalPages;
-   $('searchStatus').textContent='';
-  }catch(e){$('receiptListRows').innerHTML='<tr><td colspan="6">Gagal memuatkan senarai.</td></tr>';$('searchStatus').textContent=e.message;}
- }
- async function viewReceipt(receiptNo){
-  const tab=window.open('about:blank','_blank');
-  if(!tab){alert('Popup disekat oleh browser. Sila benarkan popup untuk laman ini dan cuba lagi.');return;}
-  tab.document.write('<p style="font-family:Arial;padding:24px">Sedang memuatkan resit...</p>');
-  try{const r=await api('get',{receiptNo});if(!r.success)throw Error(r.message||'Resit tidak dijumpai.');tab.document.open();tab.document.write(receiptDocument(r.receipt));tab.document.close();}
-  catch(e){tab.document.body.innerHTML='<p style="font-family:Arial;padding:24px">'+escapeHtml(e.message)+'</p>';}
- }
- function resetForm(){
-  if(!confirm('Kosongkan borang untuk resit baharu?'))return;
-  $('payerName').value='';$('unit').value='';$('receiptDate').value=localDate();$('itemRows').innerHTML='';addRow();$('receiptPreview').style.display='none';$('viewSavedReceipt').style.display='none';loadNextNo().catch(e=>status(e.message,'error'));
- }
- async function init(){
-  if(!token){location.replace(LOGIN_URL);return;}
-  if(API_URL.includes('PASTE_NEW_RESIT')){status('Sila masukkan URL Web App Resit.gs dalam API_URL sebelum digunakan.','error');return;}
-  try{
-   const session=await loginApi();if(!session.success||!session.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}
-   $('receiptDate').value=localDate();addRow();
-   const setup=await api('setup');if(!setup.success)throw Error(setup.message||'Setup Google Sheets gagal.');
-   await loadResidentUnits();
-   await loadNextNo();await loadReceiptList(1);status('Sistem sedia digunakan. Senarai unit dimuatkan daripada tab Penduduk. '+setup.message,'success');
-  }catch(e){status(e.message,'error');}
- }
- $('unit').addEventListener('change',()=>{const resident=RESIDENT_LIST.find(x=>x.unit===$('unit').value);if(resident&&resident.name)$('payerName').value=resident.name;});
- $('addItem').addEventListener('click',()=>addRow());
- $('itemRows').addEventListener('input',updateTotals);
- $('itemRows').addEventListener('click',e=>{if(e.target.classList.contains('remove')){if($('itemRows').children.length===1){alert('Sekurang-kurangnya satu kandungan diperlukan.');return;}e.target.closest('tr').remove();updateTotals();}});
- $('savePrintBtn').addEventListener('click',saveAndPrint);
- $('resetBtn').addEventListener('click',resetForm);
- $('viewSavedReceipt').addEventListener('click',()=>{if(currentReceipt)openReceiptTab(currentReceipt);});
- $('refreshReceipts').addEventListener('click',()=>loadReceiptList(1));
- $('receiptSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadReceiptList(1);}});
- $('prevPage').addEventListener('click',()=>{if(receiptPage>1)loadReceiptList(receiptPage-1);});
- $('nextPage').addEventListener('click',()=>loadReceiptList(receiptPage+1));
- $('receiptListRows').addEventListener('click',e=>{const btn=e.target.closest('[data-receipt]');if(btn)viewReceipt(btn.dataset.receipt);});
- $('logout').addEventListener('click',async()=>{sessionStorage.removeItem(TOKEN_KEY);try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout',token});}catch(e){}location.replace(LOGIN_URL);});
- init();
+(()=>{'use strict';
+const API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec',LOGIN_URL='https://alamidaman.github.io/vms/admin/',TOKEN_KEY='PPAI_SESSION_TOKEN',token=sessionStorage.getItem(TOKEN_KEY),$=id=>document.getElementById(id),PAGE_SIZE=10;
+let residents=[],page=1,receiptToView=null,loading=false;
+const months=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+function jsonp(url,params={}){return new Promise((resolve,reject)=>{const cb='ppaiReceiptCb'+Date.now()+Math.floor(Math.random()*10000),s=document.createElement('script');let done=false;const timer=setTimeout(()=>finish(Error('Sambungan tamat masa.')),25000);function finish(e,d){if(done)return;done=true;clearTimeout(timer);delete window[cb];s.remove();e?reject(e):resolve(d)}window[cb]=d=>finish(null,d);s.onerror=()=>finish(Error('Gagal menghubungi API Google Apps Script.'));s.src=url+(url.includes('?')?'&':'?')+new URLSearchParams({...params,callback:cb});document.head.appendChild(s)})}
+function api(task,extra={}){return jsonp(API_URL,{action:'resit',task,token,...extra})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(v){return 'RM'+Number(v||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dateFmt(v){if(!v)return '—';const a=String(v).slice(0,10).split(/[-/]/);return a[0].length===4?`${+a[2]} ${months[+a[1]-1]} ${a[0]}`:`${+a[0]} ${months[+a[1]-1]} ${a[2]}`}
+function status(t,c=''){ $('formStatus').textContent=t;$('formStatus').className='status '+c}
+function addRow(content='',qty=1,price=''){const tr=document.createElement('tr');tr.innerHTML=`<td class="row-no"></td><td><input class="content" value="${esc(content)}" placeholder="Keterangan bayaran"></td><td><input class="qty" type="number" min="1" step="1" value="${qty}"></td><td><input class="price" type="number" min="0" step=".01" value="${price}" placeholder="0.00"></td><td class="line-total">RM0.00</td><td><button class="remove" type="button">×</button></td>`;$('itemRows').appendChild(tr);totals()}
+function items(){return [...$('itemRows').querySelectorAll('tr')].map(tr=>({content:tr.querySelector('.content').value.trim(),qty:Number(tr.querySelector('.qty').value),price:Number(tr.querySelector('.price').value)}))}
+function totals(){let n=0;[...$('itemRows').querySelectorAll('tr')].forEach((tr,i)=>{const v=(Number(tr.querySelector('.qty').value)||0)*(Number(tr.querySelector('.price').value)||0);tr.querySelector('.row-no').textContent=i+1;tr.querySelector('.line-total').textContent=money(v);n+=v});$('grandTotal').textContent=money(n);return Math.round(n*100)/100}
+function typeDefaults(){const out=$('receiptType').value==='KELUAR';$('typeHint').textContent=out?'Keluar: PPAI membuat bayaran kepada individu atau syarikat.':'Masuk: penduduk membuat bayaran kepada PPAI.';if(out){$('payerName').value='Persatuan Penduduk Alam Idaman (PPAI)';$('payerUnit').value='';$('payerAddress').value='Taman Tasik Puchong, 47120 Puchong, Selangor';$('recipientName').value='';$('recipientAddress').value=''}else{$('payerName').value='';$('payerUnit').value='';$('payerAddress').value='';$('recipientName').value='Persatuan Penduduk Alam Idaman (PPAI)';$('recipientAddress').value='Taman Tasik Puchong, 47120 Puchong, Selangor'}}
+function receiptDoc(r){const out=String(r.type).toUpperCase()==='KELUAR',logo=new URL('assets/logo.png',location.href).href,sig=new URL('assets/signature.png',location.href).href,rows=(r.items||[]).map((x,i)=>`<tr><td>${i+1}.</td><td class="desc">${esc(x.content)}</td><td>${x.qty}</td><td>${Number(x.price).toFixed(2)}</td><td>${Number(x.total??x.qty*x.price).toFixed(2)}</td></tr>`).join(''),person=(n,u,a)=>`${esc(n)}${u?'<br>'+esc(u):''}${a?'<br>'+esc(a):''}`;return `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Resit ${esc(r.receiptNo)}</title><style>*{box-sizing:border-box}body{margin:0;background:#eef2f6;font-family:Arial;color:#171717}.tools{width:210mm;margin:16px auto;display:flex;justify-content:flex-end}.tools button{padding:10px 16px;background:#245a91;color:white;border:0;border-radius:6px}.paper{width:210mm;height:297mm;margin:auto;background:#fff;padding:18mm 20mm 16mm;display:flex;flex-direction:column}.head{text-align:right;min-height:42mm}.logo{width:34mm;display:block;margin:0 0 3mm auto}.org{font-size:10pt;line-height:1.5;font-weight:bold}.detail{font-size:9.5pt;line-height:1.45}.title{font-size:28pt;font-weight:400;margin:0 0 8mm}.meta{display:grid;grid-template-columns:1.3fr 1fr;gap:10mm;margin-bottom:10mm;font-size:10pt}.col{display:grid;grid-template-columns:29mm 1fr;row-gap:4mm}.label{font-weight:bold}.address{line-height:1.5}.items{width:100%;border-collapse:collapse;font-size:10pt}.items thead,.items tbody{border-block:1px dotted #777}.items th{padding:4mm 2mm}.items td{padding:5mm 2mm;text-align:center;color:#555}.items .desc{text-align:left}.total{display:flex;justify-content:flex-end;gap:17mm;font-size:16pt;font-weight:bold;padding:7mm 0}.spacer{flex:1;min-height:28mm}.sign{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:7mm}.bank{font-size:10pt;line-height:1.75}.bankrow{display:grid;grid-template-columns:23mm 7mm auto}.signature{width:42mm;max-height:24mm;object-fit:contain}.terms{border-top:1px dotted #777;padding-top:4mm;color:#777;font-size:7.6pt;line-height:1.3;text-align:justify}@media print{@page{size:A4;margin:0}body{background:white}.tools{display:none}.paper{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media(max-width:760px){.paper{width:100%;height:auto;min-height:100vh;padding:7%}.tools{width:auto;margin:12px}}</style></head><body><div class="tools"><button onclick="window.print()">CETAK RESIT</button></div><main class="paper"><header class="head"><img class="logo" src="${logo}" alt="Logo"><div class="org">PERSATUAN PENDUDUK ALAM IDAMAN<br>(PPAI) 0554-11-SEL</div><div class="detail">Taman Tasik Puchong, 47120 Puchong<br>Selangor, Malaysia<br>013 - 800 2538</div></header><h1 class="title">RESIT BAYARAN</h1><section class="meta"><div class="col"><div class="label">No. Resit:</div><div>${esc(r.receiptNo)}</div><div class="label">Dibayar Oleh:</div><div class="address">${person(r.payer,r.payerUnit,r.payerAddress)}</div><div class="label">Penerima:</div><div class="address">${person(r.recipient,'',r.recipientAddress)}</div></div><div class="col"><div class="label">Tarikh:</div><div>${dateFmt(r.date)}</div><div class="label">Remark:</div><div class="${out?'out':'in'}">${out?'Keluar':'Masuk'}</div></div></section><table class="items"><thead><tr><th>No.</th><th>Kandungan</th><th>Kuantiti</th><th>Harga Seunit</th><th>Jumlah</th></tr></thead><tbody>${rows}</tbody></table><div class="total"><span>Jumlah:</span><span>${money(r.total)}</span></div><div class="spacer"></div><section class="sign"><div class="bank"><div class="bankrow"><b>Nama</b><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bankrow"><b>Bank</b><span>:</span><span>Maybank</span></div><div class="bankrow"><b>No. Akaun</b><span>:</span><span>5628 8900 6947</span></div></div><img class="signature" src="${sig}" alt="Tandatangan rasmi"></section><footer class="terms">Resit ini dikeluarkan sebagai rekod transaksi bayaran Persatuan Penduduk Alam Idaman. Sila simpan resit ini sebagai rujukan.</footer></main></body></html>`}
+function openDoc(r){const w=window.open('about:blank','_blank');if(!w){alert('Popup disekat. Sila benarkan popup untuk laman ini.');return}w.document.open();w.document.write(receiptDoc(r));w.document.close()}
+async function nextNo(){const r=await api('next');if(!r.success)throw Error(r.message);$('receiptNo').value=r.receiptNo}
+async function loadResidents(){const r=await api('units');if(!r.success)throw Error(r.message);residents=r.residents||[];$('payerUnit').innerHTML='<option value="">Tidak berkaitan / Pilih unit</option>'+residents.map(x=>`<option value="${esc(x.unit)}">${esc(x.unit)}</option>`).join('')}
+async function save(){const p={type:$('receiptType').value,date:$('receiptDate').value,payer:$('payerName').value.trim(),payerUnit:$('payerUnit').value,payerAddress:$('payerAddress').value.trim(),recipient:$('recipientName').value.trim(),recipientAddress:$('recipientAddress').value.trim(),items:items()};if(!p.date||!p.payer||!p.recipient){alert('Sila lengkapkan tarikh, Dibayar Oleh dan Penerima.');return}if(!p.items.length||p.items.some(x=>!x.content||!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.price)||x.price<0)){alert('Sila semak kandungan, kuantiti dan harga.');return}if(!confirm('Simpan RESIT BAYARAN ini?'))return;$('saveBtn').disabled=true;status('Sedang menyimpan resit...');try{const r=await api('save',{payload:JSON.stringify(p)});if(!r.success)throw Error(r.message);receiptToView=r.receipt;$('viewSaved').hidden=false;status(r.message+' No. Resit: '+r.receipt.receiptNo+'. Klik VIEW RESIT untuk buka tab baharu.','success');await loadList(1);await nextNo()}catch(e){status(e.message,'error')}finally{$('saveBtn').disabled=false}}
+async function loadList(newPage=page){if(loading)return;loading=true;page=newPage;$('receiptRows').innerHTML='<tr><td colspan="8">Sedang memuatkan...</td></tr>';try{const r=await api('list',{page,pageSize:PAGE_SIZE,q:$('receiptSearch').value.trim(),year:$('filterYear').value,month:$('filterMonth').value});if(!r.success)throw Error(r.message);const old=$('filterYear').value,years=r.years||[];$('filterYear').innerHTML='<option value="all">All</option>'+years.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join('');$('filterYear').value=years.includes(old)?old:'all';page=Number(r.page)||1;if(!r.records.length)$('receiptRows').innerHTML='<tr><td colspan="8">Tiada rekod resit ditemui.</td></tr>';else $('receiptRows').innerHTML=r.records.map(x=>{const out=String(x.type).toUpperCase()==='KELUAR',cancel=x.status==='BATAL';return `<tr><td>${esc(x.receiptNo)}</td><td>${esc(dateFmt(x.date))}</td><td>${esc(x.payer)}</td><td>${esc(x.recipient)}</td><td class="${out?'amount-out':'amount-in'} ${cancel?'cancelled':''}">${out?'-':''}${money(x.total)}</td><td class="${out?'out':'in'}">${out?'Keluar':'Masuk'}</td><td><span class="pill">${cancel?'BATAL':'AKTIF'}</span></td><td><button class="light" data-view="${esc(x.receiptNo)}">LIHAT</button> ${cancel?'':`<button class="red" data-cancel="${esc(x.receiptNo)}">BATAL</button>`}</td></tr>`}).join('');$('pageInfo').textContent=`Memaparkan ${r.total?(page-1)*PAGE_SIZE+1:0}–${Math.min(page*PAGE_SIZE,r.total)} daripada ${r.total} resit | Halaman ${page}/${r.totalPages}`;$('prevPage').disabled=page<=1;$('nextPage').disabled=page>=r.totalPages;$('sumIn').textContent=money(r.summary.incoming);$('sumOut').textContent=money(r.summary.outgoing);$('sumBalance').textContent=money(r.summary.balance);$('listStatus').textContent=''}catch(e){$('receiptRows').innerHTML='<tr><td colspan="8">Gagal memuatkan senarai.</td></tr>';$('listStatus').textContent=e.message}finally{loading=false}}
+async function view(no){const w=window.open('about:blank','_blank');if(!w){alert('Popup disekat. Sila benarkan popup.');return}w.document.write('<p style="font-family:Arial;padding:24px">Sedang memuatkan resit...</p>');try{const r=await api('get',{receiptNo:no});if(!r.success)throw Error(r.message);w.document.open();w.document.write(receiptDoc(r.receipt));w.document.close()}catch(e){w.document.body.textContent=e.message}}
+async function cancel(no){const why=prompt('Nyatakan sebab pembatalan resit '+no+':');if(why===null)return;if(!why.trim()){alert('Sebab pembatalan wajib diisi.');return}if(!confirm('Sahkan pembatalan resit '+no+'?'))return;try{const r=await api('cancel',{receiptNo:no,reason:why});if(!r.success)throw Error(r.message);await loadList(page);alert(r.message)}catch(e){alert(e.message)}}
+function reset(){if(!confirm('Kosongkan borang untuk resit baharu?'))return;$('receiptType').value='MASUK';$('receiptDate').value=localDate();$('payerName').value='';$('payerUnit').value='';$('payerAddress').value='';$('recipientName').value='Persatuan Penduduk Alam Idaman (PPAI)';$('recipientAddress').value='Taman Tasik Puchong, 47120 Puchong, Selangor';$('itemRows').innerHTML='';addRow();$('viewSaved').hidden=true;receiptToView=null;nextNo().catch(e=>status(e.message,'error'))}
+async function init(){if(!token){location.replace(LOGIN_URL);return}try{const s=await jsonp(API_URL,{action:'api',task:'me',token});if(!s.success||!s.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return}$('receiptDate').value=localDate();addRow();const setup=await api('setup');if(!setup.success)throw Error(setup.message);await loadResidents();await nextNo();await loadList(1);status('Sistem sedia digunakan.','success')}catch(e){status(e.message,'error')}}
+$('receiptType').addEventListener('change',typeDefaults);$('payerUnit').addEventListener('change',()=>{const r=residents.find(x=>x.unit===$('payerUnit').value);if(r){$('payerName').value=r.name||'';$('payerAddress').value=$('payerUnit').value+', Alam Idaman, Taman Tasik Puchong, 47120 Puchong, Selangor.'}});
+$('addItem').addEventListener('click',()=>addRow());$('itemRows').addEventListener('input',totals);$('itemRows').addEventListener('click',e=>{if(e.target.classList.contains('remove')){if($('itemRows').children.length===1){alert('Sekurang-kurangnya satu kandungan diperlukan.');return}e.target.closest('tr').remove();totals()}});
+$('saveBtn').addEventListener('click',save);$('viewSaved').addEventListener('click',()=>receiptToView&&openDoc(receiptToView));$('resetBtn').addEventListener('click',reset);$('refreshBtn').addEventListener('click',()=>loadList(1));$('receiptSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadList(1)}});$('filterYear').addEventListener('change',()=>loadList(1));$('filterMonth').addEventListener('change',()=>loadList(1));$('prevPage').addEventListener('click',()=>page>1&&loadList(page-1));$('nextPage').addEventListener('click',()=>loadList(page+1));
+$('receiptRows').addEventListener('click',e=>{const v=e.target.closest('[data-view]'),c=e.target.closest('[data-cancel]');if(v)view(v.dataset.view);if(c)cancel(c.dataset.cancel)});$('logout').addEventListener('click',async()=>{sessionStorage.removeItem(TOKEN_KEY);try{await jsonp(API_URL,{action:'api',task:'logout',token})}catch(e){}location.replace(LOGIN_URL)});init();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
