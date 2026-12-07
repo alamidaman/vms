@@ -50,7 +50,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
   <div class="form-grid">
    <div class="form-group"><label for="receiptNo">No. Resit (Auto Generate)</label><input id="receiptNo" readonly placeholder="Memuatkan..."></div>
    <div class="form-group"><label for="receiptDate">Tarikh Resit</label><input id="receiptDate" type="date" required></div>
-   <div class="form-group"><label for="payerName">Nama Pembayar</label><input id="payerName" type="text" placeholder="Contoh: En. Ahmad" required></div>
+   <div class="form-group"><label for="payerName">Nama Pembayar</label><input id="payerName" type="text" placeholder="Contoh: En. Amirul" required></div>
    <div class="form-group"><label for="unit">Unit Rumah</label><select id="unit" required><option value="">Pilih unit rumah</option></select></div>
   </div>
  </section>
@@ -91,7 +91,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
  const TOKEN_KEY='PPAI_SESSION_TOKEN';
  const token=sessionStorage.getItem(TOKEN_KEY);
  const $=id=>document.getElementById(id);
- const UNIT_LIST=Array.from({length:12},(_,i)=>`B-01-${String(i+1).padStart(2,'0')}`);
+ let RESIDENT_LIST=[];
  let currentReceipt=null;
 
  function jsonp(url,params={}){
@@ -133,6 +133,14 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
   window.scrollTo({top:$('receiptPreview').offsetTop-15,behavior:'smooth'});
  }
  async function loadNextNo(){const r=await api('next');if(!r.success)throw Error(r.message||'Gagal mendapatkan nombor resit.');$('receiptNo').value=r.receiptNo;}
+ async function loadResidentUnits(){
+  const r=await api('units');
+  if(!r.success)throw Error(r.message||'Gagal mendapatkan senarai unit daripada tab Penduduk.');
+  RESIDENT_LIST=Array.isArray(r.residents)?r.residents:[];
+  $('unit').innerHTML='<option value="">Pilih unit rumah</option>';
+  RESIDENT_LIST.forEach(item=>{const o=document.createElement('option');o.value=item.unit;o.textContent=item.unit;$('unit').appendChild(o);});
+  if(!RESIDENT_LIST.length)throw Error('Tiada unit rumah ditemui dalam tab Penduduk.');
+ }
  async function saveAndPrint(){
   const name=$('payerName').value.trim(),unit=$('unit').value,date=$('receiptDate').value,items=collectItems();
   if(!name||!unit||!date){alert('Sila lengkapkan nama, unit rumah dan tarikh resit.');return;}
@@ -166,12 +174,13 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
   if(API_URL.includes('PASTE_NEW_RESIT')){status('Sila masukkan URL Web App Resit.gs dalam API_URL sebelum digunakan.','error');return;}
   try{
    const session=await loginApi();if(!session.success||!session.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}
-   UNIT_LIST.forEach(u=>{const o=document.createElement('option');o.value=u;o.textContent=u;$('unit').appendChild(o);});
    $('receiptDate').value=localDate();addRow();
    const setup=await api('setup');if(!setup.success)throw Error(setup.message||'Setup Google Sheets gagal.');
-   await loadNextNo();status('Sistem sedia digunakan. '+setup.message,'success');
+   await loadResidentUnits();
+   await loadNextNo();status('Sistem sedia digunakan. Senarai unit dimuatkan daripada tab Penduduk. '+setup.message,'success');
   }catch(e){status(e.message,'error');}
  }
+ $('unit').addEventListener('change',()=>{const resident=RESIDENT_LIST.find(x=>x.unit===$('unit').value);if(resident&&resident.name)$('payerName').value=resident.name;});
  $('addItem').addEventListener('click',()=>addRow());
  $('itemRows').addEventListener('input',updateTotals);
  $('itemRows').addEventListener('click',e=>{if(e.target.classList.contains('remove')){if($('itemRows').children.length===1){alert('Sekurang-kurangnya satu kandungan diperlukan.');return;}e.target.closest('tr').remove();updateTotals();}});
