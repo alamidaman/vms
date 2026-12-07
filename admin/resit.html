@@ -33,6 +33,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
 .receipt-spacer{flex:1;min-height:32mm}.payment-sign{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 7mm}.bank{font-size:10pt;line-height:1.75}.bank-row{display:grid;grid-template-columns:23mm 7mm auto}.signature{font-family:cursive;font-size:24pt;font-style:italic;transform:rotate(-7deg);margin:0 5mm 3mm 0;color:#222}
 .terms{border-top:1px dotted #777;padding-top:4mm;color:#777;font-size:7.6pt;font-style:italic;line-height:1.25;text-align:justify}
 .receipt-tools{max-width:1120px;margin:0 auto;padding:0 24px 20px;display:flex;gap:8px;justify-content:flex-end}
+.receipt-list-wrap{overflow-x:auto}.receipt-list{width:100%;border-collapse:collapse;min-width:680px}.receipt-list th,.receipt-list td{padding:11px 9px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}.receipt-list th{background:#f5f8fc;color:var(--navy);font-size:12px}.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px}.pagination-info{font-size:12px;color:var(--muted)}.pagination-actions{display:flex;gap:7px}.btn-view{padding:7px 10px;font-size:11px}
 @media(max-width:760px){.header-inner{flex-wrap:wrap;padding:15px 16px}.logo{width:54px;height:54px}.brand h1{font-size:19px}.brand p{font-size:10px}.header-actions{width:100%;margin-left:0}.header-btn{flex:1}.banner{height:180px}.container{padding:25px 13px 35px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.receipt{width:100%;min-height:auto;aspect-ratio:210/297;padding:7%;margin:15px auto}.receipt-title{font-size:clamp(20px,5vw,29pt)}.org{font-size:clamp(7px,1.7vw,10pt)}.org-detail{font-size:clamp(7px,1.6vw,9.5pt)}.receipt-meta,.receipt-table,.bank{font-size:clamp(7px,1.7vw,10pt)}.terms{font-size:clamp(5px,1.25vw,7.6pt)}.receipt-tools{padding:0 13px 18px}}
 @media print{@page{size:A4;margin:0}body{background:white}.header,.banner,.container,.footer,.receipt-tools{display:none!important}.receipt{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;padding:18mm 20mm 16mm;page-break-after:avoid}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 </style>
@@ -60,11 +61,13 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
  </section>
  <section class="panel"><h3>Jumlah Bayaran</h3>
   <div style="display:flex;justify-content:flex-end;align-items:center;gap:28px;font-size:19px;font-weight:bold;flex-wrap:wrap"><span>Jumlah Keseluruhan</span><span id="grandTotal">RM0.00</span></div>
-  <div class="actions"><button type="button" class="btn-green" id="savePrintBtn">SIMPAN &amp; CETAK RESIT</button><button type="button" class="btn-light" id="resetBtn">RESET BORANG</button></div>
+  <div class="actions"><button type="button" class="btn-green" id="savePrintBtn">SIMPAN RESIT</button><button type="button" class="btn-light" id="viewSavedReceipt" style="display:none">VIEW RESIT</button><button type="button" class="btn-light" id="resetBtn">RESET BORANG</button></div>
   <div class="status" id="formStatus">Menyambung ke sistem resit...</div>
  </section>
- <section class="panel"><h3>Carian / Cetak Semula Resit</h3>
-  <div class="form-grid"><div class="form-group"><label for="searchReceiptNo">No. Resit</label><input id="searchReceiptNo" placeholder="Contoh: 2026/001"></div><div class="form-group" style="align-self:end"><button type="button" id="findReceipt" class="btn-light">CARI RESIT</button></div></div>
+ <section class="panel"><h3>Senarai Semua Resit</h3>
+  <div class="form-grid"><div class="form-group"><label for="receiptSearch">Carian Resit</label><input id="receiptSearch" placeholder="Cari no. resit, nama atau unit rumah"></div><div class="form-group" style="align-self:end"><button type="button" id="refreshReceipts" class="btn-light">CARI / MUAT SEMULA</button></div></div>
+  <div class="receipt-list-wrap" style="margin-top:16px"><table class="receipt-list"><thead><tr><th>No. Resit</th><th>Tarikh</th><th>Nama Pembayar</th><th>Unit</th><th>Jumlah</th><th>Tindakan</th></tr></thead><tbody id="receiptListRows"><tr><td colspan="6">Memuatkan senarai resit...</td></tr></tbody></table></div>
+  <div class="pagination"><div class="pagination-info" id="paginationInfo">—</div><div class="pagination-actions"><button type="button" class="btn-light" id="prevPage">← Sebelum</button><button type="button" class="btn-light" id="nextPage">Seterusnya →</button></div></div>
   <div class="status" id="searchStatus"></div>
  </section>
 </main>
@@ -79,7 +82,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
   <table class="receipt-table"><thead><tr><th style="width:9%">No</th><th style="width:43%">Kandungan</th><th style="width:13%">Kuantiti</th><th style="width:18%">Harga Seunit</th><th style="width:17%">Jumlah</th></tr></thead><tbody id="outItems"></tbody></table>
   <div class="receipt-total"><span>Jumlah:</span><span id="outGrandTotal">RM0.00</span></div>
   <div class="receipt-spacer"></div>
-  <section class="payment-sign"><div class="bank"><div class="bank-row"><strong>Nama</strong><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bank-row"><strong>Bank</strong><span>:</span><span>Maybank</span></div><div class="bank-row"><strong>No. Akaun</strong><span>:</span><span>5628 8900 6947</span></div></div><div class="signature">Alam Idaman</div></section>
+  <section class="payment-sign"><div class="bank"><div class="bank-row"><strong>Nama</strong><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bank-row"><strong>Bank</strong><span>:</span><span>Maybank</span></div><div class="bank-row"><strong>No. Akaun</strong><span>:</span><span>5628 8900 6947</span></div></div><img src="assets/signature.png" alt="Tandatangan rasmi" style="width:145px;max-height:75px;object-fit:contain"></section>
   <footer class="terms">Resit ini adalah bukti penerimaan bayaran rasmi oleh Persatuan Penduduk Alam Idaman dan hanya sah dengan cop rasmi Persatuan. Semua bayaran yang diterima adalah untuk tujuan yang dinyatakan dan tidak boleh dikembalikan kecuali dengan kelulusan Jawatankuasa Persatuan. Pembayar bertanggungjawab memastikan maklumat pada resit adalah tepat semasa penerimaan. Pembayaran hendaklah dibuat melalui pindahan ke akaun rasmi Persatuan. Sila simpan resit ini sebagai rujukan.</footer>
  </div>
 </section>
@@ -93,6 +96,8 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
  const $=id=>document.getElementById(id);
  let RESIDENT_LIST=[];
  let currentReceipt=null;
+ let receiptPage=1;
+ const RECEIPT_PAGE_SIZE=10;
 
  function jsonp(url,params={}){
   return new Promise((resolve,reject)=>{
@@ -124,14 +129,20 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
   let total=0;[...$('itemRows').querySelectorAll('tr')].forEach((tr,i)=>{const q=Number(tr.querySelector('.qty').value)||0,p=Number(tr.querySelector('.price').value)||0,line=q*p;tr.querySelector('.row-no').textContent=i+1;tr.querySelector('.line-total').textContent=money(line);total+=line;});
   $('grandTotal').textContent=money(total);return Math.round((total+Number.EPSILON)*100)/100;
  }
- function renderReceipt(r){
-  currentReceipt=r;
-  $('outReceiptNo').textContent=r.receiptNo;$('outName').textContent=r.name;$('outUnit').textContent=r.unit;$('outDate').textContent=formatDate(r.date);
-  $('outItems').innerHTML=r.items.map((x,i)=>`<tr><td>${i+1}.</td><td class="desc">${escapeHtml(x.content)}</td><td>${x.qty}</td><td>${Number(x.price).toFixed(2)}</td><td>${Number(x.total??x.qty*x.price).toFixed(2)}</td></tr>`).join('');
-  $('outGrandTotal').textContent=money(r.total);
-  $('receiptPreview').style.display='flex';$('printAgain').style.display='inline-block';
-  window.scrollTo({top:$('receiptPreview').offsetTop-15,behavior:'smooth'});
+ function receiptDocument(r){
+  const signatureUrl=new URL('assets/signature.png',location.href).href;
+  const logoUrl=new URL('assets/logo.png',location.href).href;
+  const rows=(r.items||[]).map((x,i)=>`<tr><td>${i+1}.</td><td class="desc">${escapeHtml(x.content)}</td><td>${Number(x.qty)}</td><td>${Number(x.price).toFixed(2)}</td><td>${Number(x.total??x.qty*x.price).toFixed(2)}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resit ${escapeHtml(r.receiptNo)}</title><style>
+  *{box-sizing:border-box}body{margin:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif;color:#171717}.toolbar{max-width:210mm;margin:18px auto 10px;display:flex;justify-content:flex-end;gap:8px}.toolbar button{border:0;border-radius:6px;padding:10px 16px;background:#245a91;color:white;font-weight:bold;cursor:pointer}.paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:18mm 20mm 16mm;position:relative;display:flex;flex-direction:column;box-shadow:0 2px 16px #0002;overflow:hidden}.watermark{position:absolute;inset:0;overflow:hidden;pointer-events:none}.diamond{position:absolute;background:#f3f3f3;transform:rotate(45deg)}.d1{width:105px;height:105px;left:-75px;top:35px}.d2{width:170px;height:170px;left:-105px;top:155px}.d3{width:105px;height:105px;left:45px;top:255px}.content{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}.head{text-align:right;min-height:42mm}.logo{width:34mm;height:auto;object-fit:contain;display:block;margin:0 0 3mm auto}.org{font-size:10pt;line-height:1.5;font-weight:700}.detail{font-size:9.5pt;line-height:1.45}.title{font-size:29pt;font-weight:400;letter-spacing:1px;margin:0 0 8mm}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-bottom:10mm;font-size:10pt}.left{display:grid;grid-template-columns:30mm 1fr;row-gap:4mm}.right{display:grid;grid-template-columns:20mm 1fr;align-content:start}.label{font-weight:bold}.address{line-height:1.55}.items{width:100%;border-collapse:collapse;font-size:10pt}.items thead{border-top:1px dotted #777;border-bottom:1px dotted #777}.items th{padding:4mm 2mm;text-align:center}.items td{padding:5mm 2mm;text-align:center;color:#555}.items td.desc{text-align:left}.items tbody{border-bottom:1px dotted #777}.total{display:flex;justify-content:flex-end;gap:17mm;align-items:center;font-size:16pt;font-weight:bold;padding:7mm 0 0}.spacer{flex:1;min-height:32mm}.payment{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 7mm}.bank{font-size:10pt;line-height:1.75}.bank-row{display:grid;grid-template-columns:23mm 7mm auto}.signature{width:42mm;max-height:24mm;object-fit:contain;object-position:right bottom}.terms{border-top:1px dotted #777;padding-top:4mm;color:#777;font-size:7.6pt;font-style:italic;line-height:1.25;text-align:justify}@media(max-width:760px){.paper{width:100%;min-height:100vh;padding:7%;}.toolbar{padding:0 12px}.title{font-size:24pt}}@media print{@page{size:A4;margin:0}body{background:white}.toolbar{display:none!important}.paper{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;padding:18mm 20mm 16mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+  </style></head><body><div class="toolbar"><button onclick="window.print()">CETAK RESIT</button></div><main class="paper"><div class="watermark"><div class="diamond d1"></div><div class="diamond d2"></div><div class="diamond d3"></div></div><div class="content"><header class="head"><div><img class="logo" src="${logoUrl}" alt="Logo Alam Idaman"><div class="org">PERSATUAN PENDUDUK ALAM IDAMAN<br>(PPAI) 0554-11-SEL</div><div class="detail">Taman Tasik Puchong, 47120 Puchong<br>Selangor, Malaysia<br>013 - 800 2538</div></div></header><h1 class="title">RESIT</h1><section class="meta"><div class="left"><div class="label">No. Resit:</div><div>${escapeHtml(r.receiptNo)}</div><div class="label">Bill to:</div><div class="address">${escapeHtml(r.name)}<br>${escapeHtml(r.unit)}, Alam Idaman, Taman Tasik<br>Puchong, 47120 Puchong, Selangor.</div></div><div class="right"><div class="label">Date:</div><div>${formatDate(r.date)}</div></div></section><table class="items"><thead><tr><th style="width:9%">No</th><th style="width:43%">Kandungan</th><th style="width:13%">Kuantiti</th><th style="width:18%">Harga Seunit</th><th style="width:17%">Jumlah</th></tr></thead><tbody>${rows}</tbody></table><div class="total"><span>Jumlah:</span><span>${money(r.total)}</span></div><div class="spacer"></div><section class="payment"><div class="bank"><div class="bank-row"><strong>Nama</strong><span>:</span><span>Persatuan Penduduk Alam Idaman</span></div><div class="bank-row"><strong>Bank</strong><span>:</span><span>Maybank</span></div><div class="bank-row"><strong>No. Akaun</strong><span>:</span><span>5628 8900 6947</span></div></div><img class="signature" src="${signatureUrl}" alt="Tandatangan rasmi"></section><footer class="terms">Resit ini adalah bukti penerimaan bayaran rasmi oleh Persatuan Penduduk Alam Idaman dan hanya sah dengan cop rasmi Persatuan. Semua bayaran yang diterima adalah untuk tujuan yang dinyatakan dan tidak boleh dikembalikan kecuali dengan kelulusan Jawatankuasa Persatuan. Pembayar bertanggungjawab memastikan maklumat pada resit adalah tepat semasa penerimaan. Pembayaran hendaklah dibuat melalui pindahan ke akaun rasmi Persatuan. Sila simpan resit ini sebagai rujukan.</footer></div></main></body></html>`;
  }
+ function openReceiptTab(r){
+  const tab=window.open('about:blank','_blank');
+  if(!tab){alert('Popup disekat oleh browser. Sila benarkan popup untuk laman ini dan cuba lagi.');return;}
+  tab.document.open();tab.document.write(receiptDocument(r));tab.document.close();
+ }
+ function showViewButton(r){currentReceipt=r;$('viewSavedReceipt').style.display='inline-block';}
  async function loadNextNo(){const r=await api('next');if(!r.success)throw Error(r.message||'Gagal mendapatkan nombor resit.');$('receiptNo').value=r.receiptNo;}
  async function loadResidentUnits(){
   const r=await api('units');
@@ -151,23 +162,36 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
    const payload=JSON.stringify({name,unit,date,items});
    const result=await api('save',{payload});
    if(!result.success)throw Error(result.message||'Gagal menyimpan resit.');
-   renderReceipt(result.receipt);status(result.message+' No. Resit: '+result.receipt.receiptNo,'success');
-   $('searchReceiptNo').value=result.receipt.receiptNo;
-   window.setTimeout(()=>window.print(),350);
+   showViewButton(result.receipt);status(result.message+' No. Resit: '+result.receipt.receiptNo+'. Klik VIEW RESIT untuk buka dalam tab baharu.','success');
+   await loadReceiptList(1);
    await loadNextNo();
   }catch(e){status(e.message,'error');}
   finally{$('savePrintBtn').disabled=false;}
  }
- async function findReceipt(){
-  const no=$('searchReceiptNo').value.trim();if(!no){$('searchStatus').textContent='Masukkan nombor resit.';return;}
-  $('findReceipt').disabled=true;$('searchStatus').textContent='Sedang mencari...';
-  try{const r=await api('get',{receiptNo:no});if(!r.success)throw Error(r.message||'Resit tidak dijumpai.');renderReceipt(r.receipt);$('searchStatus').textContent='Resit dijumpai. Anda boleh cetak semula.';}
-  catch(e){$('searchStatus').textContent=e.message;}
-  finally{$('findReceipt').disabled=false;}
+ async function loadReceiptList(page=receiptPage){
+  receiptPage=page;
+  $('receiptListRows').innerHTML='<tr><td colspan="6">Sedang memuatkan...</td></tr>';
+  try{
+   const r=await api('list',{page:receiptPage,pageSize:RECEIPT_PAGE_SIZE,q:$('receiptSearch').value.trim()});
+   if(!r.success)throw Error(r.message||'Gagal memuatkan senarai resit.');
+   receiptPage=Number(r.page)||1;
+   if(!r.records.length){$('receiptListRows').innerHTML='<tr><td colspan="6">Tiada rekod resit ditemui.</td></tr>';}
+   else $('receiptListRows').innerHTML=r.records.map(x=>`<tr><td>${escapeHtml(x.receiptNo)}</td><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.unit)}</td><td>${money(Number(String(x.total).replace(/,/g,''))||0)}</td><td><button type="button" class="btn-view" data-receipt="${escapeHtml(x.receiptNo)}">VIEW RESIT</button></td></tr>`).join('');
+   $('paginationInfo').textContent=`Memaparkan ${r.total?((receiptPage-1)*RECEIPT_PAGE_SIZE+1):0}–${Math.min(receiptPage*RECEIPT_PAGE_SIZE,r.total)} daripada ${r.total} resit | Halaman ${receiptPage}/${r.totalPages}`;
+   $('prevPage').disabled=receiptPage<=1;$('nextPage').disabled=receiptPage>=r.totalPages;
+   $('searchStatus').textContent='';
+  }catch(e){$('receiptListRows').innerHTML='<tr><td colspan="6">Gagal memuatkan senarai.</td></tr>';$('searchStatus').textContent=e.message;}
+ }
+ async function viewReceipt(receiptNo){
+  const tab=window.open('about:blank','_blank');
+  if(!tab){alert('Popup disekat oleh browser. Sila benarkan popup untuk laman ini dan cuba lagi.');return;}
+  tab.document.write('<p style="font-family:Arial;padding:24px">Sedang memuatkan resit...</p>');
+  try{const r=await api('get',{receiptNo});if(!r.success)throw Error(r.message||'Resit tidak dijumpai.');tab.document.open();tab.document.write(receiptDocument(r.receipt));tab.document.close();}
+  catch(e){tab.document.body.innerHTML='<p style="font-family:Arial;padding:24px">'+escapeHtml(e.message)+'</p>';}
  }
  function resetForm(){
   if(!confirm('Kosongkan borang untuk resit baharu?'))return;
-  $('payerName').value='';$('unit').value='';$('receiptDate').value=localDate();$('itemRows').innerHTML='';addRow();$('receiptPreview').style.display='none';$('printAgain').style.display='none';loadNextNo().catch(e=>status(e.message,'error'));
+  $('payerName').value='';$('unit').value='';$('receiptDate').value=localDate();$('itemRows').innerHTML='';addRow();$('receiptPreview').style.display='none';$('viewSavedReceipt').style.display='none';loadNextNo().catch(e=>status(e.message,'error'));
  }
  async function init(){
   if(!token){location.replace(LOGIN_URL);return;}
@@ -177,7 +201,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
    $('receiptDate').value=localDate();addRow();
    const setup=await api('setup');if(!setup.success)throw Error(setup.message||'Setup Google Sheets gagal.');
    await loadResidentUnits();
-   await loadNextNo();status('Sistem sedia digunakan. Senarai unit dimuatkan daripada tab Penduduk. '+setup.message,'success');
+   await loadNextNo();await loadReceiptList(1);status('Sistem sedia digunakan. Senarai unit dimuatkan daripada tab Penduduk. '+setup.message,'success');
   }catch(e){status(e.message,'error');}
  }
  $('unit').addEventListener('change',()=>{const resident=RESIDENT_LIST.find(x=>x.unit===$('unit').value);if(resident&&resident.name)$('payerName').value=resident.name;});
@@ -186,9 +210,12 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
  $('itemRows').addEventListener('click',e=>{if(e.target.classList.contains('remove')){if($('itemRows').children.length===1){alert('Sekurang-kurangnya satu kandungan diperlukan.');return;}e.target.closest('tr').remove();updateTotals();}});
  $('savePrintBtn').addEventListener('click',saveAndPrint);
  $('resetBtn').addEventListener('click',resetForm);
- $('findReceipt').addEventListener('click',findReceipt);
- $('searchReceiptNo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findReceipt();}});
- $('printAgain').addEventListener('click',()=>{if(currentReceipt)window.print();});
+ $('viewSavedReceipt').addEventListener('click',()=>{if(currentReceipt)openReceiptTab(currentReceipt);});
+ $('refreshReceipts').addEventListener('click',()=>loadReceiptList(1));
+ $('receiptSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadReceiptList(1);}});
+ $('prevPage').addEventListener('click',()=>{if(receiptPage>1)loadReceiptList(receiptPage-1);});
+ $('nextPage').addEventListener('click',()=>loadReceiptList(receiptPage+1));
+ $('receiptListRows').addEventListener('click',e=>{const btn=e.target.closest('[data-receipt]');if(btn)viewReceipt(btn.dataset.receipt);});
  $('logout').addEventListener('click',async()=>{sessionStorage.removeItem(TOKEN_KEY);try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout',token});}catch(e){}location.replace(LOGIN_URL);});
  init();
 })();
