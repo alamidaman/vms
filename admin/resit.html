@@ -107,7 +107,7 @@ button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color
    document.head.appendChild(script);
   });
  }
- function api(task,extra={}){return jsonp(API_URL,{task,token,...extra});}
+ function api(task,extra={}){return jsonp(API_URL,{action:'resit',task,token,...extra});}
  function loginApi(){return jsonp(LOGIN_API_URL,{action:'api',task:'me',token});}
  function status(message,type=''){ $('formStatus').textContent=message;$('formStatus').className='status'+(type?' '+type:'');}
  function money(n){return 'RM'+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
