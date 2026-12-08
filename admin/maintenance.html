@@ -689,10 +689,12 @@ async function generatePdfReport(){
   $('reportStatus').textContent='';$('exportReport').disabled=true;$('reportModal').classList.add('show');
   try{
     const result=await api('bulkMonthData',{month:$('month').value,block:'ALL'});
-    if(result&&result.units){$('reportUnit').innerHTML='<option value="">Pilih unit</option>'+result.units.map(r=>'<option value="'+escapeHtml(r.unit)+'">'+escapeHtml(r.unit+' · '+(r.name||''))+'</option>').join('');}
+    if(result&&result.units){latestReportUnits=result.units.slice();$('reportUnit').innerHTML='<option value="">Pilih unit</option>'+result.units.map(r=>'<option value="'+escapeHtml(r.unit)+'">'+escapeHtml(r.unit+' · '+(r.name||''))+'</option>').join('');}
   }catch(e){showStatus('reportStatus','Tidak dapat memuatkan senarai unit: '+e.message,'error');}
 }
 let latestReportData=null;
+let latestReportUnits=[];
+let latestReportHtml='';
 function reportMonthName(v){const n=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];return v==='ALL'?'KESELURUHAN TAHUN':n[Number(v)-1].toUpperCase();}
 async function loadOverallReport(){
   const btn=$('loadReport');btn.disabled=true;showStatus('reportStatus','Sedang mendapatkan rekod tunggakan...');
@@ -703,67 +705,91 @@ async function loadOverallReport(){
     const defaultUnitMonth=data.year<new Date().getFullYear()?12:(data.year>new Date().getFullYear()?12:new Date().getMonth()+1);
     const result=await api(isUnit?'unitYearReport':'overallArrearsReport',{data:JSON.stringify(isUnit?{year:data.year,month:data.month==='ALL'?String(defaultUnitMonth).padStart(2,'0'):data.month,unit:$('reportUnit').value}:data)});
     if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Gagal menjana laporan.');
-    latestReportData=result;latestReportData.reportType=isUnit?'UNIT':'ALL';
-    const summary=result.summary||{},rows=result.rows||[];
-    const statusHtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div style="background:#f4f7fa;padding:10px;border-radius:7px"><small>${x[0]}</small><strong style="display:block;font-size:18px">${Number(x[1]||0)}</strong></div>`).join('')}</div>`;
+
+    latestReportData=result;
+    latestReportData.reportType=isUnit?'UNIT':'ALL';
+    let rows=Array.isArray(result.rows)?result.rows.slice():[];
+
+    // Laporan keseluruhan turut memasukkan unit yang ditandakan sebagai rumah kosong.
+    // Data status rumah kosong diperoleh daripada senarai unit yang sama digunakan oleh sistem.
+    if(!isUnit){
+      const vacantUnits=latestReportUnits.filter(u=>u&&u.vacant);
+      vacantUnits.forEach(u=>{
+        const exists=rows.some(r=>String(r.unit||'').toUpperCase()===String(u.unit||'').toUpperCase());
+        if(!exists) rows.push({unit:u.unit,name:'RUMAH KOSONG',total:0,status:'VACANT',remark:'Rumah kosong'});
+      });
+    }
+    latestReportData.rows=rows;
+
+    const summary=result.summary||{},isAll=!isUnit;
+    const statusHtml=`<div class="report-summary">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div class="report-stat"><small>${x[0]}</small><strong>${Number(x[1]||0)}</strong></div>`).join('')}</div>`;
     const headers=isUnit?'<th>Bulan</th><th>Tunggakan (RM)</th><th>Status</th><th>Remark</th>':'<th>Unit</th><th>Nama Penduduk</th><th>Tunggakan (RM)</th><th>Status</th><th>Remark</th>';
-    const body=rows.length?rows.map(r=>isUnit?`<tr><td>${escapeHtml(r.period||'')}</td><td style="text-align:right">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`:`<tr><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(r.name||'—')}</td><td style="text-align:right">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`).join(''):`<tr><td colspan="5" style="padding:16px;text-align:center">Tiada tunggakan.</td></tr>`;
-    const table=`<table style="min-width:600px;width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#eef3f8">${headers}</tr></thead><tbody>${body}</tbody><tfoot><tr><th colspan="${isUnit?1:2}" style="text-align:right;padding:9px">JUMLAH TUNGGAKAN</th><th style="text-align:right;padding:9px">${Number(result.totalArrears||0).toFixed(2)}</th><th colspan="2"></th></tr></tfoot></table>`;
+    const body=rows.length?rows.map(r=>isUnit
+      ?`<tr><td>${escapeHtml(r.period||'')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status||'')}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`
+      :`<tr class="${String(r.status||'').toUpperCase()==='VACANT'?'vacant-report-row':''}"><td>${escapeHtml(r.unit||'')}</td><td>${escapeHtml(r.name||'—')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status||'')}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`
+    ).join(''):`<tr><td colspan="${isUnit?4:5}" class="empty">Tiada tunggakan.</td></tr>`;
+    const table=`<table class="report-table"><thead><tr>${headers}</tr></thead><tbody>${body}</tbody><tfoot><tr class="report-total"><td colspan="${isUnit?1:2}">JUMLAH TUNGGAKAN</td><td class="num">${Number(result.totalArrears||0).toFixed(2)}</td><td colspan="2"></td></tr></tfoot></table>`;
     const heading=isUnit?'LAPORAN BAYARAN MAINTENANCE - '+escapeHtml(result.unit):$('reportHeading').value;
-    $('reportPreview').innerHTML=`<div style="text-align:center;margin-bottom:16px"><img src="https://alamidaman.github.io/vms/admin/assets/logo.png" alt="Logo Alam Idaman" style="display:block;width:90px;height:90px;object-fit:contain;margin:0 auto 8px"><strong style="font-size:18px">ALAM IDAMAN</strong><div style="font-weight:bold;margin-top:5px">${escapeHtml(heading)}</div><div style="font-size:11px;color:#64748b">${escapeHtml($('reportAssociation').value)}</div><div style="font-size:13px;font-weight:bold;margin-top:8px">TAHUN ${result.year} · ${isUnit?'JANUARI HINGGA '+reportMonthName(result.month):reportMonthName(result.month)}</div>${isUnit?'<div>UNIT: '+escapeHtml(result.unit)+'</div>':''}</div>${isUnit?'':'<h4>1. RINGKASAN STATUS PENDUDUK</h4>'+statusHtml}<h4>${isUnit?'REKOD BAYARAN BULANAN':'2. SENARAI TUNGGAKAN ('+rows.length+' UNIT)'}</h4>${table}<p style="font-size:11px;color:#64748b">${escapeHtml($('reportNote').value)}</p>`;
-    $('exportReport').disabled=false;showStatus('reportStatus','Preview berjaya dijana. Semak sebelum eksport PDF.','success');
+    const period=isUnit?'JANUARI HINGGA '+reportMonthName(result.month):reportMonthName(result.month);
+    const summaryBlock=isUnit?'':'<h4>1. RINGKASAN STATUS PENDUDUK</h4>'+statusHtml;
+    const html=`<style>
+      .report-sheet{font-family:Arial,Helvetica,sans-serif;color:#1c2d40;background:#fff;font-size:11px}
+      .report-header{display:flex;align-items:center;gap:14px;background:#102d4d;color:#fff;padding:11px 20px;min-height:80px}
+      .report-logo-wrap{width:58px;height:58px;flex:0 0 58px;background:#fff;border-radius:10px;padding:4px;display:flex;align-items:center;justify-content:center}
+      .report-logo{display:block;width:100%;height:100%;object-fit:contain}
+      .report-brand{min-width:0;flex:1}.report-brand h1{font-size:20px;margin:0 0 4px;color:#fff}
+      .report-brand .subtitle{font-size:10px;color:#d6e4f2;margin:0 0 5px}
+      .report-brand .report-title{font-size:11px;font-weight:bold;line-height:1.4;color:#fff}
+      .report-brand .association{font-size:9px;color:#d6e4f2;margin-top:3px}
+      .report-period{margin-left:auto;text-align:right;font-size:10px;line-height:1.7;font-weight:bold;white-space:nowrap;color:#fff}
+      .report-content{padding:0 2px}
+      .report-sheet h4{font-size:12px;margin:17px 0 8px;color:#102d4d}
+      .report-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+      .report-stat{border:1px solid #dce4ed;padding:8px}.report-stat strong{display:block;font-size:15px;margin-top:4px;color:#102d4d}
+      .report-table{width:100%;border-collapse:collapse;font-size:9px}
+      .report-table th,.report-table td{border:1px solid #dce4ed;padding:7px 5px}
+      .report-table th{background:#eef3f8;text-align:left;color:#102d4d}
+      .report-table .num{text-align:right;white-space:nowrap}
+      .report-table .report-total{font-weight:bold;background:#f5f8fc}
+      .report-table .vacant-report-row{background:#f8fafc;color:#64748b}
+      .report-note{font-size:10px;color:#64748b;margin:12px 0}
+      .report-footer{margin-top:20px;background:#102d4d;color:#d5e2ef;text-align:center;padding:11px 14px;font-size:9px;line-height:1.8}
+      .report-footer strong{color:#fff}
+      .report-empty{text-align:center;color:#64748b}
+      @media(max-width:650px){.report-header{gap:8px;padding:9px}.report-logo-wrap{width:48px;height:48px;flex-basis:48px}.report-brand h1{font-size:16px}.report-period{font-size:8px}}
+    </style>
+    <div class="report-sheet">
+      <header class="report-header">
+        <div class="report-logo-wrap"><img class="report-logo" src="https://alamidaman.github.io/vms/admin/assets/logo.png" alt="Logo Alam Idaman"></div>
+        <div class="report-brand"><h1>ALAM IDAMAN</h1><p class="subtitle">PERSATUAN PENDUDUK ALAM IDAMAN</p><div class="report-title">${escapeHtml(heading)}</div><div class="association">${escapeHtml($('reportAssociation').value)}</div></div>
+        <div class="report-period">TAHUN ${result.year}<br>${period}${isUnit?'<br>UNIT: '+escapeHtml(result.unit):''}</div>
+      </header>
+      <main class="report-content">${summaryBlock}<h4>${isUnit?'REKOD BAYARAN BULANAN':'2. SENARAI TUNGGAKAN ('+rows.length+' UNIT)'}</h4>${table}<p class="report-note">${escapeHtml($('reportNote').value)}</p></main>
+      <footer class="report-footer"><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>PPAI · TAMAN TASIK PUCHONG</footer>
+    </div>`;
+    latestReportHtml=html;
+    $('reportPreview').innerHTML=html;
+    $('exportReport').disabled=false;
+    showStatus('reportStatus','Preview berjaya dijana. PDF akan menggunakan paparan yang sama.','success');
   }catch(e){showStatus('reportStatus',e.message,'error');}finally{btn.disabled=false;}
 }
 function exportOverallReport(){
-  if(!latestReportData)return;
-  const d=latestReportData,rows=d.rows||[],isUnit=d.reportType==='UNIT',assoc=$('reportAssociation').value,title=isUnit?'LAPORAN BAYARAN MAINTENANCE - '+d.unit:$('reportHeading').value,note=$('reportNote').value,summary=d.summary||{};
-  const monthLabel=isUnit?'JANUARI HINGGA '+reportMonthName(d.month):reportMonthName(d.month);
-  const rowHtml=rows.length?rows.map(r=>isUnit?`<tr><td>${escapeHtml(r.period||'')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`:`<tr><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(r.name||'—')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`).join(''):`<tr><td colspan="${isUnit?4:5}" class="empty">Tiada rekod.</td></tr>`;
-  const headers=isUnit?'<th>Bulan</th><th>Tunggakan (RM)</th><th>Status</th><th>Remark</th>':'<th>Unit</th><th>Nama Penduduk</th><th>Tunggakan (RM)</th><th>Status</th><th>Remark</th>';
-  const summaryHtml=isUnit?'':`<h2>1. RINGKASAN STATUS PENDUDUK</h2><div class="summary">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div class="stat">${x[0]}<b>${Number(x[1]||0)}</b></div>`).join('')}</div>`;
-  const html=`<!doctype html><html lang="ms"><head><meta charset="utf-8"><style>
-@page{size:A4 portrait;margin:12mm}
-*{box-sizing:border-box}
-body{margin:0;font:10px Arial,Helvetica,sans-serif;color:#1c2d40}
-.report-header{display:flex;align-items:center;gap:14px;background:#102d4d;color:#fff;padding:11px 20px;margin:0 0 16px;min-height:80px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.report-logo-wrap{width:58px;height:58px;flex:0 0 58px;background:#fff;border-radius:10px;padding:4px;display:flex;align-items:center;justify-content:center}
-.report-logo{display:block;width:100%;height:100%;object-fit:contain}
-.report-brand{min-width:0;flex:1}
-.report-brand h1{font-size:20px;letter-spacing:0;margin:0 0 4px;color:#fff}
-.report-brand .subtitle{font-size:10px;letter-spacing:0;color:#d6e4f2;margin:0 0 5px}
-.report-brand .report-title{font-size:11px;font-weight:bold;line-height:1.4;color:#fff}
-.report-brand .association{font-size:9px;color:#d6e4f2;margin-top:3px}
-.report-period{margin-left:auto;text-align:right;font-size:10px;line-height:1.7;font-weight:bold;white-space:nowrap;color:#fff}
-.report-content{padding:0 2px}
-h2{font-size:12px;margin:17px 0 8px;color:#102d4d}
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
-.stat{border:1px solid #dce4ed;padding:8px}
-.stat b{display:block;font-size:15px;margin-top:4px;color:#102d4d}
-table{width:100%;border-collapse:collapse;font-size:9px}
-th,td{border:1px solid #dce4ed;padding:7px 5px}
-th{background:#eef3f8;text-align:left;color:#102d4d;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.num{text-align:right;white-space:nowrap}
-.total{font-weight:bold;background:#f5f8fc;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.report-footer{margin-top:20px;background:#102d4d;color:#d5e2ef;text-align:center;padding:11px 14px;font-size:9px;line-height:1.8;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.report-footer strong{color:#fff}
-.report-note{margin-bottom:3px}
-.empty{text-align:center;color:#64748b}
-@media print{.report-header,.report-footer,th,.total{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}tfoot{display:table-row-group}tr{page-break-inside:avoid}}
-</style></head><body>
-<header class="report-header">
-  <div class="report-logo-wrap"><img class="report-logo" src="https://alamidaman.github.io/vms/admin/assets/logo.png" alt="Logo Alam Idaman"></div>
-  <div class="report-brand">
-    <h1>ALAM IDAMAN</h1>
-    <p class="subtitle">PERSATUAN PENDUDUK ALAM IDAMAN</p>
-    <div class="report-title">${escapeHtml(title)}</div>
-    <div class="association">${escapeHtml(assoc)}</div>
-  </div>
-  <div class="report-period">TAHUN ${d.year}<br>${monthLabel}${isUnit?`<br>UNIT: ${escapeHtml(d.unit)}`:''}</div>
-</header>
-<main class="report-content">${summaryHtml}<h2>${isUnit?'REKOD BAYARAN BULANAN':'2. SENARAI TUNGGAKAN ('+rows.length+' UNIT)'}</h2><table><thead><tr>${headers}</tr></thead><tbody>${rowHtml}</tbody><tfoot><tr class="total"><td colspan="${isUnit?1:2}">JUMLAH TUNGGAKAN</td><td class="num">${Number(d.totalArrears||0).toFixed(2)}</td><td colspan="2"></td></tr></tfoot></table></main>
-<footer class="report-footer"><div class="report-note">${escapeHtml(note)}</div><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>PPAI · TAMAN TASIK PUCHONG</footer>
-</body></html>`;
-  const frame=$('reportPrintFrame');frame.srcdoc=html;frame.onload=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
+  if(!latestReportData||!latestReportHtml)return;
+  const frame=$('reportPrintFrame');
+  const printHtml=`<!doctype html><html lang="ms"><head><meta charset="utf-8"><style>
+    @page{size:A4 portrait;margin:12mm}
+    *{box-sizing:border-box}
+    body{margin:0;font:11px Arial,Helvetica,sans-serif;color:#1c2d40}
+    .report-header,.report-footer,.report-table th,.report-table .report-total{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .report-header{break-inside:avoid;page-break-inside:avoid}
+    .report-table{width:100%;border-collapse:collapse}
+    .report-table thead{display:table-header-group}
+    .report-table tr{break-inside:avoid;page-break-inside:avoid}
+    .report-footer{break-inside:avoid;page-break-inside:avoid}
+    ${latestReportHtml.match(/<style>([\s\S]*?)<\/style>/)[1]}
+  </style></head><body>${latestReportHtml.replace(/<style>[\s\S]*?<\/style>/,'')}</body></html>`;
+  frame.onload=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
+  frame.srcdoc=printHtml;
 }
 
 $('logout').addEventListener('click',logout);
