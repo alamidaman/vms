@@ -295,6 +295,12 @@ function currentMonth(){
 
 $('month').value = currentMonth();
 
+// Tetapkan tahun laporan secara automatik mengikut waktu Malaysia.
+$('reportYear').value = new Intl.DateTimeFormat('en-CA',{
+  timeZone:'Asia/Kuala_Lumpur',
+  year:'numeric'
+}).format(new Date());
+
 function showStatus(id, message, type){
   const el = $(id);
   el.textContent = message || '';
