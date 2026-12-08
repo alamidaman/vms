@@ -774,6 +774,22 @@ async function generatePdfReport(){
   if(!$('reportYear').value)$('reportYear').value=now.getFullYear();
 
   const button=$('generatePdf');
+  const reportTab=window.open('about:blank','_blank');
+
+  if(!reportTab){
+    showStatus('reportStatus','Pelayar menyekat tab baharu. Sila benarkan pop-up untuk laman ini, kemudian cuba lagi.','error');
+    return;
+  }
+
+  reportTab.document.open();
+  reportTab.document.write(
+    '<!doctype html><html><head><title>Menyediakan PDF...</title>'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<style>body{font-family:Arial,sans-serif;padding:30px;color:#102d4d;text-align:center}</style>'+
+    '</head><body><h3>Sedang menyediakan laporan...</h3><p>Sila tunggu sebentar.</p></body></html>'
+  );
+  reportTab.document.close();
+
   button.disabled=true;
   $('reportStatus').textContent='Sedang menyediakan laporan PDF...';
 
@@ -798,8 +814,6 @@ async function generatePdfReport(){
         })})
       : api('overallArrearsReport',{data:JSON.stringify({year:year,month:month})});
 
-    // Laporan Semua Unit perlukan senarai rumah kosong.
-    // Jalankan kedua-dua permintaan serentak supaya tidak menunggu secara berturutan.
     const requests=isUnit
       ? [reportRequest]
       : [reportRequest,api('bulkMonthData',{
@@ -851,15 +865,15 @@ async function generatePdfReport(){
     latestReportData=reportResult;
     latestReportData.reportType=isUnit?'UNIT':'ALL';
 
-    exportOverallReport();
-    $('reportStatus').textContent='Laporan berjaya dijana.';
+    exportOverallReport(reportTab);
+    $('reportStatus').textContent='Laporan berjaya dibuka dalam tab baharu.';
   }catch(e){
+    if(reportTab&&!reportTab.closed)reportTab.close();
     showStatus('reportStatus',e.message,'error');
   }finally{
     button.disabled=false;
   }
 }
-
 $('reportType').addEventListener('change',async function(){
   const isUnit=this.value==='UNIT';
   $('reportUnit').disabled=!isUnit;
@@ -879,7 +893,7 @@ $('reportType').addEventListener('change',async function(){
 $('month').addEventListener('change',function(){
   reportUnitsCache=null;
 });
-function exportOverallReport(){
+function exportOverallReport(reportTab){
   if(!latestReportData)return;
 
   const d=latestReportData;
@@ -979,12 +993,20 @@ function exportOverallReport(){
 </body>
 </html>`;
 
-  const frame=$('reportPrintFrame');
-  frame.onload=()=>{
-    frame.contentWindow.focus();
-    frame.contentWindow.print();
+  if(!reportTab||reportTab.closed){
+    throw new Error('Tab laporan tidak tersedia. Sila benarkan pop-up dan cuba semula.');
+  }
+
+  reportTab.document.open();
+  reportTab.document.write(html);
+  reportTab.document.close();
+
+  reportTab.onload=function(){
+    reportTab.focus();
+    setTimeout(function(){
+      try{ reportTab.print(); }catch(error){}
+    },700);
   };
-  frame.srcdoc=html;
 }
 
 $('logout').addEventListener('click',logout);
