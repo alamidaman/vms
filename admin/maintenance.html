@@ -196,6 +196,13 @@ td.charge-cell{font-weight:700}
     </div>
     <div id="actionStatus" class="status-message"></div>
   </section>
+
+  <section class="panel" id="partialPanel">
+    <h3>⚠️ Unit Status Partial <span id="partialCount" class="badge partial">0 UNIT</span></h3>
+    <div id="partialUnits" class="partial-list">
+      <div class="partial-empty">Sila pilih blok untuk melihat unit berstatus PARTIAL.</div>
+    </div>
+  </section>
 </main>
 
 <footer class="footer">
@@ -386,19 +393,10 @@ function calculateRow(row){
 }
 
 function renderRows(){
-  // Status PARTIAL sentiasa dipaparkan di bahagian paling bawah.
-  currentRows.sort(function(a,b){
-    const aPartial = a.status === 'PARTIAL' ? 1 : 0;
-    const bPartial = b.status === 'PARTIAL' ? 1 : 0;
-    if(aPartial !== bPartial) return aPartial - bPartial;
-    return String(a.unit || '').localeCompare(
-      String(b.unit || ''), undefined, {numeric:true}
-    );
-  });
-
   if(!currentRows.length){
     $('unitRows').innerHTML =
       '<tr><td colspan="9" class="empty">Tiada rekod untuk pilihan ini.</td></tr>';
+    renderPartialUnits();
     updateSummary();
     return;
   }
@@ -452,7 +450,34 @@ function renderRows(){
     });
   });
 
+  renderPartialUnits();
   updateSummary();
+}
+
+function renderPartialUnits(){
+  const partialRows = currentRows
+    .filter(row => !row.vacant && row.status === 'PARTIAL')
+    .sort((a,b) => String(a.unit || '').localeCompare(
+      String(b.unit || ''), undefined, {numeric:true}
+    ));
+
+  $('partialCount').textContent = partialRows.length + ' UNIT';
+
+  if(!partialRows.length){
+    $('partialUnits').innerHTML =
+      '<div class="partial-empty">Tiada unit berstatus PARTIAL.</div>';
+    return;
+  }
+
+  $('partialUnits').innerHTML = partialRows.map(row =>
+    '<div class="partial-item">' +
+      '<div>' +
+        '<div class="partial-unit">' + escapeHtml(row.unit) + '</div>' +
+        '<div class="partial-name">' + escapeHtml(row.name || '—') + '</div>' +
+      '</div>' +
+      '<div class="partial-amount">Baki ' + money(row.outstanding) + '</div>' +
+    '</div>'
+  ).join('');
 }
 
 function updateSummary(){
@@ -475,6 +500,9 @@ async function loadData(){
     currentRows = [];
     $('unitRows').innerHTML =
       '<tr><td colspan="9" class="empty">Sila pilih blok untuk memaparkan rekod bayaran.</td></tr>';
+    $('partialCount').textContent = '0 UNIT';
+    $('partialUnits').innerHTML =
+      '<div class="partial-empty">Sila pilih blok untuk melihat unit berstatus PARTIAL.</div>';
     $('totalUnits').textContent = '—';
     $('totalCharge').textContent = '—';
     $('totalPaid').textContent = '—';
