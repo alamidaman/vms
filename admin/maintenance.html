@@ -515,8 +515,24 @@ async function saveBulk(){
         result.message : 'Gagal menyimpan rekod.');
     }
 
-    showStatus('actionStatus',result.message || 'Rekod berjaya disimpan.','success');
-    await loadData();
+    // Ambil semula data terkini dari server selepas simpan berjaya.
+    showStatus('actionStatus','Simpanan berjaya. Sedang memuatkan semula rekod...');
+    try{
+      await loadData();
+      showStatus(
+        'actionStatus',
+        (result.message || 'Rekod berjaya disimpan.') +
+          ' Senarai telah dimuat semula. Anda boleh membuat kemas kini seterusnya.',
+        'success'
+      );
+    }catch(reloadError){
+      showStatus(
+        'actionStatus',
+        'Rekod berjaya disimpan, tetapi senarai gagal dimuat semula. Sila tekan PAPAR REKOD untuk memuatkan data terkini.',
+        'error'
+      );
+      showStatus('pageStatus',reloadError.message,'error');
+    }
   }catch(error){
     showStatus('actionStatus',error.message,'error');
   }finally{
