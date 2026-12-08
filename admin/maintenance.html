@@ -521,17 +521,19 @@ function renderRows(){
 }
 
 function updateSummary(){
-  const active = currentRows.filter(row => !row.vacant);
+  // Semua unit dikira termasuk rumah kosong.
+  // Rumah kosong mempunyai bayaran diterima RM0, tetapi caj dan tunggakan tetap dikira.
+  const rows = currentRows;
 
-  $('totalUnits').textContent = active.length;
+  $('totalUnits').textContent = rows.length;
   $('totalCharge').textContent = money(
-    active.reduce((sum,row) => sum + Number(row.totalCharge || 0),0)
+    rows.reduce((sum,row) => sum + Number(row.totalCharge || 0),0)
   );
   $('totalPaid').textContent = money(
-    active.reduce((sum,row) => sum + Number(row.totalPaid || 0),0)
+    rows.reduce((sum,row) => sum + Number(row.totalPaid || 0),0)
   );
   $('totalOutstanding').textContent = money(
-    active.reduce((sum,row) => sum + Number(row.outstanding || 0),0)
+    rows.reduce((sum,row) => sum + Number(row.outstanding || 0),0)
   );
 }
 
