@@ -251,6 +251,24 @@ td.charge-cell{font-weight:700}
   </div>
 </div>
 
+<div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="modal" style="width:min(100%,980px)">
+    <h3 id="reportTitle">JANA LAPORAN KESELURUHAN</h3>
+    <div class="modal-subtitle">Pilih tempoh laporan, semak tunggakan dan kemas kini maklumat tajuk sebelum eksport PDF.</div>
+    <div class="modal-grid" style="grid-template-columns:1fr 1fr">
+      <label for="reportYear">Tahun</label><input id="reportYear" type="number" min="2000" max="2100">
+      <label for="reportMonth">Bulan</label><select id="reportMonth"><option value="ALL">Keseluruhan Tahun</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Mac</option><option value="04">April</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Julai</option><option value="08">Ogos</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Disember</option></select>
+      <label for="reportAssociation">Nama Persatuan</label><input id="reportAssociation" value="PPAI · TAMAN TASIK PUCHONG">
+      <label for="reportHeading">Tajuk Laporan</label><input id="reportHeading" value="LAPORAN KESELURUHAN BAYARAN MAINTENANCE">
+      <label for="reportNote">Catatan Laporan</label><input id="reportNote" value="Laporan tunggakan berdasarkan rekod bayaran penduduk.">
+    </div>
+    <div class="modal-actions"><button class="btn" id="loadReport" type="button">PAPAR PREVIEW</button><button class="btn light" id="closeReport" type="button">TUTUP</button><button class="btn green" id="exportReport" type="button" disabled>EKSPORT PDF</button></div>
+    <div id="reportStatus" class="status-message"></div>
+    <div id="reportPreview" style="margin-top:14px;max-height:48vh;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:16px;background:#fff"><div class="empty">Pilih tahun dan klik PAPAR PREVIEW.</div></div>
+  </div>
+</div>
+<iframe id="reportPrintFrame" title="Cetakan laporan" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0"></iframe>
+
 <script>
 (function(){
 'use strict';
@@ -677,201 +695,33 @@ async function saveBulk(){
 }
 
 function generatePdfReport(){
-  if(!$('block').value || !currentRows.length){
-    showStatus('actionStatus','Sila pilih blok dan paparkan rekod terlebih dahulu sebelum menjana PDF.','error');
-    return;
-  }
-
-  currentRows.forEach(calculateRow);
-
-  const monthValue = $('month').value;
-  const monthLabel = monthValue
-    ? new Date(monthValue + '-01T00:00:00').toLocaleDateString('ms-MY',{
-        month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'
-      })
-    : '—';
-  const blockLabel = $('block').value === 'all'
-    ? 'Semua Blok'
-    : 'Blok ' + $('block').value;
-
-  const activeRows = currentRows.filter(row => !row.vacant);
-  const partialRows = activeRows.filter(row => row.status === 'PARTIAL')
-    .sort((a,b) => String(a.unit || '').localeCompare(
-      String(b.unit || ''),undefined,{numeric:true}
-    ));
-
-  const totalCharge = activeRows.reduce((sum,row) => sum + Number(row.totalCharge || 0),0);
-  const totalPaid = activeRows.reduce((sum,row) => sum + Number(row.totalPaid || 0),0);
-  const totalOutstanding = activeRows.reduce((sum,row) => sum + Number(row.outstanding || 0),0);
-
-  const reportRows = currentRows.map(row => {
-    const statusText = row.status === 'NO PAYMENT' ? 'BELUM BAYAR' : row.status;
-    return '<tr>' +
-      '<td>' + escapeHtml(row.unit) + '</td>' +
-      '<td>' + escapeHtml(row.vacant ? 'RUMAH KOSONG' : row.name) + '</td>' +
-      '<td class="num">' + money(row.totalCharge) + '</td>' +
-      '<td class="num">' + money(row.charges.monthly) + '</td>' +
-      '<td class="num">' + money(row.charges.extra) + '</td>' +
-      '<td class="num">' + money(row.charges.parking) + '</td>' +
-      '<td class="num">' + money(row.charges.additional) + '</td>' +
-      '<td class="num">' + money(row.totalPaid) + '</td>' +
-      '<td class="num">' + money(row.outstanding) + '</td>' +
-      '<td>' + escapeHtml(statusText) + '</td>' +
-    '</tr>';
-  }).join('');
-
-  const partialRowsHtml = partialRows.length
-    ? partialRows.map(row =>
-        '<tr>' +
-          '<td>' + escapeHtml(row.unit) + '</td>' +
-          '<td>' + escapeHtml(row.name || '—') + '</td>' +
-          '<td class="num">' + money(row.totalPaid) + '</td>' +
-          '<td class="num">' + money(row.totalCharge) + '</td>' +
-          '<td class="num">' + money(row.outstanding) + '</td>' +
-        '</tr>'
-      ).join('')
-    : '<tr><td colspan="5" class="empty">Tiada unit berstatus PARTIAL.</td></tr>';
-
-  const generatedAt = new Date().toLocaleString('ms-MY',{
-    timeZone:'Asia/Kuala_Lumpur',
-    dateStyle:'long',
-    timeStyle:'short'
-  });
-
-  const reportWindow = window.open('','_blank');
-  if(!reportWindow){
-    showStatus('actionStatus','Pop-up disekat oleh browser. Sila benarkan pop-up untuk menjana PDF.','error');
-    return;
-  }
-
-  const reportHtml = `<!DOCTYPE html>
-<html lang="ms">
-<head>
-<meta charset="UTF-8">
-<title>Laporan Bayaran Maintenance - ${escapeHtml(monthLabel)}</title>
-<style>
-  @page{size:A4 landscape;margin:12mm}
-  *{box-sizing:border-box}
-  body{font-family:Arial,sans-serif;color:#1c2d40;font-size:10px;margin:0}
-  .top{border-bottom:3px solid #102d4d;padding-bottom:12px;margin-bottom:15px}
-  h1{font-size:19px;color:#102d4d;margin:0 0 4px}
-  .subtitle{font-size:10px;color:#64748b}
-  .meta{display:flex;justify-content:space-between;margin-top:10px;font-size:10px}
-  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-  .stat{border:1px solid #dce4ed;border-radius:6px;padding:9px}
-  .stat span{display:block;color:#64748b;font-size:9px;margin-bottom:5px}
-  .stat strong{font-size:14px;color:#102d4d}
-  h2{font-size:13px;color:#102d4d;margin:18px 0 8px}
-  table{width:100%;border-collapse:collapse;font-size:8px}
-  th,td{border:1px solid #dce4ed;padding:6px 5px;text-align:left}
-  th{background:#eef3f8;color:#334155;font-size:7.5px}
-  td.num{text-align:right;white-space:nowrap}
-  .status-partial{color:#875000;font-weight:bold}
-  .empty{text-align:center;color:#64748b;padding:12px}
-  .foot{margin-top:15px;border-top:1px solid #dce4ed;padding-top:7px;color:#64748b;font-size:8px}
-  .no-print{margin:12px 0}
-  .print-btn{padding:9px 15px;background:#245a91;color:#fff;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
-  @media print{.no-print{display:none} body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style>
-</head>
-<body>
-  <div class="no-print"><button class="print-btn" onclick="window.print()">CETAK / SIMPAN PDF</button></div>
-  <header class="top">
-    <h1>ALAM IDAMAN</h1>
-    <div class="subtitle">LAPORAN PENGURUSAN BAYARAN MAINTENANCE</div>
-    <div class="meta">
-      <span><strong>Bulan:</strong> ${escapeHtml(monthLabel)} &nbsp; | &nbsp; <strong>Skop:</strong> ${escapeHtml(blockLabel)}</span>
-      <span><strong>Dijana:</strong> ${escapeHtml(generatedAt)}</span>
-    </div>
-  </header>
-
-  <section class="summary">
-    <div class="stat"><span>Jumlah Unit Berpenghuni</span><strong>${activeRows.length}</strong></div>
-    <div class="stat"><span>Jumlah Caj</span><strong>${money(totalCharge)}</strong></div>
-    <div class="stat"><span>Jumlah Diterima</span><strong>${money(totalPaid)}</strong></div>
-    <div class="stat"><span>Jumlah Tunggakan</span><strong>${money(totalOutstanding)}</strong></div>
-  </section>
-
-  <h2>1. Senarai Keseluruhan Status Bayaran</h2>
-  <table>
-    <thead><tr>
-      <th>Unit</th><th>Nama Penduduk</th><th>Jumlah Caj</th>
-      <th>Bulanan</th><th>Extra</th><th>Parking</th><th>Penambahan</th>
-      <th>Jumlah Diterima</th><th>Tunggakan</th><th>Status</th>
-    </tr></thead>
-    <tbody>${reportRows}</tbody>
-  </table>
-
-  <h2>2. Senarai Unit Berstatus PARTIAL (${partialRows.length} Unit)</h2>
-  <table>
-    <thead><tr>
-      <th>Unit</th><th>Nama Penduduk</th><th>Jumlah Diterima</th>
-      <th>Jumlah Caj</th><th>Baki Tertunggak</th>
-    </tr></thead>
-    <tbody>${partialRowsHtml}</tbody>
-  </table>
-
-  <div class="foot">
-    Laporan ini dijana daripada rekod bayaran yang dipaparkan dalam sistem PPAI Alam Idaman.
-    Status PARTIAL bermaksud sebahagian bayaran telah diterima dan masih terdapat baki tertunggak.
-  </div>
-</body>
-</html>`;
-
-  reportWindow.document.open();
-  reportWindow.document.write(reportHtml);
-  reportWindow.document.close();
-  showStatus('actionStatus','Laporan PDF telah disediakan. Pilih “Cetak / Simpan PDF” pada tab baharu.','success');
+  const now=new Date();$('reportYear').value=now.getFullYear();$('reportMonth').value='ALL';
+  $('reportPreview').innerHTML='<div class="empty">Pilih tahun dan klik PAPAR PREVIEW.</div>';
+  $('reportStatus').textContent='';$('exportReport').disabled=true;$('reportModal').classList.add('show');
 }
-
-let editingPartialUnit = '';
-function openPartialModal(unit){
-  const row = currentRows.find(item => item.unit === unit);
-  if(!row || row.status !== 'PARTIAL') return;
-  editingPartialUnit = unit;
-  $('partialModalUnit').textContent = 'Unit: ' + unit + ' | ' + (row.name || '');
-  const fields = {monthly:'partialMonthly',extra:'partialExtra',parking:'partialParking',additional:'partialAdditional'};
-  Object.keys(fields).forEach(function(key){
-    const input = $(fields[key]);
-    input.value = Number(row.paidAmounts[key] || 0).toFixed(2);
-    input.max = Number(row.charges[key] || 0).toFixed(2);
-    input.dataset.charge = Number(row.charges[key] || 0);
-  });
-  updatePartialTotal();
-  showStatus('partialModalStatus','Masukkan jumlah bayaran diterima bagi setiap kategori.');
-  $('partialModal').classList.add('show');
-}
-function closePartialModal(){ $('partialModal').classList.remove('show'); editingPartialUnit = ''; }
-function updatePartialTotal(){
-  const total = ['partialMonthly','partialExtra','partialParking','partialAdditional']
-    .reduce((sum,id) => sum + Math.max(0,Number($(id).value || 0)),0);
-  $('partialPaidTotal').textContent = money(total);
-}
-async function savePartialModal(){
-  const button = $('partialSave');
-  const fields = {monthly:'partialMonthly',extra:'partialExtra',parking:'partialParking',additional:'partialAdditional'};
-  const paidAmounts = {};
-  for(const key of Object.keys(fields)){
-    const input = $(fields[key]);
-    const value = Number(input.value || 0);
-    const max = Number(input.dataset.charge || 0);
-    if(!Number.isFinite(value) || value < 0 || value > max + 0.001){
-      showStatus('partialModalStatus','Amaun ' + key + ' mesti antara RM0.00 hingga ' + money(max) + '.','error');
-      input.focus(); return;
-    }
-    paidAmounts[key] = Math.round(value * 100) / 100;
-  }
-  button.disabled = true;
-  showStatus('partialModalStatus','Sedang menyimpan bayaran...');
+let latestReportData=null;
+function reportMonthName(v){const n=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];return v==='ALL'?'KESELURUHAN TAHUN':n[Number(v)-1].toUpperCase();}
+async function loadOverallReport(){
+  const btn=$('loadReport');btn.disabled=true;showStatus('reportStatus','Sedang mendapatkan rekod tunggakan...');
   try{
-    const result = await api('savePartialPayment',{data:JSON.stringify({month:$('month').value,unit:editingPartialUnit,paidAmounts:paidAmounts})});
-    if(!result || result.success === false) throw new Error(result && result.message ? result.message : 'Gagal menyimpan bayaran.');
-    closePartialModal();
-    await loadData();
-    showStatus('actionStatus',result.message || 'Bayaran partial berjaya disimpan.','success');
-  }catch(error){
-    showStatus('partialModalStatus',error.message,'error');
-  }finally{ button.disabled = false; }
+    const data={year:Number($('reportYear').value),month:$('reportMonth').value};
+    const result=await api('overallArrearsReport',{data:JSON.stringify(data)});
+    if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Gagal menjana laporan.');
+    latestReportData=result;
+    const summary=result.summary||{},rows=result.rows||[];
+    const statusHtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div style="background:#f4f7fa;padding:10px;border-radius:7px"><small>${x[0]}</small><strong style="display:block;font-size:18px">${Number(x[1]||0)}</strong></div>`).join('')}</div>`;
+    const table=`<table style="min-width:650px;width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#eef3f8"><th style="padding:8px;text-align:left">Unit</th><th style="padding:8px;text-align:left">Nama Penduduk</th><th style="padding:8px;text-align:right">Tunggakan (RM)</th><th style="padding:8px;text-align:left">Status</th><th style="padding:8px;text-align:left">Remark</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td style="padding:7px;border-bottom:1px solid #ddd">${escapeHtml(r.unit)}</td><td style="padding:7px;border-bottom:1px solid #ddd">${escapeHtml(r.name||'—')}</td><td style="padding:7px;text-align:right;border-bottom:1px solid #ddd">${Number(r.total||0).toFixed(2)}</td><td style="padding:7px;border-bottom:1px solid #ddd">${escapeHtml(r.status)}</td><td style="padding:7px;border-bottom:1px solid #ddd">${escapeHtml(r.remark||'—')}</td></tr>`).join(''):`<tr><td colspan="5" style="padding:16px;text-align:center">Tiada tunggakan.</td></tr>`}</tbody><tfoot><tr><th colspan="2" style="text-align:right;padding:9px">JUMLAH TUNGGAKAN</th><th style="text-align:right;padding:9px">${Number(result.totalArrears||0).toFixed(2)}</th><th colspan="2"></th></tr></tfoot></table>`;
+    $('reportPreview').innerHTML=`<div style="text-align:center;margin-bottom:16px"><strong style="font-size:18px">ALAM IDAMAN</strong><div style="font-weight:bold;margin-top:5px">${escapeHtml($('reportHeading').value)}</div><div style="font-size:11px;color:#64748b">${escapeHtml($('reportAssociation').value)}</div><div style="font-size:13px;font-weight:bold;margin-top:8px">TAHUN ${result.year} · ${reportMonthName(result.month)}</div></div><h4>1. RINGKASAN STATUS PENDUDUK</h4>${statusHtml}<h4>2. SENARAI TUNGGAKAN (${rows.length} UNIT)</h4>${table}<p style="font-size:11px;color:#64748b">${escapeHtml($('reportNote').value)}</p>`;
+    $('exportReport').disabled=false;showStatus('reportStatus','Preview berjaya dijana. Semak maklumat sebelum eksport PDF.','success');
+  }catch(e){showStatus('reportStatus',e.message,'error');}finally{btn.disabled=false;}
+}
+function exportOverallReport(){
+  if(!latestReportData)return;
+  const d=latestReportData,rows=d.rows||[],monthLabel=reportMonthName(d.month),assoc=$('reportAssociation').value,title=$('reportHeading').value,note=$('reportNote').value;
+  const summary=d.summary||{};
+  const rowHtml=rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(r.name||'—')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Tiada tunggakan.</td></tr>';
+  const html=`<!doctype html><html lang="ms"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:14mm}body{font:10px Arial;color:#1c2d40}header{text-align:center;border-bottom:2px solid #102d4d;padding-bottom:12px}h1{font-size:18px;margin:0 0 6px}h2{font-size:12px;margin:18px 0 8px}.period{font-weight:bold;margin-top:10px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.stat{border:1px solid #dce4ed;padding:8px}.stat b{display:block;font-size:15px;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #dce4ed;padding:7px 5px}th{background:#eef3f8;text-align:left}.num{text-align:right;white-space:nowrap}.total{font-weight:bold}footer{margin-top:18px;border-top:1px solid #ddd;padding-top:8px;color:#64748b;font-size:9px}</style></head><body><header><h1>ALAM IDAMAN</h1><b>${escapeHtml(title)}</b><div>${escapeHtml(assoc)}</div><div class="period">TAHUN ${d.year} · ${monthLabel}</div></header><h2>1. RINGKASAN STATUS PENDUDUK</h2><div class="summary">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div class="stat">${x[0]}<b>${Number(x[1]||0)}</b></div>`).join('')}</div><h2>2. SENARAI TUNGGAKAN (${rows.length} UNIT)</h2><table><thead><tr><th>Unit</th><th>Nama Penduduk</th><th>Tunggakan (RM)</th><th>Status</th><th>Remark</th></tr></thead><tbody>${rowHtml}</tbody><tfoot><tr class="total"><td colspan="2">JUMLAH TUNGGAKAN</td><td class="num">${Number(d.totalArrears||0).toFixed(2)}</td><td colspan="2"></td></tr></tfoot></table><footer>${escapeHtml(note)}<br>ALAM IDAMAN · PPAI · TAMAN TASIK PUCHONG</footer></body></html>`;
+  const frame=$('reportPrintFrame');frame.srcdoc=html;frame.onload=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
 }
 
 async function updateResidents(){
@@ -921,6 +771,10 @@ $('refresh').addEventListener('click',refresh);
 $('saveBulk').addEventListener('click',saveBulk);
 $('updateResidents').addEventListener('click',updateResidents);
 $('generatePdf').addEventListener('click',generatePdfReport);
+$('loadReport').addEventListener('click',loadOverallReport);
+$('exportReport').addEventListener('click',exportOverallReport);
+$('closeReport').addEventListener('click',()=>$('reportModal').classList.remove('show'));
+$('reportModal').addEventListener('click',e=>{if(e.target===$('reportModal'))$('reportModal').classList.remove('show');});
 $('partialCancel').addEventListener('click',closePartialModal);
 $('partialSave').addEventListener('click',savePartialModal);
 ['partialMonthly','partialExtra','partialParking','partialAdditional'].forEach(id => $(id).addEventListener('input',updatePartialTotal));
