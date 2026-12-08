@@ -857,9 +857,18 @@ async function generatePdfReport(){
       );
 
       reportResult.summary=reportResult.summary||{};
-      reportResult.summary.vacant=reportResult.rows.filter(r=>
-        String(r.status||'').toUpperCase()==='VACANT'
-      ).length;
+
+      // Kiraan rumah kosong mesti datang daripada senarai semua unit
+      // di tab residents, bukan daripada rows tunggakan sahaja.
+      // Laporan tunggakan hanya mengandungi unit yang mempunyai tunggakan.
+      reportResult.summary.vacant=(Array.isArray(unitResult.units)
+        ? unitResult.units.filter(r=>
+            r && (
+              r.vacant === true ||
+              String(r.name || '').trim().toLowerCase() === 'rumah kosong'
+            )
+          ).length
+        : Number(unitResult.summary && unitResult.summary.vacant || 0));
     }
 
     latestReportData=reportResult;
