@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102d4d">
+    <title>Alam Idaman | Pengurusan Maintenance</title>
+
+    <style>
+        :root {
+            --navy: #102d4d;
+            --blue: #245a91;
+            --green: #187044;
+            --red: #b42318;
+            --orange: #b7791f;
+            --text: #1c2d40;
+            --muted: #65758a;
+            --background: #f3f6fa;
+            --border: #e1e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: var(--background);
+        }
+
+        a { text-decoration: none; }
+
+        .header {
+            background: var(--navy);
+            color: white;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+            background: white;
+            padding: 5px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            font-size: 23px;
+            margin: 0 0 5px;
+            letter-spacing: 1px;
+        }
+
+        .brand p {
+            margin: 0;
+            color: #d6e4f2;
+            font-size: 13px;
+            letter-spacing: .5px;
+        }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 9px;
+        }
+
+        .header-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,.45);
+            border-radius: 9px;
+            color: white;
+            background: rgba(255,255,255,.10);
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .banner {
+            position: relative;
+            height: 245px;
+            overflow: hidden;
+            background: #183c60;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(
+                90deg,
+                rgba(8,29,52,.76),
+                rgba(8,29,52,.22)
+            );
+        }
+
+        .banner-content {
+            color: white;
+            max-width: 760px;
+        }
+
+        .banner-content h2 {
+            font-size: clamp(28px,4vw,40px);
+            margin: 0 0 12px;
+        }
+
+        .banner-content p {
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+            color: #f0f5fb;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 35px 24px 45px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .breadcrumb a { color: var(--blue); }
+
+        .section-heading {
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            color: var(--navy);
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .profile {
+            margin-bottom: 24px;
+            padding: 17px 21px;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--green);
+            border-radius: 12px;
+            background: white;
+        }
+
+        .profile h3 {
+            margin: 0 0 6px;
+            color: var(--navy);
+            font-size: 17px;
+        }
+
+        .profile p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .panel {
+            padding: 23px;
+            margin-bottom: 22px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 6px 22px rgba(16,45,77,.04);
+        }
+
+        .panel-title {
+            margin: 0 0 18px;
+            color: var(--navy);
+            font-size: 18px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: white;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(36,90,145,.10);
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            min-height: 44px;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 9px;
+            color: white;
+            background: var(--blue);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn.green { background: var(--green); }
+        .btn.light {
+            color: var(--navy);
+            background: #eaf0f7;
+        }
+
+        .btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            padding: 18px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .summary-card .label {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-card strong {
+            display: block;
+            color: var(--navy);
+            font-size: 23px;
+        }
+
+        .summary-card small {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            color: #536579;
+            background: #f7f9fc;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td.amount, th.amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            padding: 38px 15px;
+            text-align: center;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--navy);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status.paid {
+            color: #187044;
+            background: #e2f5e9;
+        }
+
+        .status.partial {
+            color: #8a5a00;
+            background: #fff2d6;
+        }
+
+        .status.unpaid {
+            color: #b42318;
+            background: #fde8e7;
+        }
+
+        .status.vacant {
+            color: #536579;
+            background: #edf1f5;
+        }
+
+        .notice {
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            border: 1px solid #f0d9a8;
+            border-radius: 9px;
+            background: #fff9eb;
+            color: #765000;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            background: var(--navy);
+            color: #d5e2ef;
+            text-align: center;
+            padding: 23px 18px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .footer strong { color: white; }
+
+        @media (max-width: 800px) {
+            .summary-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-grid .btn {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .header-inner {
+                padding: 14px 17px;
+                flex-wrap: wrap;
+            }
+
+            .logo {
+                width: 54px;
+                height: 54px;
+            }
+
+            .brand h1 { font-size: 19px; }
+            .brand p { font-size: 11px; }
+
+            .header-actions {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .header-link { flex: 1; }
+
+            .banner { height: 210px; }
+
+            .banner-content h2 { font-size: 27px; }
+            .banner-content p { font-size: 13px; }
+
+            .container { padding: 27px 15px 35px; }
+
+            .section-heading h2 { font-size: 22px; }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid .btn {
+                grid-column: auto;
+                width: 100%;
+            }
+
+            .summary-grid { gap: 10px; }
+
+            .summary-card { padding: 14px; }
+            .summary-card strong { font-size: 20px; }
+
+            .panel { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <img src="../logo.png" alt="Logo Alam Idaman" class="logo">
+
+            <div class="brand">
+                <h1>ALAM IDAMAN</h1>
+                <p>PENGURUSAN MAINTENANCE</p>
+            </div>
+
+            <div class="header-actions">
+                <a class="header-link" href="dashboard.html">
+                    ← DASHBOARD
+                </a>
+                <button class="header-link" id="logout" type="button">
+                    🔐 LOG KELUAR
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="banner">
+        <img src="../banner.jpg" alt="Kawasan perumahan Alam Idaman">
+
+        <div class="banner-overlay">
+            <div class="banner-content">
+                <h2>Pengurusan Maintenance</h2>
+                <p>
+                    Sistem rekod bayaran maintenance dan caj tambahan
+                    bagi setiap unit kediaman Alam Idaman.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <div class="breadcrumb">
+            <a href="dashboard.html">Dashboard</a>
+            &nbsp; / &nbsp; Pengurusan Maintenance
+        </div>
+
+        <div class="section-heading">
+            <h2>Rekod Bayaran Bulanan</h2>
+            <p>
+                Pilih bulan dan blok untuk menyemak serta merekod bayaran
+                setiap unit kediaman.
+            </p>
+        </div>
+
+        <section class="profile">
+            <h3 id="welcome">Memeriksa sesi login...</h3>
+            <p id="details">Sila tunggu sebentar.</p>
+        </section>
+
+        <div class="notice">
+            <strong>Perhatian:</strong>
+            Halaman ini adalah untuk rekod pembayaran sahaja.
+            Ia tidak akan mengubah status maintenance atau menyekat
+            nombor pendaftaran kenderaan dalam sistem VMS.
+        </div>
+
+        <section class="panel">
+            <h3 class="panel-title">Carian Rekod</h3>
+
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="paymentMonth">Bulan Bayaran</label>
+                    <input
+                        type="month"
+                        id="paymentMonth"
+                        class="form-control"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentBlock">Blok Rumah</label>
+                    <select id="paymentBlock" class="form-control">
+                        <option value="">Sila pilih blok</option>
+                        <option value="A">Blok A</option>
+                        <option value="B">Blok B</option>
+                        <option value="C">Blok C</option>
+                        <option value="D">Blok D</option>
+                        <option value="E">Blok E</option>
+                    </select>
+                </div>
+
+                <button class="btn" id="loadRecords" type="button">
+                    🔎 PAPAR SENARAI UNIT
+                </button>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+            <div class="summary-card">
+                <span class="label">Jumlah Unit</span>
+                <strong id="totalUnits">0</strong>
+                <small>Unit dalam blok dipilih</small>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Jumlah Kutipan Maintenance</span>
+                <strong id="totalCollected">RM0.00</strong>
+                <small>Maintenance sahaja</small>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Jumlah Tunggakan</span>
+                <strong id="totalOutstanding">RM0.00</strong>
+                <small>Maintenance sahaja</small>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Bayaran Pendahuluan</span>
+                <strong id="totalAdvance">RM0.00</strong>
+                <small>Kredit untuk bulan seterusnya</small>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title">Senarai Bayaran Mengikut Unit</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bil.</th>
+                            <th>Unit Rumah</th>
+                            <th>Nama Penduduk</th>
+                            <th class="amount">Maintenance</th>
+                            <th class="amount">Bayaran</th>
+                            <th class="amount">Kredit</th>
+                            <th class="amount">Tunggakan</th>
+                            <th>Status</th>
+                            <th>Tindakan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="paymentTable">
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <strong>Belum ada senarai dipaparkan</strong>
+                                    Sila pilih bulan dan blok rumah,
+                                    kemudian klik Papar Senarai Unit.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title">Kategori Bayaran</h3>
+
+            <div class="table-wrap">
+                <table style="min-width:500px">
+                    <thead>
+                        <tr>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th class="amount">Kadar Asas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Maintenance</td>
+                            <td>Bayaran maintenance bulanan</td>
+                            <td class="amount">RM80.00</td>
+                        </tr>
+                        <tr>
+                            <td>Tambahan</td>
+                            <td>Caj tambahan mengikut rekod</td>
+                            <td class="amount">Mengikut kadar</td>
+                        </tr>
+                        <tr>
+                            <td>Extra Parking</td>
+                            <td>Caj kenderaan tambahan</td>
+                            <td class="amount">Mengikut kadar</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <strong>ALAM IDAMAN</strong><br>
+        Payment Management System<br>
+        Rekod pembayaran komuniti Alam Idaman.
+    </footer>
+
+    <script>
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+        const LOGIN_URL = 'https://alamidaman.github.io/vms/admin/';
+        const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
+
+        function jsonp(params) {
+            return new Promise((resolve, reject) => {
+                const callback = 'ppaiCb_' + Date.now() + '_' +
+                    Math.floor(Math.random() * 100000);
+
+                const script = document.createElement('script');
+                const query = new URLSearchParams({
+                    ...params,
+                    callback: callback
+                });
+
+                let finished = false;
+
+                const timer = setTimeout(
+                    () => finish(new Error('Sambungan tamat masa.')),
+                    10000
+                );
+
+                function finish(error, data) {
+                    if (finished) return;
+
+                    finished = true;
+                    clearTimeout(timer);
+                    delete window[callback];
+                    script.remove();
+
+                    if (error) reject(error);
+                    else resolve(data);
+                }
+
+                window[callback] = data => finish(null, data);
+
+                script.onerror = () =>
+                    finish(new Error('Backend tidak dapat dihubungi.'));
+
+                script.src = GAS_URL + '?action=api&' + query.toString();
+                document.body.appendChild(script);
+            });
+        }
+
+        function redirectToLogin() {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.replace(LOGIN_URL);
+        }
+
+        async function initPage() {
+            const url = new URL(window.location.href);
+            const incomingToken = url.searchParams.get('token');
+
+            if (incomingToken) {
+                sessionStorage.setItem(TOKEN_KEY, incomingToken);
+                url.searchParams.delete('token');
+
+                history.replaceState(
+                    {},
+                    document.title,
+                    url.pathname + url.search + url.hash
+                );
+            }
+
+            const token = sessionStorage.getItem(TOKEN_KEY);
+
+            if (!token) {
+                redirectToLogin();
+                return;
+            }
+
+            try {
+                const result = await jsonp({
+                    task: 'me',
+                    token: token
+                });
+
+                if (!result.success || !result.user) {
+                    redirectToLogin();
+                    return;
+                }
+
+                document.getElementById('welcome').textContent =
+                    'Selamat datang, ' +
+                    (result.user.name || result.user.username);
+
+                document.getElementById('details').textContent =
+                    'Username: ' + result.user.username +
+                    ' | Peranan: ' + result.user.role;
+
+            } catch (error) {
+                document.getElementById('welcome').textContent =
+                    'Sesi tidak dapat disahkan';
+
+                document.getElementById('details').textContent =
+                    'Sistem login tidak dapat dihubungi. Sila cuba semula.';
+            }
+        }
+
+        document.getElementById('logout').addEventListener(
+            'click',
+            async function () {
+                const token = sessionStorage.getItem(TOKEN_KEY);
+
+                sessionStorage.removeItem(TOKEN_KEY);
+
+                if (token) {
+                    try {
+                        await jsonp({
+                            task: 'logout',
+                            token: token
+                        });
+                    } catch (error) {
+                        // Token setempat telah dipadam.
+                    }
+                }
+
+                window.location.replace(LOGIN_URL);
+            }
+        );
+
+        document.getElementById('paymentMonth').value =
+            new Date().toISOString().slice(0, 7);
+
+        document.getElementById('loadRecords').addEventListener(
+            'click',
+            function () {
+                const month =
+                    document.getElementById('paymentMonth').value;
+
+                const block =
+                    document.getElementById('paymentBlock').value;
+
+                if (!month) {
+                    alert('Sila pilih bulan bayaran.');
+                    return;
+                }
+
+                if (!block) {
+                    alert('Sila pilih blok rumah.');
+                    return;
+                }
+
+                alert(
+                    'Pilihan bulan ' + month +
+                    ' dan Blok ' + block +
+                    ' telah diterima. Sambungan API pembayaran akan dibuat ' +
+                    'dalam langkah seterusnya.'
+                );
+            }
+        );
+
+        initPage();
+    </script>
+
+</body>
+</html>
