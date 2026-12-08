@@ -105,11 +105,18 @@ td.charge-cell{font-weight:700}
  .stat{padding:13px}
  .stat strong{font-size:18px}
 }
-.report-filter-grid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,1.6fr);gap:12px 18px;align-items:center;margin-top:18px;max-width:900px}
-.report-filter-grid label{font-weight:600;color:var(--text)}
+.report-filter-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 20px;align-items:center;margin-top:14px;max-width:none}
+.report-filter-grid label{font-weight:600;color:var(--text);font-size:13px}
 .report-filter-grid input,.report-filter-grid select{width:100%;min-width:0}
 .report-actions{display:flex;justify-content:flex-end;margin-top:18px}
-@media(max-width:650px){.report-filter-grid{grid-template-columns:1fr;gap:7px}.report-filter-grid label{margin-top:8px}.report-actions .btn{width:100%}}
+@media(max-width:650px){.report-filter-grid{grid-template-columns:1fr;gap:6px}.report-filter-grid label{margin-top:8px}.report-actions .btn{width:100%}}
+
+#pdfReportBox{padding:20px 22px}
+#pdfReportBox h3{margin:0 0 5px}
+#pdfReportBox .note{margin:0 0 12px}
+#pdfReportBox .report-actions{display:flex;justify-content:flex-end;margin-top:14px}
+#pdfReportBox #reportStatus{min-height:18px;margin-top:8px;font-size:12px}
+@media(min-width:700px){#pdfReportBox .report-filter-grid{column-gap:24px;row-gap:9px}}
 </style>
 </head>
 <body>
@@ -681,56 +688,154 @@ async function savePartialModal(){
   finally{button.disabled=false;}
 }
 
+let latestReportData=null;
+let reportUnitsCache=null;
+
+function reportMonthName(v){
+  const n=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  return v==='ALL'?'KESELURUHAN TAHUN':n[Number(v)-1].toUpperCase();
+}
+
+async function loadReportUnits(){
+  if(reportUnitsCache){
+    renderReportUnits();
+    return;
+  }
+
+  const result=await api('bulkMonthData',{
+    month:$('month').value||currentMonth(),
+    block:'ALL'
+  });
+
+  if(!result||result.success===false){
+    throw new Error(result&&result.message?result.message:'Tidak dapat memuatkan senarai unit.');
+  }
+
+  reportUnitsCache=Array.isArray(result.units)?result.units:[];
+  renderReportUnits();
+}
+
+function renderReportUnits(){
+  const select=$('reportUnit');
+  const selected=select.value;
+  select.innerHTML='<option value="">Pilih unit</option>'+
+    (reportUnitsCache||[]).map(r=>
+      '<option value="'+escapeHtml(r.unit)+'">'+
+      escapeHtml(r.unit+' · '+(r.name||''))+'</option>'
+    ).join('');
+  if(selected)select.value=selected;
+}
+
 async function generatePdfReport(){
   const now=new Date();
   if(!$('reportYear').value)$('reportYear').value=now.getFullYear();
+
   const button=$('generatePdf');
   button.disabled=true;
-  $('reportStatus').textContent='';
-  try{
-    const result=await api('bulkMonthData',{month:$('month').value||currentMonth(),block:'ALL'});
-    if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Tidak dapat memuatkan senarai unit.');
-    const units=Array.isArray(result.units)?result.units:[];
-    $('reportUnit').innerHTML='<option value="">Pilih unit</option>'+units.map(r=>'<option value="'+escapeHtml(r.unit)+'">'+escapeHtml(r.unit+' · '+(r.name||''))+'</option>').join('');
-    $('reportUnit').disabled=$('reportType').value!=='UNIT';
-    await loadOverallReport(true);
-    if(latestReportData)exportOverallReport();
-  }catch(e){showStatus('reportStatus',e.message,'error');}
-  finally{button.disabled=false;}
-}
-let latestReportData=null;
-function reportMonthName(v){const n=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];return v==='ALL'?'KESELURUHAN TAHUN':n[Number(v)-1].toUpperCase();}
-async function loadOverallReport(silent=false){
-  const btn=$('generatePdf');
-  if(!silent)btn.disabled=true;
-  showStatus('reportStatus','Sedang menyediakan laporan PDF...');
+  $('reportStatus').textContent='Sedang menyediakan laporan PDF...';
+
   try{
     const isUnit=$('reportType').value==='UNIT';
-    if(isUnit&&!$('reportUnit').value)throw new Error('Sila pilih unit rumah.');
-    const data={year:Number($('reportYear').value),month:$('reportMonth').value};
-    if(!data.year)throw new Error('Sila pilih tahun laporan.');
-    const defaultUnitMonth=data.year<new Date().getFullYear()?12:(data.year>new Date().getFullYear()?12:new Date().getMonth()+1);
-    const result=await api(isUnit?'unitYearReport':'overallArrearsReport',{data:JSON.stringify(isUnit?{year:data.year,month:data.month==='ALL'?String(defaultUnitMonth).padStart(2,'0'):data.month,unit:$('reportUnit').value}:data)});
-    if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Gagal menjana laporan.');
-    if(!isUnit){
-      const unitResult=await api('bulkMonthData',{month:$('month').value||currentMonth(),block:'ALL'});
-      if(!unitResult||unitResult.success===false)throw new Error(unitResult&&unitResult.message?unitResult.message:'Gagal mendapatkan senarai unit rumah.');
-      const reportRows=Array.isArray(result.rows)?result.rows.slice():[];
-      const existingUnits=new Set(reportRows.map(r=>String(r.unit||'').trim().toUpperCase()));
-      const vacantUnits=(Array.isArray(unitResult.units)?unitResult.units:[]).filter(r=>r&&r.vacant)
-        .filter(r=>!existingUnits.has(String(r.unit||'').trim().toUpperCase()))
-        .map(r=>({unit:r.unit,name:'RUMAH KOSONG',total:0,status:'VACANT',remark:'—'}));
-      result.rows=reportRows.concat(vacantUnits);
-      result.rows.sort((a,b)=>String(a.unit||'').localeCompare(String(b.unit||''),'en',{numeric:true,sensitivity:'base'}));
-      result.summary=result.summary||{};
-      result.summary.vacant=result.rows.filter(r=>String(r.status||'').toUpperCase()==='VACANT').length;
+    if(isUnit&&!$('reportUnit').value){
+      throw new Error('Sila pilih unit rumah.');
     }
-    latestReportData=result;
+
+    const year=Number($('reportYear').value);
+    if(!year)throw new Error('Sila pilih tahun laporan.');
+
+    const month=$('reportMonth').value;
+    const defaultUnitMonth=year<now.getFullYear()?12:
+      (year>now.getFullYear()?12:now.getMonth()+1);
+
+    const reportRequest=isUnit
+      ? api('unitYearReport',{data:JSON.stringify({
+          year:year,
+          month:month==='ALL'?String(defaultUnitMonth).padStart(2,'0'):month,
+          unit:$('reportUnit').value
+        })})
+      : api('overallArrearsReport',{data:JSON.stringify({year:year,month:month})});
+
+    // Laporan Semua Unit perlukan senarai rumah kosong.
+    // Jalankan kedua-dua permintaan serentak supaya tidak menunggu secara berturutan.
+    const requests=isUnit
+      ? [reportRequest]
+      : [reportRequest,api('bulkMonthData',{
+          month:$('month').value||currentMonth(),
+          block:'ALL'
+        })];
+
+    const results=await Promise.all(requests);
+    const reportResult=results[0];
+
+    if(!reportResult||reportResult.success===false){
+      throw new Error(reportResult&&reportResult.message?reportResult.message:'Gagal menjana laporan.');
+    }
+
+    if(!isUnit){
+      const unitResult=results[1];
+      if(!unitResult||unitResult.success===false){
+        throw new Error(unitResult&&unitResult.message?unitResult.message:'Gagal mendapatkan senarai unit rumah.');
+      }
+
+      const reportRows=Array.isArray(reportResult.rows)?reportResult.rows.slice():[];
+      const existingUnits=new Set(reportRows.map(r=>String(r.unit||'').trim().toUpperCase()));
+
+      const vacantUnits=(Array.isArray(unitResult.units)?unitResult.units:[])
+        .filter(r=>r&&r.vacant)
+        .filter(r=>!existingUnits.has(String(r.unit||'').trim().toUpperCase()))
+        .map(r=>({
+          unit:r.unit,
+          name:'RUMAH KOSONG',
+          total:0,
+          status:'VACANT',
+          remark:'—'
+        }));
+
+      reportResult.rows=reportRows.concat(vacantUnits);
+      reportResult.rows.sort((a,b)=>
+        String(a.unit||'').localeCompare(String(b.unit||''),'en',{
+          numeric:true,
+          sensitivity:'base'
+        })
+      );
+
+      reportResult.summary=reportResult.summary||{};
+      reportResult.summary.vacant=reportResult.rows.filter(r=>
+        String(r.status||'').toUpperCase()==='VACANT'
+      ).length;
+    }
+
+    latestReportData=reportResult;
     latestReportData.reportType=isUnit?'UNIT':'ALL';
-    showStatus('reportStatus','Laporan berjaya dijana. PDF sedang disediakan...','success');
-  }catch(e){showStatus('reportStatus',e.message,'error');throw e;}
-  finally{if(!silent)btn.disabled=false;}
+
+    exportOverallReport();
+    $('reportStatus').textContent='Laporan berjaya dijana.';
+  }catch(e){
+    showStatus('reportStatus',e.message,'error');
+  }finally{
+    button.disabled=false;
+  }
 }
+
+$('reportType').addEventListener('change',async function(){
+  const isUnit=this.value==='UNIT';
+  $('reportUnit').disabled=!isUnit;
+  if(isUnit){
+    $('reportStatus').textContent='Memuatkan senarai unit...';
+    try{
+      await loadReportUnits();
+      $('reportStatus').textContent='';
+    }catch(e){
+      showStatus('reportStatus',e.message,'error');
+    }
+  }else{
+    $('reportStatus').textContent='';
+  }
+});
+
+$('month').addEventListener('change',function(){
+  reportUnitsCache=null;
+});
 function exportOverallReport(){
   if(!latestReportData)return;
 
