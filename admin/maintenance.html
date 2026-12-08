@@ -550,7 +550,7 @@ async function loadData(){
   currentRows = Array.isArray(result.units) ? result.units : [];
   currentRows.forEach(calculateRow);
   renderRows();
-  $('saveBulk').disabled = currentRows.every(row => row.vacant);
+  $('saveBulk').disabled = currentRows.length === 0;
   showStatus('pageStatus','Rekod berjaya dimuatkan.','success');
 }
 
@@ -582,14 +582,18 @@ async function saveBulk(){
     return;
   }
 
-  const units = currentRows.filter(row => !row.vacant).map(row => ({
+  const units = currentRows.map(row => ({
     unit:row.unit,
-    checks:row.checks,
-    paidAmounts:row.paidAmounts
+    checks:row.vacant
+      ? {monthly:false,extra:false,parking:false,additional:false}
+      : row.checks,
+    paidAmounts:row.vacant
+      ? {monthly:0,extra:0,parking:0,additional:0}
+      : row.paidAmounts
   }));
 
   if(!units.length){
-    showStatus('actionStatus','Tiada rekod penduduk untuk disimpan.','error');
+    showStatus('actionStatus','Tiada rekod unit untuk disimpan.','error');
     return;
   }
 
