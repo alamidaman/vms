@@ -703,6 +703,43 @@ async function loadOverallReport(){
     const defaultUnitMonth=data.year<new Date().getFullYear()?12:(data.year>new Date().getFullYear()?12:new Date().getMonth()+1);
     const result=await api(isUnit?'unitYearReport':'overallArrearsReport',{data:JSON.stringify(isUnit?{year:data.year,month:data.month==='ALL'?String(defaultUnitMonth).padStart(2,'0'):data.month,unit:$('reportUnit').value}:data)});
     if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Gagal menjana laporan.');
+
+    // Untuk laporan semua unit, tambah unit rumah kosong daripada senarai unit penuh.
+    // Data laporan tunggakan mungkin hanya memulangkan unit yang mempunyai rekod bayaran.
+    if(!isUnit){
+      const unitResult=await api('bulkMonthData',{
+        month:$('month').value || currentMonth(),
+        block:'ALL'
+      });
+      if(!unitResult||unitResult.success===false){
+        throw new Error(unitResult&&unitResult.message?unitResult.message:'Gagal mendapatkan senarai unit rumah.');
+      }
+
+      const reportRows=Array.isArray(result.rows)?result.rows.slice():[];
+      const existingUnits=new Set(reportRows.map(r=>String(r.unit||'').trim().toUpperCase()));
+      const vacantUnits=(Array.isArray(unitResult.units)?unitResult.units:[])
+        .filter(r=>r&&r.vacant)
+        .filter(r=>!existingUnits.has(String(r.unit||'').trim().toUpperCase()))
+        .map(r=>({
+          unit:r.unit,
+          name:'RUMAH KOSONG',
+          total:0,
+          status:'VACANT',
+          remark:'—'
+        }));
+
+      result.rows=reportRows.concat(vacantUnits);
+      result.rows.sort((a,b)=>String(a.unit||'').localeCompare(String(b.unit||''),'en',{
+        numeric:true,
+        sensitivity:'base'
+      }));
+
+      result.summary=result.summary||{};
+      result.summary.vacant=result.rows.filter(r=>
+        String(r.status||'').toUpperCase()==='VACANT'
+      ).length;
+    }
+
     latestReportData=result;latestReportData.reportType=isUnit?'UNIT':'ALL';
     const summary=result.summary||{},rows=result.rows||[];
     const statusHtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`<div style="background:#f4f7fa;padding:10px;border-radius:7px"><small>${x[0]}</small><strong style="display:block;font-size:18px">${Number(x[1]||0)}</strong></div>`).join('')}</div>`;
