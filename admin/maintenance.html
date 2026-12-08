@@ -46,17 +46,30 @@ input,select{width:100%;border:1px solid #ccd7e3;border-radius:8px;padding:10px 
 .stat span{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
 .stat strong{font-size:21px;color:var(--navy)}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:1000px}
-th,td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left;font-size:12px;vertical-align:middle}
-th{background:#f7f9fc;color:#4c5d70;font-size:10px;text-transform:uppercase;white-space:nowrap}
-td.numeric{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1060px}
+th,td{padding:13px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:12px;vertical-align:middle}
+th{background:#f7f9fc;color:#64748b;font-size:10px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-weight:700}
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:#f8fafc}
+td.numeric{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#243b53}
 td.center,th.center{text-align:center}
-.payment-check{width:19px;height:19px;accent-color:var(--green);cursor:pointer}
-.badge{display:inline-block;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:bold;white-space:nowrap}
+td.unit-cell{font-weight:700;color:var(--navy);white-space:nowrap}
+td.name-cell{min-width:170px;font-weight:500}
+td.charge-cell{font-weight:700}
+.payment-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:104px}
+.payment-check{width:18px;height:18px;margin:0;accent-color:var(--green);cursor:pointer}
+.payment-amount{font-size:11px;color:#52657b;white-space:nowrap;font-weight:500}
+.payment-detail{font-size:10px;color:#8794a5;white-space:nowrap;margin-top:-2px}
+.outstanding-cell{font-weight:700;color:#9f241d!important}
+.badge{display:inline-block;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .badge.paid{background:#e6f5ec;color:#17643b}
 .badge.partial{background:#fff3dc;color:#875000}
 .badge.none{background:#fdebea;color:#a32018}
 .badge.vacant{background:#e9edf2;color:#536273}
+.vacant-row{background:#f8fafc}
+.vacant-row td{color:#7b8794}
 .empty{text-align:center;color:var(--muted);padding:25px}
 .form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
@@ -381,10 +394,10 @@ function renderRows(){
 
   $('unitRows').innerHTML = currentRows.map(function(row,index){
     if(row.vacant){
-      return '<tr>' +
-        '<td><strong>' + escapeHtml(row.unit) + '</strong></td>' +
-        '<td>RUMAH KOSONG</td>' +
-        '<td class="numeric">' + money(0) + '</td>' +
+      return '<tr class="vacant-row">' +
+        '<td class="unit-cell">' + escapeHtml(row.unit) + '</td>' +
+        '<td class="name-cell">RUMAH KOSONG</td>' +
+        '<td class="numeric charge-cell">' + money(0) + '</td>' +
         '<td colspan="4" class="center">—</td>' +
         '<td class="numeric">' + money(0) + '</td>' +
         '<td>' + badge('VACANT') + '</td>' +
@@ -393,21 +406,27 @@ function renderRows(){
 
     calculateRow(row);
 
+    function paymentCell(key, amount, detail){
+      return '<td class="center">' +
+        '<div class="payment-option">' +
+          checkbox(index,key,row.checks[key]) +
+          '<span class="payment-amount">' + money(amount) + '</span>' +
+          (detail ? '<span class="payment-detail">' + detail + '</span>' : '') +
+        '</div>' +
+      '</td>';
+    }
+
+    const extraDetail = row.extraCount ? row.extraCount + ' kenderaan' : '';
+
     return '<tr>' +
-      '<td><strong>' + escapeHtml(row.unit) + '</strong></td>' +
-      '<td>' + escapeHtml(row.name) + '</td>' +
-      '<td class="numeric">' + money(row.totalCharge) + '</td>' +
-      '<td class="center">' + checkbox(index,'monthly',row.checks.monthly) +
-        '<div class="note">' + money(row.charges.monthly) + '</div></td>' +
-      '<td class="center">' + checkbox(index,'extra',row.checks.extra) +
-        '<div class="note">' + money(row.charges.extra) +
-        (row.extraCount ? ' (' + row.extraCount + ' kenderaan)' : '') +
-        '</div></td>' +
-      '<td class="center">' + checkbox(index,'parking',row.checks.parking) +
-        '<div class="note">' + money(row.charges.parking) + '</div></td>' +
-      '<td class="center">' + checkbox(index,'additional',row.checks.additional) +
-        '<div class="note">' + money(row.charges.additional) + '</div></td>' +
-      '<td class="numeric">' + money(row.outstanding) + '</td>' +
+      '<td class="unit-cell">' + escapeHtml(row.unit) + '</td>' +
+      '<td class="name-cell">' + escapeHtml(row.name) + '</td>' +
+      '<td class="numeric charge-cell">' + money(row.totalCharge) + '</td>' +
+      paymentCell('monthly',row.charges.monthly,'') +
+      paymentCell('extra',row.charges.extra,extraDetail) +
+      paymentCell('parking',row.charges.parking,'') +
+      paymentCell('additional',row.charges.additional,'') +
+      '<td class="numeric outstanding-cell">' + money(row.outstanding) + '</td>' +
       '<td>' + badge(row.status) + '</td>' +
     '</tr>';
   }).join('');
