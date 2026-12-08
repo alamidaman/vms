@@ -76,6 +76,25 @@ td.charge-cell{font-weight:700}
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
 .footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:22px 15px;font-size:12px;line-height:1.8}
 .footer strong{color:white}
+
+.partial-list{display:grid;gap:9px}
+.partial-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:9px;background:#fff}
+.partial-unit{font-weight:700;color:var(--navy)}
+.partial-name{font-size:12px;color:var(--muted);margin-top:4px}
+.partial-amount{font-size:12px;font-weight:700;color:#9f241d;white-space:nowrap}
+.partial-edit{margin-left:auto}
+.partial-empty{color:var(--muted);font-size:13px;padding:12px 0}
+.modal-backdrop{position:fixed;inset:0;background:#102d4d99;display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,480px);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 60px #0003}
+.modal h3{margin:0 0 6px;color:var(--navy)}
+.modal-subtitle{font-size:13px;color:var(--muted);margin-bottom:17px}
+.modal-grid{display:grid;grid-template-columns:1fr 150px;gap:11px;align-items:center}
+.modal-grid label{font-size:13px;font-weight:700;color:#45566b}
+.modal-grid input{font-size:14px;text-align:right}
+.modal-total{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:13px;margin-top:16px;font-weight:700}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+@media(max-width:480px){.modal{padding:16px}.modal-grid{grid-template-columns:1fr 125px}}
 @media(max-width:760px){
  .header-inner{flex-wrap:wrap;padding:13px 15px}
  .logo{width:50px;height:50px}
@@ -212,6 +231,25 @@ td.charge-cell{font-weight:700}
   Visitor Management System (VMS)<br>
   Sila pastikan semua rekod bayaran disemak sebelum penutupan bulanan.
 </footer>
+
+<div class="modal-backdrop" id="partialModal" role="dialog" aria-modal="true" aria-labelledby="partialModalTitle">
+  <div class="modal">
+    <h3 id="partialModalTitle">EDIT BAYARAN PARTIAL</h3>
+    <div class="modal-subtitle" id="partialModalUnit">Unit: —</div>
+    <div class="modal-grid">
+      <label for="partialMonthly">Maintenance / Bulanan (RM)</label><input id="partialMonthly" type="number" min="0" step="0.01">
+      <label for="partialExtra">Extra (RM)</label><input id="partialExtra" type="number" min="0" step="0.01">
+      <label for="partialParking">Parking (RM)</label><input id="partialParking" type="number" min="0" step="0.01">
+      <label for="partialAdditional">Penambahan (RM)</label><input id="partialAdditional" type="number" min="0" step="0.01">
+    </div>
+    <div class="modal-total"><span>Jumlah diterima</span><strong id="partialPaidTotal">RM0.00</strong></div>
+    <div class="modal-actions">
+      <button class="btn light" id="partialCancel" type="button">BATAL</button>
+      <button class="btn green" id="partialSave" type="button">SIMPAN BAYARAN</button>
+    </div>
+    <div id="partialModalStatus" class="status-message"></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -367,19 +405,22 @@ function checkbox(index,key,checked){
 
 function calculateRow(row){
   const c = row.charges;
-  const p = row.checks;
+  row.paidAmounts = row.paidAmounts || {
+    monthly: row.checks && row.checks.monthly ? Number(c.monthly || 0) : 0,
+    extra: row.checks && row.checks.extra ? Number(c.extra || 0) : 0,
+    parking: row.checks && row.checks.parking ? Number(c.parking || 0) : 0,
+    additional: row.checks && row.checks.additional ? Number(c.additional || 0) : 0
+  };
+  row.checks = {};
+  ['monthly','extra','parking','additional'].forEach(function(key){
+    row.paidAmounts[key] = Math.max(0,Math.min(Number(row.paidAmounts[key] || 0),Number(c[key] || 0)));
+    row.checks[key] = Number(c[key] || 0) > 0 && row.paidAmounts[key] >= Number(c[key] || 0);
+  });
 
-  row.totalCharge =
-    Number(c.monthly || 0) +
-    Number(c.extra || 0) +
-    Number(c.parking || 0) +
-    Number(c.additional || 0);
-
-  row.totalPaid =
-    (p.monthly ? Number(c.monthly || 0) : 0) +
-    (p.extra ? Number(c.extra || 0) : 0) +
-    (p.parking ? Number(c.parking || 0) : 0) +
-    (p.additional ? Number(c.additional || 0) : 0);
+  row.totalCharge = ['monthly','extra','parking','additional']
+    .reduce((sum,key) => sum + Number(c[key] || 0),0);
+  row.totalPaid = ['monthly','extra','parking','additional']
+    .reduce((sum,key) => sum + Number(row.paidAmounts[key] || 0),0);
 
   row.outstanding = Math.max(0,row.totalCharge - row.totalPaid);
 
@@ -438,7 +479,7 @@ function renderRows(){
       paymentCell('parking',row.charges.parking,'') +
       paymentCell('additional',row.charges.additional,'') +
       '<td class="numeric outstanding-cell">' + money(row.outstanding) + '</td>' +
-      '<td>' + badge(row.status) + '</td>' +
+      '<td>' + badge(row.status) + (row.status === 'PARTIAL' ? ' <button class="btn partial-edit" type="button" data-edit-unit="' + escapeHtml(row.unit) + '">EDIT</button>' : '') + '</td>' +
     '</tr>';
   }).join('');
 
@@ -446,7 +487,7 @@ function renderRows(){
     input.addEventListener('change',function(){
       const index = Number(input.dataset.index);
       const key = input.dataset.key;
-      currentRows[index].checks[key] = input.checked;
+      currentRows[index].paidAmounts[key] = input.checked ? Number(currentRows[index].charges[key] || 0) : 0;
       calculateRow(currentRows[index]);
       renderRows();
     });
@@ -480,6 +521,10 @@ function renderPartialUnits(){
       '<div class="partial-amount">Baki ' + money(row.outstanding) + '</div>' +
     '</div>'
   ).join('');
+
+  document.querySelectorAll('[data-edit-unit]').forEach(function(button){
+    button.addEventListener('click',function(){ openPartialModal(button.dataset.editUnit); });
+  });
 }
 
 function updateSummary(){
@@ -564,7 +609,8 @@ async function saveBulk(){
 
   const units = currentRows.filter(row => !row.vacant).map(row => ({
     unit:row.unit,
-    checks:row.checks
+    checks:row.checks,
+    paidAmounts:row.paidAmounts
   }));
 
   if(!units.length){
@@ -778,6 +824,56 @@ function generatePdfReport(){
   showStatus('actionStatus','Laporan PDF telah disediakan. Pilih “Cetak / Simpan PDF” pada tab baharu.','success');
 }
 
+let editingPartialUnit = '';
+function openPartialModal(unit){
+  const row = currentRows.find(item => item.unit === unit);
+  if(!row || row.status !== 'PARTIAL') return;
+  editingPartialUnit = unit;
+  $('partialModalUnit').textContent = 'Unit: ' + unit + ' | ' + (row.name || '');
+  const fields = {monthly:'partialMonthly',extra:'partialExtra',parking:'partialParking',additional:'partialAdditional'};
+  Object.keys(fields).forEach(function(key){
+    const input = $(fields[key]);
+    input.value = Number(row.paidAmounts[key] || 0).toFixed(2);
+    input.max = Number(row.charges[key] || 0).toFixed(2);
+    input.dataset.charge = Number(row.charges[key] || 0);
+  });
+  updatePartialTotal();
+  showStatus('partialModalStatus','Masukkan jumlah bayaran diterima bagi setiap kategori.');
+  $('partialModal').classList.add('show');
+}
+function closePartialModal(){ $('partialModal').classList.remove('show'); editingPartialUnit = ''; }
+function updatePartialTotal(){
+  const total = ['partialMonthly','partialExtra','partialParking','partialAdditional']
+    .reduce((sum,id) => sum + Math.max(0,Number($(id).value || 0)),0);
+  $('partialPaidTotal').textContent = money(total);
+}
+async function savePartialModal(){
+  const button = $('partialSave');
+  const fields = {monthly:'partialMonthly',extra:'partialExtra',parking:'partialParking',additional:'partialAdditional'};
+  const paidAmounts = {};
+  for(const key of Object.keys(fields)){
+    const input = $(fields[key]);
+    const value = Number(input.value || 0);
+    const max = Number(input.dataset.charge || 0);
+    if(!Number.isFinite(value) || value < 0 || value > max + 0.001){
+      showStatus('partialModalStatus','Amaun ' + key + ' mesti antara RM0.00 hingga ' + money(max) + '.','error');
+      input.focus(); return;
+    }
+    paidAmounts[key] = Math.round(value * 100) / 100;
+  }
+  button.disabled = true;
+  showStatus('partialModalStatus','Sedang menyimpan bayaran...');
+  try{
+    const result = await api('savePartialPayment',{data:JSON.stringify({month:$('month').value,unit:editingPartialUnit,paidAmounts:paidAmounts})});
+    if(!result || result.success === false) throw new Error(result && result.message ? result.message : 'Gagal menyimpan bayaran.');
+    closePartialModal();
+    await loadData();
+    showStatus('actionStatus',result.message || 'Bayaran partial berjaya disimpan.','success');
+  }catch(error){
+    showStatus('partialModalStatus',error.message,'error');
+  }finally{ button.disabled = false; }
+}
+
 async function updateResidents(){
   const button = $('updateResidents');
 
@@ -825,6 +921,10 @@ $('refresh').addEventListener('click',refresh);
 $('saveBulk').addEventListener('click',saveBulk);
 $('updateResidents').addEventListener('click',updateResidents);
 $('generatePdf').addEventListener('click',generatePdfReport);
+$('partialCancel').addEventListener('click',closePartialModal);
+$('partialSave').addEventListener('click',savePartialModal);
+['partialMonthly','partialExtra','partialParking','partialAdditional'].forEach(id => $(id).addEventListener('input',updatePartialTotal));
+$('partialModal').addEventListener('click',function(event){ if(event.target === $('partialModal')) closePartialModal(); });
 $('month').addEventListener('change',function(){
   if($('block').value) refresh();
 });
