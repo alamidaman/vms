@@ -586,10 +586,7 @@ async function saveBulk(){
     unit:row.unit,
     checks:row.vacant
       ? {monthly:false,extra:false,parking:false,additional:false}
-      : row.checks,
-    paidAmounts:row.vacant
-      ? {monthly:0,extra:0,parking:0,additional:0}
-      : row.paidAmounts
+      : row.checks
   }));
 
   if(!units.length){
