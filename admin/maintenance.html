@@ -109,12 +109,47 @@ td.charge-cell{font-weight:700}
 .report-filter-grid label{font-weight:600;color:var(--text);font-size:13px}
 .report-filter-grid input,.report-filter-grid select{width:100%;min-width:0}
 .report-actions{display:flex;justify-content:flex-end;margin-top:18px}
-@media(max-width:650px){.report-filter-grid{grid-template-columns:1fr;gap:6px}.report-filter-grid label{margin-top:8px}.report-actions .btn{width:100%}}
+@media(max-width:650px){
+  .report-filter-grid{grid-template-columns:1fr;gap:6px}
+  .report-filter-grid label{margin-top:8px}
+  #pdfReportBox .report-actions{
+    position:sticky;
+    bottom:8px;
+    display:flex;
+    width:100%;
+    justify-content:stretch;
+    margin-top:16px;
+    padding:8px 0;
+    background:rgba(255,255,255,.97);
+  }
+  #pdfReportBox #generatePdf{
+    display:flex;
+    width:100%;
+    min-height:48px;
+    font-size:14px;
+    box-shadow:0 3px 10px rgba(16,45,77,.18);
+  }
+}
 
 #pdfReportBox{padding:20px 22px}
 #pdfReportBox h3{margin:0 0 5px}
 #pdfReportBox .note{margin:0 0 12px}
-#pdfReportBox .report-actions{display:flex;justify-content:flex-end;margin-top:14px}
+#pdfReportBox .report-actions{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  margin-top:14px;
+  position:relative;
+  z-index:5;
+}
+#pdfReportBox #generatePdf{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  visibility:visible;
+  opacity:1;
+}
 #pdfReportBox #reportStatus{min-height:18px;margin-top:8px;font-size:12px}
 @media(min-width:700px){#pdfReportBox .report-filter-grid{column-gap:24px;row-gap:9px}}
 </style>
