@@ -134,6 +134,7 @@ td.charge-cell{font-weight:700}
       <div class="field">
         <label for="block">Blok</label>
         <select id="block">
+          <option value="" selected>Sila pilih blok</option>
           <option value="all">Semua Blok</option>
           <option value="01">Blok 01</option>
           <option value="02">Blok 02</option>
@@ -385,6 +386,16 @@ function calculateRow(row){
 }
 
 function renderRows(){
+  // Status PARTIAL sentiasa dipaparkan di bahagian paling bawah.
+  currentRows.sort(function(a,b){
+    const aPartial = a.status === 'PARTIAL' ? 1 : 0;
+    const bPartial = b.status === 'PARTIAL' ? 1 : 0;
+    if(aPartial !== bPartial) return aPartial - bPartial;
+    return String(a.unit || '').localeCompare(
+      String(b.unit || ''), undefined, {numeric:true}
+    );
+  });
+
   if(!currentRows.length){
     $('unitRows').innerHTML =
       '<tr><td colspan="9" class="empty">Tiada rekod untuk pilihan ini.</td></tr>';
@@ -460,6 +471,20 @@ function updateSummary(){
 }
 
 async function loadData(){
+  if(!$('block').value){
+    currentRows = [];
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Sila pilih blok untuk memaparkan rekod bayaran.</td></tr>';
+    $('totalUnits').textContent = '—';
+    $('totalCharge').textContent = '—';
+    $('totalPaid').textContent = '—';
+    $('totalOutstanding').textContent = '—';
+    $('saveBulk').disabled = true;
+    $('updateResidents').disabled = true;
+    showStatus('pageStatus','Sila pilih blok atau Semua Blok.','');
+    return;
+  }
+
   showStatus('pageStatus','Sedang memuatkan rekod bayaran...');
   const result = await api('bulkMonthData',{
     month:$('month').value,
@@ -474,10 +499,18 @@ async function loadData(){
   currentRows = Array.isArray(result.units) ? result.units : [];
   currentRows.forEach(calculateRow);
   renderRows();
+  $('saveBulk').disabled = currentRows.every(row => row.vacant);
+  $('updateResidents').disabled = currentRows.length === 0;
   showStatus('pageStatus','Rekod berjaya dimuatkan.','success');
 }
 
 async function refresh(){
+  if(!$('block').value){
+    await loadData();
+    showStatus('actionStatus','');
+    return;
+  }
+
   $('refresh').disabled = true;
   try{
     await loadData();
@@ -493,46 +526,73 @@ async function refresh(){
 
 async function saveBulk(){
   const button = $('saveBulk');
+
+  if(!$('block').value || !currentRows.length){
+    showStatus('actionStatus','Sila pilih blok dan muatkan rekod terlebih dahulu.','error');
+    return;
+  }
+
+  const units = currentRows.filter(row => !row.vacant).map(row => ({
+    unit:row.unit,
+    checks:row.checks
+  }));
+
+  if(!units.length){
+    showStatus('actionStatus','Tiada rekod penduduk untuk disimpan.','error');
+    return;
+  }
+
   button.disabled = true;
-  showStatus('actionStatus','Sedang menyimpan rekod...');
+  showStatus('actionStatus','Sedang menyimpan rekod bayaran...');
 
   try{
-    const payload = {
-      month:$('month').value,
-      block:$('block').value,
-      units:currentRows.filter(row => !row.vacant).map(row => ({
-        unit:row.unit,
-        checks:row.checks
-      }))
-    };
+    const chunkSize = 20;
+    let updated = 0;
+    let inserted = 0;
 
-    const result = await api('saveBulkPayments',{
-      data:JSON.stringify(payload)
-    });
+    // JSONP menghantar data melalui URL. Pecahkan kepada kumpulan kecil
+    // supaya pilihan Semua Blok tidak menghasilkan URL terlalu panjang.
+    for(let i = 0; i < units.length; i += chunkSize){
+      const chunk = units.slice(i, i + chunkSize);
 
-    if(!result || result.success === false){
-      throw new Error(result && result.message ?
-        result.message : 'Gagal menyimpan rekod.');
+      const payload = {
+        month:$('month').value,
+        block:$('block').value,
+        units:chunk
+      };
+
+      const result = await api('saveBulkPayments',{
+        data:JSON.stringify(payload)
+      });
+
+      if(!result || result.success === false){
+        throw new Error(
+          (result && result.message ? result.message : 'Gagal menyimpan rekod.') +
+          ' Simpanan diproses sehingga ' + Math.min(i + chunk.length, units.length) +
+          ' daripada ' + units.length + ' unit. Sila cuba semula.'
+        );
+      }
+
+      updated += Number(result.updated || 0);
+      inserted += Number(result.inserted || 0);
     }
 
-    // Ambil semula data terkini dari server selepas simpan berjaya.
-    showStatus('actionStatus','Simpanan berjaya. Sedang memuatkan semula rekod...');
-    try{
-      await loadData();
-      showStatus(
-        'actionStatus',
-        (result.message || 'Rekod berjaya disimpan.') +
-          ' Senarai telah dimuat semula. Anda boleh membuat kemas kini seterusnya.',
-        'success'
-      );
-    }catch(reloadError){
-      showStatus(
-        'actionStatus',
-        'Rekod berjaya disimpan, tetapi senarai gagal dimuat semula. Sila tekan PAPAR REKOD untuk memuatkan data terkini.',
-        'error'
-      );
-      showStatus('pageStatus',reloadError.message,'error');
-    }
+    showStatus(
+      'actionStatus',
+      'Simpanan berjaya. Dikemas kini: ' + updated +
+      ', rekod baharu: ' + inserted + '. Sedang memuatkan semula...',
+      'success'
+    );
+
+    await loadData();
+
+    showStatus(
+      'actionStatus',
+      'Semua rekod berjaya disimpan. Dikemas kini: ' + updated +
+      ', rekod baharu: ' + inserted + '.',
+      'success'
+    );
+
   }catch(error){
     showStatus('actionStatus',error.message,'error');
   }finally{
@@ -542,6 +602,11 @@ async function saveBulk(){
 
 async function updateResidents(){
   const button = $('updateResidents');
+
+  if(!$('block').value || !currentRows.length){
+    showStatus('actionStatus','Sila pilih blok dan paparkan rekod terlebih dahulu.','error');
+    return;
+  }
 
   if(!confirm(
     'Teruskan kemaskini Maintenance Status dalam Residents ' +
@@ -569,6 +634,7 @@ async function updateResidents(){
     }
 
     showStatus('actionStatus',result.message || 'Status berjaya dikemas kini.','success');
+    await loadData();
   }catch(error){
     showStatus('actionStatus',error.message,'error');
   }finally{
@@ -580,14 +646,25 @@ $('logout').addEventListener('click',logout);
 $('refresh').addEventListener('click',refresh);
 $('saveBulk').addEventListener('click',saveBulk);
 $('updateResidents').addEventListener('click',updateResidents);
-$('month').addEventListener('change',refresh);
+$('month').addEventListener('change',function(){
+  if($('block').value) refresh();
+});
 $('block').addEventListener('change',refresh);
 
 (async function init(){
   try{
     const valid = await authenticate();
     if(!valid) return;
-    await refresh();
+    currentRows = [];
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Sila pilih blok untuk memaparkan rekod bayaran.</td></tr>';
+    $('totalUnits').textContent = '—';
+    $('totalCharge').textContent = '—';
+    $('totalPaid').textContent = '—';
+    $('totalOutstanding').textContent = '—';
+    $('saveBulk').disabled = true;
+    $('updateResidents').disabled = true;
+    showStatus('pageStatus','Sila pilih blok atau Semua Blok.');
   }catch(error){
     showStatus('pageStatus',error.message,'error');
   }
