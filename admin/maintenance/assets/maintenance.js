@@ -1,6 +1,6 @@
 
 'use strict';
-const CONFIG={PAYMENT_API_URL:'https://script.google.com/macros/s/AKfycbz0WcyyXZiIFxTXCI3ZwPxzJ59NL8TLveD1k2Uyj0PoYgtGBw3qoM6zOwrEhBBBo4wg/exec',LOGIN_API_URL:'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec',LOGIN_URL:'https://alamidaman.github.io/vms/admin/',TOKEN_KEY:'PPAI_SESSION_TOKEN'};
+const CONFIG={PAYMENT_API_URL:'https://script.google.com/macros/s/AKfycbw78zeFvMAkKTvOywLEGFenmf0UTHz1gtZOz3mJl8LGOGBeg7vVy65RFPwA59fG3VUm/exec',LOGIN_API_URL:'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec',LOGIN_URL:'https://alamidaman.github.io/vms/admin/',TOKEN_KEY:'PPAI_SESSION_TOKEN'};
 const $=id=>document.getElementById(id);
 function money(v){return 'RM'+Number(v||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
