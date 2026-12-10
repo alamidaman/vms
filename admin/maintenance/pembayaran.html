@@ -114,7 +114,7 @@
       </select>
     </div>
 
-    <button class="btn" id="loadBilling" type="button">
+    <button class="btn" id="" type="button">
       CARI REKOD
     </button>
 
@@ -250,18 +250,65 @@ async function loadBilling(){
       status:'LOCKED'
     });
 
-    billingRecords = (result.records || []).map(function(row){
+    if(!result || result.success === false){
+      throw new Error(result?.message || 'Gagal mendapatkan rekod bil.');
+    }
+
+    if(!Array.isArray(result.records)){
+      throw new Error(
+        'Format data API tidak seperti dijangka. Sila semak respons getMonthlyBilling.'
+      );
+    }
+
+    billingRecords = result.records.map(function(row){
       return {
-        ...row,
+        billingId: row.billingId || row['Billing ID'] || '',
+        billingMonth: row.billingMonth || row['Billing Month'] || month,
+        unit: row.unit || row.Unit || '',
+        residentName: row.residentName || row['Resident Name'] || '',
+
+        maintenanceFee: amount(
+          row.maintenanceFee ?? row['Maintenance (RM)']
+        ),
+
+        extraVehicleFee: amount(
+          row.extraVehicleFee ?? row['Extra Vehicle (RM)']
+        ),
+
+        parkingFee: amount(
+          row.parkingFee ?? row['Extra Parking (RM)']
+        ),
+
+        additionalPayment: amount(
+          row.additionalPayment ?? row['Additional (RM)']
+        ),
+
+        adjustmentTotal: amount(
+          row.adjustmentTotal ?? row['Adjustment Total (RM)']
+        ),
+
+        totalCharge: amount(
+          row.totalCharge ?? row['Total Charge (RM)']
+        ),
+
+        outstanding: amount(
+          row.outstanding ?? row['Outstanding (RM)']
+        ),
+
+        billingStatus: row.billingStatus || row['Billing Status'] || '',
+
+        extraAddition: 0,
+
         selected:{
           maintenance:false,
           extraVehicle:false,
           parking:false,
           additional:false,
           extraAddition:false
-        },
-        extraAddition:0
+        }
       };
+    }).filter(function(row){
+      return row.unit && row.billingId;
     });
 
     renderBilling();
@@ -273,6 +320,8 @@ async function loadBilling(){
     );
 
   }catch(error){
+    billingRecords = [];
+    renderBilling();
     status('pageStatus',error.message,'error');
   }finally{
     $('loadBilling').disabled = false;
@@ -308,11 +357,20 @@ function renderBilling(){
     const unit = String(record.unit || '').toUpperCase();
     const name = String(record.residentName || '').toUpperCase();
 
-    if(keyword && !unit.includes(keyword) && !name.includes(keyword))
+    if(keyword && !unit.includes(keyword) && !name.includes(keyword)){
       return false;
+    }
 
-    if(block && !unit.startsWith(block + '-'))
-      return false;
+    if(block && block !== 'ALL'){
+      const unitParts = unit.split('-');
+      const unitBlock = unitParts.length >= 2
+        ? unitParts[1].trim()
+        : '';
+
+      if(unitBlock !== block){
+        return false;
+      }
+    }
 
     return true;
   });
