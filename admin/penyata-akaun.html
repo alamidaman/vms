@@ -1,84 +1,387 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penyata Akaun - Alam Idaman</title>
-  <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="penyata-akaun.html" data-title="Penyata Akaun"><div class="app"><div id="sidebar-container"></div><main class="main"><div id="header-container"></div><section class="content"><div class="heading"><div><h1>Penyata Akaun</h1><div class="sub">Jana laporan keseluruhan bayaran maintenance mengikut tahun.</div></div><div class="filters"><label class="field"><select id="year" aria-label="Pilih tahun laporan"></select></label><button class="primary" id="generate">Jana Laporan</button><button id="print" onclick="window.print()">Cetak / Simpan PDF</button></div></div><div id="message" class="message"></div><div class="panel" style="padding:22px 24px">
-  <header class="report-brand">
-    <div class="brandmark">Alam <span>Idaman</span></div>
-    <h2>ALAM IDAMAN</h2>
-    <div class="report-sub"><b>LAPORAN KESELURUHAN BAYARAN MAINTENANCE</b></div>
-    <div class="report-sub">PPAI · TAMAN TASIK PUCHONG</div>
-    <div class="period" id="period">TAHUN — · —</div>
-  </header>
-  <div class="report-section-title">1. RINGKASAN STATUS PENDUDUK</div>
-  <section class="report-stats">
-    <div class="report-stat"><div class="label">Paid</div><div class="value" id="paidCount">—</div></div>
-    <div class="report-stat"><div class="label">Partial</div><div class="value" id="partialCount">—</div></div>
-    <div class="report-stat"><div class="label">No Payment</div><div class="value" id="noneCount">—</div></div>
-    <div class="report-stat"><div class="label">Rumah Kosong</div><div class="value" id="vacantCount">—</div></div>
-  </section>
-  <div class="report-section-title" id="arrearsHeading">2. SENARAI TUNGGAKAN (— UNIT)</div>
-  <div class="report-table-panel table-wrap">
-    <table>
-      <thead><tr><th>Unit</th><th>Nama Penduduk</th><th style="text-align:right">Tunggakan (RM)</th><th>Status</th><th>Remark</th></tr></thead>
-      <tbody id="arrearsBody"><tr><td colspan="5" class="empty">Laporan belum dijana.</td></tr></tbody>
-      <tfoot><tr><td colspan="2" style="text-align:right">JUMLAH TUNGGAKAN</td><td class="amount" id="arrearsTotal">0.00</td><td colspan="2"></td></tr></tfoot>
-    </table>
-  </div>
-  <p class="report-footnote">Laporan tunggakan berdasarkan rekod bayaran penduduk dalam sheet Pembayaran.</p>
-</div></section></main></div>
+
+<body data-page="penyata-akaun.html" data-title="Penyata Akaun">
+
+<div class="app">
+  <div id="sidebar-container"></div>
+
+  <main class="main">
+    <div id="header-container"></div>
+
+    <section class="content">
+
+      <div class="heading">
+        <div>
+          <h1>Penyata Akaun</h1>
+          <div class="sub">Jana laporan keseluruhan bayaran maintenance mengikut tahun.</div>
+        </div>
+
+        <div class="filters">
+          <label class="field">
+            <select id="year" aria-label="Pilih tahun laporan"></select>
+          </label>
+
+          <button class="primary" id="generate">Jana Laporan</button>
+          <button id="print" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div class="panel" style="padding:22px 24px">
+
+        <header class="report-brand">
+          <div class="brandmark">Alam <span>Idaman</span></div>
+          <h2>ALAM IDAMAN</h2>
+          <div class="report-sub"><b>LAPORAN KESELURUHAN BAYARAN MAINTENANCE</b></div>
+          <div class="report-sub">PPAI · TAMAN TASIK PUCHONG</div>
+          <div class="period" id="period">TAHUN — · —</div>
+        </header>
+
+        <!-- RINGKASAN STATUS -->
+        <div class="report-section-title">1. RINGKASAN STATUS PENDUDUK</div>
+
+        <section class="report-stats">
+          <div class="report-stat">
+            <div class="label">Paid</div>
+            <div class="value" id="paidCount">—</div>
+          </div>
+
+          <div class="report-stat">
+            <div class="label">Partial</div>
+            <div class="value" id="partialCount">—</div>
+          </div>
+
+          <div class="report-stat">
+            <div class="label">No Payment</div>
+            <div class="value" id="noneCount">—</div>
+          </div>
+
+          <div class="report-stat">
+            <div class="label">Rumah Kosong</div>
+            <div class="value" id="vacantCount">—</div>
+          </div>
+        </section>
+
+        <!-- SENARAI TUNGGAKAN -->
+        <div class="report-section-title" id="arrearsHeading">
+          2. SENARAI TUNGGAKAN (— UNIT)
+        </div>
+
+        <div class="report-table-panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Unit</th>
+                <th>Nama Penduduk</th>
+                <th style="text-align:right">Tunggakan (RM)</th>
+                <th>Status</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+
+            <tbody id="arrearsBody">
+              <tr>
+                <td colspan="5" class="empty">Laporan belum dijana.</td>
+              </tr>
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="2" style="text-align:right">JUMLAH TUNGGAKAN</td>
+                <td class="amount" id="arrearsTotal">0.00</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- SENARAI PARTIAL -->
+        <div class="report-section-title" id="partialHeading">
+          3. SENARAI BAYARAN PARTIAL (— UNIT)
+        </div>
+
+        <div class="report-table-panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Unit</th>
+                <th>Nama Penduduk</th>
+                <th style="text-align:right">Baki Belum Bayar (RM)</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+
+            <tbody id="partialBody">
+              <tr>
+                <td colspan="4" class="empty">Laporan belum dijana.</td>
+              </tr>
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="2" style="text-align:right">JUMLAH BAKI PARTIAL</td>
+                <td class="amount" id="partialTotal">0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="report-footnote">
+          Laporan tunggakan berdasarkan rekod bayaran penduduk dalam sheet Pembayaran.
+        </p>
+
+      </div>
+    </section>
+  </main>
+</div>
+
 <script src="js/auth.js"></script>
 <script src="js/layout.js"></script>
+
 <script>
-/* Gantikan URL ini dengan URL Web App PPAI yang sedang digunakan. */
+
+/* URL WEB APP PPAI */
 const API_URL='https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
+
 const $ = id => document.getElementById(id);
-const money = n => Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
-const monthNames = ['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPTEMBER','OKTOBER','NOVEMBER','DISEMBER'];
-function setMessage(s){$('message').textContent=s}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(data, year){
-  $('period').textContent=`TAHUN ${year} · JANUARI–DISEMBER`;
-  const s=data.summary||{};
-  $('paidCount').textContent=s.paidCount??0;
-  $('partialCount').textContent=s.partialCount??0;
-  $('noneCount').textContent=s.noPaymentCount??0;
-  $('vacantCount').textContent=s.vacantCount??0;
-  const rows=data.arrears||[];
-  $('arrearsHeading').textContent=`2. SENARAI TUNGGAKAN (${rows.length} UNIT)`;
-  $('arrearsBody').innerHTML=rows.length?rows.map(r=>{
-    const cls=r.status==='PAID'?'paid':r.status==='PARTIAL'?'partial':r.status==='RUMAH KOSONG'?'vacant':'none';
-    return `<tr><td>${esc(r.unit)}</td><td>${esc(r.resident)}</td><td class="amount">${money(r.outstanding)}</td><td class="report-status ${cls}">${esc(r.status)}</td><td>${esc(r.remark)}</td></tr>`;
-  }).join(''):'<tr><td colspan="5" class="empty">Tiada tunggakan untuk bulan ini.</td></tr>';
-  $('arrearsTotal').textContent=money(s.totalOutstanding||0);
+
+const money = n => Number(n || 0).toLocaleString('en-MY', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+function setMessage(s) {
+  $('message').textContent = s;
 }
-let statementCallbackCounter=0;
-function statementApiRequest(params){return new Promise((resolve,reject)=>{const name='ppaiStatementCallback_'+(++statementCallbackCounter);const query=new URLSearchParams({...params,callback:name});const script=document.createElement('script');script.src=API_URL+'?'+query.toString();script.async=true;let done=false;const timer=setTimeout(()=>finish(reject,new Error('Sambungan API mengambil masa terlalu lama.')),30000);function finish(fn,value){if(done)return;done=true;clearTimeout(timer);delete window[name];script.remove();fn(value);}window[name]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('Gagal menghubungi Google Apps Script.'));document.head.appendChild(script);});}
-async function generate(){
-  const year=$('year').value;
-  if(!year){setMessage('Sila pilih tahun laporan.');return}
-  if(API_URL.includes('PASTE_YOUR')){setMessage('Sila tetapkan API_URL Web App dalam fail HTML.');return}
-  $('generate').disabled=true;setMessage('Sedang menjana laporan…');
-  try{
-    const data=await statementApiRequest({action:'statementreport',year});
-    if(!data||data.success===false)throw new Error(data&&data.message||'Gagal mendapatkan laporan.');
-    render(data,year);setMessage('Laporan tahunan berjaya dijana.');
-  }catch(e){setMessage('Gagal menjana laporan: '+e.message)}
-  finally{$('generate').disabled=false}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 }
-$('generate').addEventListener('click',generate);
+
+/* PAPAR LAPORAN */
+function render(data, year) {
+
+  $('period').textContent = `TAHUN ${year} · JANUARI–DISEMBER`;
+
+  const s = data.summary || {};
+
+  // Ringkasan status
+  $('paidCount').textContent = s.paidCount ?? 0;
+  $('partialCount').textContent = s.partialCount ?? 0;
+  $('noneCount').textContent = s.noPaymentCount ?? 0;
+  $('vacantCount').textContent = s.vacantCount ?? 0;
+
+  const rows = data.arrears || [];
+
+  // SENARAI TUNGGAKAN
+  $('arrearsHeading').textContent =
+    `2. SENARAI TUNGGAKAN (${rows.length} UNIT)`;
+
+  $('arrearsBody').innerHTML = rows.length
+    ? rows.map(r => {
+
+        const cls =
+          r.status === 'PAID' ? 'paid' :
+          r.status === 'PARTIAL' ? 'partial' :
+          r.status === 'RUMAH KOSONG' ? 'vacant' :
+          'none';
+
+        return `
+          <tr>
+            <td>${esc(r.unit)}</td>
+            <td>${esc(r.resident)}</td>
+            <td class="amount">${money(r.outstanding)}</td>
+            <td class="report-status ${cls}">${esc(r.status)}</td>
+            <td>${esc(r.remark)}</td>
+          </tr>
+        `;
+
+      }).join('')
+
+    : `
+      <tr>
+        <td colspan="5" class="empty">Tiada tunggakan.</td>
+      </tr>
+    `;
+
+  $('arrearsTotal').textContent = money(s.totalOutstanding || 0);
+
+
+  // =====================================
+  // SENARAI KHAS BAYARAN PARTIAL
+  // =====================================
+
+  const partialRows = rows.filter(r =>
+    String(r.status || '').toUpperCase() === 'PARTIAL'
+  );
+
+  $('partialHeading').textContent =
+    `3. SENARAI BAYARAN PARTIAL (${partialRows.length} UNIT)`;
+
+  $('partialBody').innerHTML = partialRows.length
+
+    ? partialRows.map(r => `
+        <tr>
+          <td>${esc(r.unit)}</td>
+          <td>${esc(r.resident)}</td>
+          <td class="amount">${money(r.outstanding)}</td>
+          <td>${esc(r.remark)}</td>
+        </tr>
+      `).join('')
+
+    : `
+      <tr>
+        <td colspan="4" class="empty">Tiada bayaran partial.</td>
+      </tr>
+    `;
+
+  // Jumlah baki semua penduduk PARTIAL
+  const partialOutstanding = partialRows.reduce(
+    (total, r) => total + Number(r.outstanding || 0),
+    0
+  );
+
+  $('partialTotal').textContent = money(partialOutstanding);
+
+}
+
+
+/* API REQUEST */
+let statementCallbackCounter = 0;
+
+function statementApiRequest(params) {
+
+  return new Promise((resolve, reject) => {
+
+    const name = 'ppaiStatementCallback_' + (++statementCallbackCounter);
+
+    const query = new URLSearchParams({
+      ...params,
+      callback: name
+    });
+
+    const script = document.createElement('script');
+
+    script.src = API_URL + '?' + query.toString();
+    script.async = true;
+
+    let done = false;
+
+    const timer = setTimeout(() => {
+      finish(reject, new Error('Sambungan API mengambil masa terlalu lama.'));
+    }, 30000);
+
+    function finish(fn, value) {
+
+      if (done) return;
+
+      done = true;
+
+      clearTimeout(timer);
+      delete window[name];
+      script.remove();
+
+      fn(value);
+    }
+
+    window[name] = data => finish(resolve, data);
+
+    script.onerror = () => {
+      finish(reject, new Error('Gagal menghubungi Google Apps Script.'));
+    };
+
+    document.head.appendChild(script);
+
+  });
+
+}
+
+
+/* JANA LAPORAN */
+async function generate() {
+
+  const year = $('year').value;
+
+  if (!year) {
+    setMessage('Sila pilih tahun laporan.');
+    return;
+  }
+
+  if (API_URL.includes('PASTE_YOUR')) {
+    setMessage('Sila tetapkan API_URL Web App dalam fail HTML.');
+    return;
+  }
+
+  $('generate').disabled = true;
+  setMessage('Sedang menjana laporan…');
+
+  try {
+
+    const data = await statementApiRequest({
+      action: 'statementreport',
+      year
+    });
+
+    if (!data || data.success === false) {
+      throw new Error(data && data.message || 'Gagal mendapatkan laporan.');
+    }
+
+    render(data, year);
+
+    setMessage('Laporan tahunan berjaya dijana.');
+
+  } catch (e) {
+
+    setMessage('Gagal menjana laporan: ' + e.message);
+
+  } finally {
+
+    $('generate').disabled = false;
+
+  }
+
+}
+
+
+/* EVENT BUTTON */
+$('generate').addEventListener('click', generate);
+
+
+/* PILIHAN TAHUN */
 const yearSelect = $('year');
+
 const currentYear = new Date().getFullYear();
+
 for (let y = currentYear; y >= currentYear - 5; y--) {
+
   const option = document.createElement('option');
+
   option.value = String(y);
   option.textContent = String(y);
+
   yearSelect.appendChild(option);
+
 }
+
 yearSelect.value = String(currentYear);
+
 </script>
-</body></html>
+
+</body>
+</html>
