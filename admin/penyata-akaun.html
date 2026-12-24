@@ -182,6 +182,11 @@ const money = n => Number(n || 0).toLocaleString('en-MY', {
     maximumFractionDigits: 2
 });
 
+
+/* ==========================================
+   HELPERS
+========================================== */
+
 function setMessage(s) {
     $('message').textContent = s;
 }
@@ -356,8 +361,8 @@ async function generate() {
 
 
 /* ==========================================
-   PRINT REPORT - SEPARATE DOCUMENT
-   Tidak mewarisi CSS halaman asal
+   PRINT REPORT
+   Dokumen cetakan berasingan
 ========================================== */
 
 function printReport() {
@@ -378,12 +383,21 @@ function printReport() {
 
     const reportHTML = panel.innerHTML;
 
-    const logoURL = new URL('assets/logo.png', window.location.href).href;
+    const logoURL = new URL(
+        'assets/logo.png',
+        window.location.href
+    ).href;
+
+
+    /* ======================================
+       PRINT CSS
+    ====================================== */
 
     const printCSS = `
+
         @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 0;
         }
 
         * {
@@ -394,7 +408,7 @@ function printReport() {
 
         html,
         body {
-            width: 100%;
+            width: 210mm;
             margin: 0;
             padding: 0;
             background: #fff;
@@ -402,6 +416,18 @@ function printReport() {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 12pt;
         }
+
+        /* HALAMAN A4 DAN MARGIN */
+
+        .print-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 14mm;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        /* HEADER */
 
         .report-brand {
             text-align: center;
@@ -418,35 +444,39 @@ function printReport() {
 
         .brandmark img {
             display: block;
-            width: 58mm;
-            height: 30mm;
+            width: 55mm;
+            height: 28mm;
             object-fit: contain;
         }
 
         .report-brand h2 {
-            font-size: 22pt;
+            font-size: 21pt;
             font-weight: 800;
             margin: 3mm 0;
         }
 
         .report-sub {
-            font-size: 11pt;
+            font-size: 10.5pt;
             line-height: 1.5;
             margin: 1.5mm 0;
         }
 
         .period {
-            font-size: 12pt;
+            font-size: 11.5pt;
             font-weight: 800;
             margin-top: 4mm;
         }
 
+        /* SECTION */
+
         .report-section-title {
-            font-size: 13pt;
+            font-size: 12pt;
             font-weight: 800;
             margin: 8mm 0 4mm;
             page-break-after: avoid;
         }
+
+        /* SUMMARY */
 
         .report-stats {
             display: grid;
@@ -459,24 +489,26 @@ function printReport() {
 
         .report-stat {
             min-width: 0;
-            min-height: 22mm;
-            padding: 4mm;
+            min-height: 21mm;
+            padding: 3.5mm;
             border: 1px solid #dce1e8;
             border-radius: 2mm;
             background: #f7f9fc;
         }
 
         .report-stat .label {
-            font-size: 9pt;
+            font-size: 8.5pt;
             color: #667085;
             margin-bottom: 2mm;
         }
 
         .report-stat .value {
-            font-size: 21pt;
+            font-size: 20pt;
             font-weight: 800;
             color: #172033;
         }
+
+        /* TABLE */
 
         .report-table-panel {
             width: 100%;
@@ -487,13 +519,13 @@ function printReport() {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 9.5pt;
+            font-size: 9pt;
         }
 
         th,
         td {
             border-bottom: 1px solid #dfe3e8;
-            padding: 3.2mm 1.8mm;
+            padding: 3mm 1.5mm;
             text-align: left;
             vertical-align: middle;
             overflow-wrap: anywhere;
@@ -503,7 +535,7 @@ function printReport() {
         th {
             background: #f1f4f8;
             color: #344054;
-            font-size: 8.5pt;
+            font-size: 8pt;
             font-weight: 800;
         }
 
@@ -539,7 +571,7 @@ function printReport() {
         }
 
         .report-status {
-            font-size: 8.5pt;
+            font-size: 8pt;
             font-weight: 800;
         }
 
@@ -561,14 +593,16 @@ function printReport() {
 
         tfoot td {
             background: #f1f4f8;
-            font-size: 10pt;
+            font-size: 9.5pt;
             font-weight: 800;
             border-top: 1px solid #cbd2dc;
         }
 
+        /* FOOTNOTE */
+
         .report-footnote {
             margin-top: 5mm;
-            font-size: 9pt;
+            font-size: 8.5pt;
             color: #667085;
         }
 
@@ -583,43 +617,92 @@ function printReport() {
         tfoot {
             display: table-row-group;
         }
+
+        @media print {
+
+            html,
+            body {
+                width: 210mm;
+                margin: 0;
+                padding: 0;
+            }
+
+            .print-page {
+                width: 210mm;
+                min-height: 297mm;
+                padding: 15mm 14mm;
+                margin: 0;
+            }
+
+        }
+
     `;
+
+
+    /* ======================================
+       BUILD PRINT DOCUMENT
+    ====================================== */
 
     printWindow.document.open();
 
     printWindow.document.write(`
         <!DOCTYPE html>
         <html lang="ms">
+
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Penyata Akaun - Alam Idaman</title>
             <style>${printCSS}</style>
         </head>
+
         <body>
-            ${reportHTML}
+
+            <div class="print-page">
+                ${reportHTML}
+            </div>
+
         </body>
         </html>
     `);
 
     printWindow.document.close();
 
-    const logo = printWindow.document.querySelector('.brandmark img');
+
+    /* ======================================
+       LOAD LOGO BEFORE PRINT
+    ====================================== */
+
+    const logo = printWindow.document.querySelector(
+        '.brandmark img'
+    );
 
     if (logo) {
         logo.src = logoURL;
     }
 
     const startPrint = () => {
+
         printWindow.focus();
+
         printWindow.print();
+
     };
 
     if (logo && !logo.complete) {
-        logo.onload = () => setTimeout(startPrint, 300);
-        logo.onerror = () => setTimeout(startPrint, 300);
+
+        logo.onload = () => {
+            setTimeout(startPrint, 300);
+        };
+
+        logo.onerror = () => {
+            setTimeout(startPrint, 300);
+        };
+
     } else {
+
         setTimeout(startPrint, 500);
+
     }
 
 }
