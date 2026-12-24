@@ -1,18 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penyata Akaun - Alam Idaman</title>
-
 <link rel="stylesheet" href="css/style.css">
 
 <style>
-
-/* ==========================================
-   LOGO
-========================================== */
-
 .report-brand .brandmark {
     display: flex;
     justify-content: center;
@@ -27,270 +22,6 @@
     max-width: 100%;
     object-fit: contain;
 }
-
-
-/* ==========================================
-   PRINT ONLY - A4
-   Paparan biasa tidak terjejas
-========================================== */
-
-@page {
-    size: A4 portrait;
-    margin: 8mm;
-}
-
-@media print {
-
-    html,
-    body {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-        font-size: 16px !important;
-        zoom: 1 !important;
-    }
-
-    * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        box-sizing: border-box !important;
-    }
-
-    /* Sembunyikan elemen sistem */
-
-    #sidebar-container,
-    #header-container,
-    .heading,
-    .filters,
-    #message {
-        display: none !important;
-    }
-
-    /* Reset layout */
-
-    .app,
-    .main,
-    .content {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-        zoom: 1 !important;
-        background: #fff !important;
-    }
-
-    /* Ruang laporan */
-
-    .panel {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 6mm !important;
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        background: #fff !important;
-    }
-
-    /* ======================================
-       LOGO DAN TAJUK
-    ====================================== */
-
-    .report-brand {
-        width: 100% !important;
-        text-align: center !important;
-        margin: 0 0 35px !important;
-        page-break-inside: avoid !important;
-    }
-
-    .report-brand .brandmark {
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        margin: 0 auto 18px !important;
-    }
-
-    .report-brand .brandmark img {
-        display: block !important;
-        width: 280px !important;
-        height: 115px !important;
-        max-width: 100% !important;
-        object-fit: contain !important;
-    }
-
-    .report-brand h2 {
-        font-size: 26px !important;
-        line-height: 1.4 !important;
-        font-weight: 800 !important;
-        margin: 10px 0 !important;
-    }
-
-    .report-sub {
-        font-size: 15px !important;
-        line-height: 1.6 !important;
-        margin: 6px 0 !important;
-    }
-
-    .report-brand .period {
-        font-size: 17px !important;
-        font-weight: 800 !important;
-        margin-top: 18px !important;
-    }
-
-    /* ======================================
-       TAJUK SEKSYEN
-    ====================================== */
-
-    .report-section-title {
-        font-size: 18px !important;
-        line-height: 1.5 !important;
-        font-weight: 800 !important;
-        margin: 28px 0 16px !important;
-        page-break-after: avoid !important;
-    }
-
-    /* ======================================
-       KAD STATISTIK
-    ====================================== */
-
-    .report-stats {
-        display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 12px !important;
-        width: 100% !important;
-        margin: 0 0 24px !important;
-        page-break-inside: avoid !important;
-    }
-
-    .report-stat {
-        display: block !important;
-        min-width: 0 !important;
-        min-height: 90px !important;
-        padding: 17px !important;
-        border-radius: 8px !important;
-    }
-
-    .report-stat .label {
-        font-size: 13px !important;
-        line-height: 1.5 !important;
-        font-weight: 600 !important;
-    }
-
-    .report-stat .value {
-        font-size: 30px !important;
-        line-height: 1.5 !important;
-        font-weight: 800 !important;
-    }
-
-    /* ======================================
-       JADUAL TUNGGAKAN
-    ====================================== */
-
-    .report-table-panel,
-    .table-wrap {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        overflow: visible !important;
-        page-break-inside: auto !important;
-    }
-
-    table {
-        display: table !important;
-        width: 100% !important;
-        max-width: none !important;
-        table-layout: fixed !important;
-        border-collapse: collapse !important;
-        font-size: 15px !important;
-    }
-
-    thead {
-        display: table-header-group !important;
-    }
-
-    tfoot {
-        display: table-row-group !important;
-    }
-
-    tr {
-        page-break-inside: avoid !important;
-    }
-
-    th,
-    td {
-        padding: 15px 9px !important;
-        font-size: 14px !important;
-        line-height: 1.6 !important;
-        vertical-align: middle !important;
-        overflow-wrap: break-word !important;
-    }
-
-    th {
-        font-size: 13px !important;
-        font-weight: 800 !important;
-    }
-
-    th:nth-child(1),
-    td:nth-child(1) {
-        width: 13% !important;
-    }
-
-    th:nth-child(2),
-    td:nth-child(2) {
-        width: 25% !important;
-    }
-
-    th:nth-child(3),
-    td:nth-child(3) {
-        width: 24% !important;
-    }
-
-    th:nth-child(4),
-    td:nth-child(4) {
-        width: 16% !important;
-    }
-
-    th:nth-child(5),
-    td:nth-child(5) {
-        width: 22% !important;
-    }
-
-    .amount {
-        font-size: 14px !important;
-        font-weight: 800 !important;
-        text-align: right !important;
-        white-space: nowrap !important;
-    }
-
-    .report-status {
-        font-size: 13px !important;
-        font-weight: 800 !important;
-    }
-
-    tfoot td {
-        padding-top: 18px !important;
-        padding-bottom: 18px !important;
-        font-size: 15px !important;
-        font-weight: 800 !important;
-    }
-
-    /* ======================================
-       CATATAN BAWAH
-    ====================================== */
-
-    .report-footnote {
-        font-size: 13px !important;
-        line-height: 1.6 !important;
-        margin-top: 20px !important;
-    }
-
-}
-
 </style>
 </head>
 
@@ -307,7 +38,6 @@
         <section class="content">
 
             <div class="heading">
-
                 <div>
                     <h1>Penyata Akaun</h1>
                     <div class="sub">
@@ -316,7 +46,6 @@
                 </div>
 
                 <div class="filters">
-
                     <label class="field">
                         <select id="year" aria-label="Pilih tahun laporan"></select>
                     </label>
@@ -325,19 +54,15 @@
                         Jana Laporan
                     </button>
 
-                    <button id="print" onclick="window.print()">
+                    <button id="print" onclick="printReport()">
                         Cetak / Simpan PDF
                     </button>
-
                 </div>
-
             </div>
 
             <div id="message" class="message"></div>
 
-            <!-- REPORT PANEL -->
-
-            <div class="panel" style="padding:22px 24px">
+            <div class="panel" id="reportPanel" style="padding:22px 24px">
 
                 <header class="report-brand">
 
@@ -396,7 +121,6 @@
                 <div class="report-table-panel table-wrap">
 
                     <table>
-
                         <thead>
                             <tr>
                                 <th>Unit</th>
@@ -410,13 +134,11 @@
                         </thead>
 
                         <tbody id="arrearsBody">
-
                             <tr>
                                 <td colspan="5" class="empty">
                                     Laporan belum dijana.
                                 </td>
                             </tr>
-
                         </tbody>
 
                         <tfoot>
@@ -424,13 +146,10 @@
                                 <td colspan="2" style="text-align:right">
                                     JUMLAH TUNGGAKAN
                                 </td>
-                                <td class="amount" id="arrearsTotal">
-                                    0.00
-                                </td>
+                                <td class="amount" id="arrearsTotal">0.00</td>
                                 <td colspan="2"></td>
                             </tr>
                         </tfoot>
-
                     </table>
 
                 </div>
@@ -442,11 +161,8 @@
             </div>
 
         </section>
-
     </main>
-
 </div>
-
 
 <script src="js/auth.js"></script>
 <script src="js/layout.js"></script>
@@ -459,32 +175,12 @@
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
 
-
-/* ==========================================
-   HELPERS
-========================================== */
-
 const $ = id => document.getElementById(id);
 
 const money = n => Number(n || 0).toLocaleString('en-MY', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
 });
-
-const monthNames = [
-    'JANUARI',
-    'FEBRUARI',
-    'MAC',
-    'APRIL',
-    'MEI',
-    'JUN',
-    'JULAI',
-    'OGOS',
-    'SEPTEMBER',
-    'OKTOBER',
-    'NOVEMBER',
-    'DISEMBER'
-];
 
 function setMessage(s) {
     $('message').textContent = s;
@@ -595,13 +291,9 @@ function statementApiRequest(params) {
             if (done) return;
 
             done = true;
-
             clearTimeout(timer);
-
             delete window[name];
-
             script.remove();
-
             fn(value);
         }
 
@@ -615,7 +307,6 @@ function statementApiRequest(params) {
         };
 
         document.head.appendChild(script);
-
     });
 }
 
@@ -633,13 +324,7 @@ async function generate() {
         return;
     }
 
-    if (API_URL.includes('PASTE_YOUR')) {
-        setMessage('Sila tetapkan API_URL Web App dalam fail HTML.');
-        return;
-    }
-
     $('generate').disabled = true;
-
     setMessage('Sedang menjana laporan…');
 
     try {
@@ -656,7 +341,6 @@ async function generate() {
         }
 
         render(data, year);
-
         setMessage('Laporan tahunan berjaya dijana.');
 
     } catch (e) {
@@ -668,6 +352,276 @@ async function generate() {
         $('generate').disabled = false;
 
     }
+}
+
+
+/* ==========================================
+   PRINT REPORT - SEPARATE DOCUMENT
+   Tidak mewarisi CSS halaman asal
+========================================== */
+
+function printReport() {
+
+    const panel = $('reportPanel');
+
+    if (!panel) {
+        alert('Laporan tidak dijumpai.');
+        return;
+    }
+
+    const printWindow = window.open('', '_blank');
+
+    if (!printWindow) {
+        alert('Sila benarkan pop-up untuk mencetak laporan.');
+        return;
+    }
+
+    const reportHTML = panel.innerHTML;
+
+    const logoURL = new URL('assets/logo.png', window.location.href).href;
+
+    const printCSS = `
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        html,
+        body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12pt;
+        }
+
+        .report-brand {
+            text-align: center;
+            margin: 0 0 12mm;
+            page-break-inside: avoid;
+        }
+
+        .brandmark {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 5mm;
+        }
+
+        .brandmark img {
+            display: block;
+            width: 58mm;
+            height: 30mm;
+            object-fit: contain;
+        }
+
+        .report-brand h2 {
+            font-size: 22pt;
+            font-weight: 800;
+            margin: 3mm 0;
+        }
+
+        .report-sub {
+            font-size: 11pt;
+            line-height: 1.5;
+            margin: 1.5mm 0;
+        }
+
+        .period {
+            font-size: 12pt;
+            font-weight: 800;
+            margin-top: 4mm;
+        }
+
+        .report-section-title {
+            font-size: 13pt;
+            font-weight: 800;
+            margin: 8mm 0 4mm;
+            page-break-after: avoid;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 3mm;
+            width: 100%;
+            margin-bottom: 7mm;
+            page-break-inside: avoid;
+        }
+
+        .report-stat {
+            min-width: 0;
+            min-height: 22mm;
+            padding: 4mm;
+            border: 1px solid #dce1e8;
+            border-radius: 2mm;
+            background: #f7f9fc;
+        }
+
+        .report-stat .label {
+            font-size: 9pt;
+            color: #667085;
+            margin-bottom: 2mm;
+        }
+
+        .report-stat .value {
+            font-size: 21pt;
+            font-weight: 800;
+            color: #172033;
+        }
+
+        .report-table-panel {
+            width: 100%;
+            overflow: visible;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 9.5pt;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid #dfe3e8;
+            padding: 3.2mm 1.8mm;
+            text-align: left;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
+
+        th {
+            background: #f1f4f8;
+            color: #344054;
+            font-size: 8.5pt;
+            font-weight: 800;
+        }
+
+        th:nth-child(1),
+        td:nth-child(1) {
+            width: 13%;
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            width: 25%;
+        }
+
+        th:nth-child(3),
+        td:nth-child(3) {
+            width: 24%;
+        }
+
+        th:nth-child(4),
+        td:nth-child(4) {
+            width: 16%;
+        }
+
+        th:nth-child(5),
+        td:nth-child(5) {
+            width: 22%;
+        }
+
+        .amount {
+            text-align: right;
+            white-space: nowrap;
+            font-weight: 700;
+        }
+
+        .report-status {
+            font-size: 8.5pt;
+            font-weight: 800;
+        }
+
+        .report-status.paid {
+            color: #15803d;
+        }
+
+        .report-status.partial {
+            color: #b7791f;
+        }
+
+        .report-status.vacant {
+            color: #475467;
+        }
+
+        .report-status.none {
+            color: #b42318;
+        }
+
+        tfoot td {
+            background: #f1f4f8;
+            font-size: 10pt;
+            font-weight: 800;
+            border-top: 1px solid #cbd2dc;
+        }
+
+        .report-footnote {
+            margin-top: 5mm;
+            font-size: 9pt;
+            color: #667085;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tfoot {
+            display: table-row-group;
+        }
+    `;
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Penyata Akaun - Alam Idaman</title>
+            <style>${printCSS}</style>
+        </head>
+        <body>
+            ${reportHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+
+    const logo = printWindow.document.querySelector('.brandmark img');
+
+    if (logo) {
+        logo.src = logoURL;
+    }
+
+    const startPrint = () => {
+        printWindow.focus();
+        printWindow.print();
+    };
+
+    if (logo && !logo.complete) {
+        logo.onload = () => setTimeout(startPrint, 300);
+        logo.onerror = () => setTimeout(startPrint, 300);
+    } else {
+        setTimeout(startPrint, 500);
+    }
+
 }
 
 
@@ -688,7 +642,6 @@ for (let y = currentYear; y >= currentYear - 5; y--) {
     option.textContent = String(y);
 
     yearSelect.appendChild(option);
-
 }
 
 yearSelect.value = String(currentYear);
