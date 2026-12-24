@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -309,28 +308,64 @@ function updatePaymentSummary() {
 }
 document.getElementById('paymentAmount').addEventListener('input', updatePaymentSummary);
 
+function allocatePaymentByBill(totalAmount, row) {
+  // Agihan FIFO mengikut nilai bil semasa; guna sen untuk elak ralat perpuluhan.
+  let remaining = Math.max(0, Math.round(Number(totalAmount || 0) * 100));
+  const categories = [
+    ['payMonthly', 'bulanan'],
+    ['payKenderaan', 'extra'],
+    ['payParking', 'parking'],
+    ['payAdjustment', 'penambahan']
+  ];
+  const allocated = {};
+
+  categories.forEach(([payKey, billKey]) => {
+    const billCents = Math.max(0, Math.round(Number(row[billKey] || 0) * 100));
+    const paidCents = Math.min(remaining, billCents);
+    allocated[payKey] = paidCents / 100;
+    remaining -= paidCents;
+  });
+
+  // Kekalkan tingkah laku yang dinyatakan pada nota modal:
+  // lebihan selepas semua kategori selesai dimasukkan ke Pay Monthly.
+  if (remaining > 0) {
+    allocated.payMonthly = Number((allocated.payMonthly + remaining / 100).toFixed(2));
+  }
+
+  return allocated;
+}
+
 async function savePayment() {
-  if (!activePaymentUnit || !activePaymentRowNumber) {
+  if (!activePaymentUnit || !activePaymentRowNumber || !activePaymentRow) {
     return showMessage('Maklumat unit atau rekod bil tidak sah.', 'error');
   }
+
   const paymentAmount = Number(document.getElementById('paymentAmount').value);
   if (!Number.isFinite(paymentAmount) || paymentAmount < 0) {
     return showMessage('Jumlah bayaran mestilah nombor yang sah dan tidak boleh negatif.', 'error');
   }
+
+  const amounts = allocatePaymentByBill(paymentAmount, activePaymentRow);
   const button = document.getElementById('savePaymentBtn');
   button.disabled = true;
   button.textContent = 'Menyimpan...';
+
   try {
     const result = await apiRequest({
       action: 'updatepaymentamounts',
       rowNumber: activePaymentRowNumber,
-      paymentAmount: paymentAmount.toFixed(2)
+      payMonthly: amounts.payMonthly.toFixed(2),
+      payKenderaan: amounts.payKenderaan.toFixed(2),
+      payParking: amounts.payParking.toFixed(2),
+      payAdjustment: amounts.payAdjustment.toFixed(2)
     });
+
     if (!result || result.success === false) {
       throw new Error(result && result.message || 'Gagal mengemaskini amaun bayaran.');
     }
+
     closePaymentModal();
-    showMessage(result.message || 'Bayaran berjaya dikemaskini.', 'success');
+    showMessage(result.message || 'Bayaran berjaya diagihkan dan dikemaskini.', 'success');
     await loadData();
   } catch (error) {
     showMessage(error.message || String(error), 'error');
