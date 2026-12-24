@@ -1,0 +1,235 @@
+/* Penapis Senarai Pelawat — 5 medan satu baris, butang baris kedua */
+form#filterForm.visitor-filters {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+form#filterForm.visitor-filters > .visitor-row:first-child {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  align-items: end !important;
+}
+
+form#filterForm.visitor-filters > .visitor-row:first-child > .form-group {
+  display: block;
+  grid-column: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+form#filterForm.visitor-filters .form-group label {
+  display: block;
+  margin: 0 0 7px;
+  line-height: 1.3;
+}
+
+form#filterForm.visitor-filters .form-group input,
+form#filterForm.visitor-filters .form-group select {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 42px;
+  box-sizing: border-box !important;
+}
+
+form#filterForm.visitor-filters > .visitor-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 14px 0 0 !important;
+  box-sizing: border-box !important;
+}
+
+form#filterForm.visitor-filters > .visitor-actions > .visitor-col-6 {
+  display: block;
+  grid-column: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+form#filterForm.visitor-filters > .visitor-actions button {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 42px;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 900px) {
+  form#filterForm.visitor-filters > .visitor-row:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  form#filterForm.visitor-filters > .visitor-row:first-child {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  form#filterForm.visitor-filters > .visitor-actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+}
+
+
+/* Carian Pengurusan Kenderaan — input dan butang dalam satu baris */
+form#searchForm.panel-filter {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 88px 88px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+form#searchForm.panel-filter .panel-filter-row,
+form#searchForm.panel-filter .panel-filter-actions {
+  display: contents !important;
+}
+
+form#searchForm.panel-filter .panel-filter-field,
+form#searchForm.panel-filter .panel-filter-field input {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+form#searchForm.panel-filter .panel-filter-field input {
+  height: 42px;
+}
+
+form#searchForm.panel-filter .panel-filter-actions button {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 42px;
+  margin: 0 !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 520px) {
+  form#searchForm.panel-filter {
+    grid-template-columns: minmax(0, 1fr) 70px 70px !important;
+    gap: 6px !important;
+  }
+}
+
+
+/* Pengurusan Penduduk: carian satu baris */
+form#searchForm.residents-search-form {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+form#searchForm.residents-search-form > #searchInput {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 1% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 10px 12px !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 8px !important;
+  font: inherit !important;
+}
+form#searchForm.residents-search-form > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 76px !important;
+  padding: 10px 14px !important;
+  white-space: nowrap !important;
+  min-height: 42px;
+}
+@media (max-width: 480px) {
+  form#searchForm.residents-search-form { gap: 6px !important; }
+  form#searchForm.residents-search-form > button {
+    min-width: 62px !important;
+    padding: 10px 9px !important;
+  }
+}
+
+/* Pengurusan Perubahan Kenderaan: saiz semua kawalan seragam */
+form#searchForm.changes-search-form {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(150px, 1fr) 88px 88px !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+form#searchForm.changes-search-form > input,
+form#searchForm.changes-search-form > select,
+form#searchForm.changes-search-form > button {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  line-height: 40px !important;
+}
+form#searchForm.changes-search-form > input,
+form#searchForm.changes-search-form > select {
+  border: 1px solid #dce3ed !important;
+}
+form#searchForm.changes-search-form > button {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  white-space: nowrap !important;
+  line-height: normal !important;
+}
+@media (max-width: 900px) {
+  form#searchForm.changes-search-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  form#searchForm.changes-search-form > input {
+    grid-column: 1 / -1 !important;
+  }
+}
+@media (max-width: 520px) {
+  form#searchForm.changes-search-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 7px !important;
+  }
+  form#searchForm.changes-search-form > input {
+    grid-column: 1 / -1 !important;
+  }
+}

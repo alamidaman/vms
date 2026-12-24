@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Pengurusan Perubahan | PPAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bootstrap.css">
+</head>
+
+<body data-page="rekod-perubahan.html" data-title="Pengurusan Perubahan">
+
+<div class="app">
+  <div id="sidebar-container"></div>
+
+  <main class="main">
+    <div id="header-container"></div>
+
+    <div class="content">
+
+      <div class="heading">
+        <div>
+          <h1>Pengurusan Perubahan Kenderaan</h1>
+          <div class="sub">
+            Semakan rekod tambah, kemas kini dan pemadaman kenderaan penduduk Alam Idaman.
+          </div>
+        </div>
+      </div>
+
+      <!-- CARIAN -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Carian Rekod Perubahan</div>
+            <div class="panel-desc">
+              Cari berdasarkan unit rumah atau nombor plat, status dan jenis tindakan.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <form id="searchForm" class="changes-search-form">
+
+            <input
+              id="q"
+              type="search"
+              placeholder="Cari unit rumah atau nombor plat..."
+              autocomplete="off"
+            >
+
+            <select id="statusFilter">
+              <option value="all">Semua Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+            </select>
+
+            <select id="actionFilter">
+              <option value="all">Semua Tindakan</option>
+              <option value="ADD">ADD</option>
+              <option value="UPDATE">UPDATE</option>
+              <option value="DELETE">DELETE</option>
+              <option value="BLOCK">BLOCK</option>
+              <option value="UNBLOCK">UNBLOCK</option>
+            </select>
+
+            <button id="search" type="submit">CARI</button>
+            <button id="reset" type="button" class="back">RESET</button>
+
+          </form>
+</div>
+      </section>
+
+      <!-- SENARAI REKOD -->
+      <section class="panel">
+
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Senarai Rekod Perubahan</div>
+            <div class="panel-desc">
+              Senarai rujukan perubahan untuk tindakan dan semakan manual.
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarikh &amp; Masa</th>
+                <th>Tindakan</th>
+                <th>Unit Rumah</th>
+                <th>Maklumat Lama</th>
+                <th>Maklumat Baharu</th>
+                <th>Status</th>
+                <th>Pengesahan</th>
+              </tr>
+            </thead>
+
+            <tbody id="rows">
+              <tr>
+                <td colspan="7" class="empty">Memuatkan rekod...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-body">
+
+          <div class="pagination pagination-residents">
+
+            <div id="paginationInfo" class="pagination-info">
+              Memuatkan rekod...
+            </div>
+
+            <div class="pagination-right">
+              <div
+                id="paginationControls"
+                class="pagination-controls"
+                aria-label="Navigasi halaman rekod">
+              </div>
+
+              <span id="pageInfo" class="pagination-page-info"></span>
+            </div>
+
+          </div>
+
+          <div id="count" class="foot"></div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/layout.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+(() => {
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+
+const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
+
+const token =
+  (window.PPAIAuth && typeof window.PPAIAuth.getToken === 'function'
+    ? window.PPAIAuth.getToken()
+    : '') ||
+  sessionStorage.getItem(TOKEN_KEY) ||
+  '';
+
+const $ = id => document.getElementById(id);
+
+let records = [];
+let currentPage = 1;
+
+const PAGE_SIZE = 10;
+
+
+/* ESCAPE HTML */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+
+/* JSONP */
+function jsonp(baseUrl, params = {}) {
+
+  return new Promise((resolve, reject) => {
+
+    const cb = 'ppaiCb' + Date.now() +
+      Math.floor(Math.random() * 10000);
+
+    const script = document.createElement('script');
+
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(Error(
+        'API tidak memberi respons dalam 20 saat. Semak URL deployment dan fungsi doGet(e).'
+      ));
+    }, 20000);
+
+    function cleanup() {
+      if (settled) return;
+
+      settled = true;
+      clearTimeout(timer);
+      delete window[cb];
+      script.remove();
+    }
+
+    window[cb] = data => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(Error(
+        'Gagal menghubungi API. Semak URL Web App dan kebenaran akses deployment.'
+      ));
+    };
+
+    const url = new URL(baseUrl);
+
+    Object.entries({
+      ...params,
+      token,
+      callback: cb
+    }).forEach(([key, value]) => {
+      url.searchParams.set(key, String(value ?? ''));
+    });
+
+    script.src = url.toString();
+
+    document.head.appendChild(script);
+
+  });
+}
+
+
+/* API */
+function api(task, p = {}) {
+
+  return jsonp(
+    API_URL + '?' + new URLSearchParams({
+      action: 'kenderaan',
+      task,
+      ...p
+    })
+  );
+
+}
+
+
+/* PAPAR RALAT DALAM JADUAL */
+function message(msg) {
+  $('rows').innerHTML = `
+    <tr>
+      <td colspan="7" class="empty">${esc(msg)}</td>
+    </tr>
+  `;
+  $('paginationControls').innerHTML = '';
+  $('paginationInfo').textContent = 'Gagal memuatkan data';
+  $('pageInfo').textContent = '';
+  $('count').textContent = '';
+}
+
+/* MAKLUMAT KENDERAAN */
+function vehicleInfo(category, type, plate) {
+
+  const parts = [category, type, plate]
+    .filter(v => String(v || '').trim());
+
+  return parts.length
+    ? parts.map(esc).join(' · ')
+    : '—';
+
+}
+
+
+/* GLOBAL BADGE CLASS */
+function badgeClass(value) {
+
+  const v = String(value || '')
+    .trim()
+    .toUpperCase();
+
+  return {
+
+    PENDING: 'badge-pending',
+    APPROVED: 'badge-approved',
+
+    ADD: 'badge-add',
+    UPDATE: 'badge-update',
+    DELETE: 'badge-delete',
+
+    BLOCK: 'badge-block',
+    UNBLOCK: 'badge-unblock'
+
+  }[v] || 'badge-neutral';
+
+}
+
+
+/* RENDER TABLE */
+function renderPage() {
+
+  const total = records.length;
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(total / PAGE_SIZE)
+  );
+
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+
+  const pageRecords = records.slice(
+    start,
+    start + PAGE_SIZE
+  );
+
+  $('rows').innerHTML = pageRecords.length
+
+    ? pageRecords.map(r => `
+
+      <tr>
+
+        <td>${esc(r.dateTime || '—')}</td>
+
+        <td>
+          <span class="badge ${badgeClass(r.action)}">
+            ${esc(r.action || '—')}
+          </span>
+        </td>
+
+        <td class="unit">
+          ${esc(r.unit || '—')}
+        </td>
+
+        <td>
+          <div class="change-detail">
+            ${vehicleInfo(
+              r.oldCategory,
+              r.oldVehicleType,
+              r.oldPlate
+            )}
+          </div>
+        </td>
+
+        <td>
+          <div class="change-detail">
+            ${vehicleInfo(
+              r.newCategory,
+              r.newVehicleType,
+              r.newPlate
+            )}
+          </div>
+        </td>
+
+        <td>
+          <span class="badge ${badgeClass(r.status)}">
+            ${esc(r.status || '—')}
+          </span>
+        </td>
+
+        <td>
+          <div class="actions">
+
+            ${
+              String(r.status || '').toLowerCase() === 'pending'
+
+              ? `
+                <button
+                  type="button"
+                  class="approve-btn"
+                  data-approve="${Number(r.row)}"
+                  title="Tandakan sebagai Approved"
+                  aria-label="Tandakan sebagai Approved">
+                  ✓
+                </button>
+              `
+
+              : `
+                <span
+                  class="approved-mark"
+                  title="Telah diluluskan"
+                  aria-label="Telah diluluskan">
+                  ✓
+                </span>
+              `
+            }
+
+          </div>
+        </td>
+
+      </tr>
+
+    `).join('')
+
+    : `
+      <tr>
+        <td colspan="7" class="empty">
+          Tiada rekod perubahan ditemui.
+        </td>
+      </tr>
+    `;
+
+
+  /* PAGINATION INFO */
+  $('paginationInfo').textContent = total
+
+    ? `Memaparkan ${start + 1}–${Math.min(
+        start + PAGE_SIZE,
+        total
+      )} daripada ${total} rekod`
+
+    : '0 rekod ditemui';
+
+
+  $('count').textContent = total
+    ? `${total} rekod ditemui`
+    : '0 rekod ditemui';
+
+
+  /* PAGINATION BUTTONS */
+  const pagination = $('paginationControls');
+
+  if (totalPages <= 1) {
+
+    pagination.innerHTML = '';
+
+    $('pageInfo').textContent =
+      total ? 'Halaman 1 daripada 1' : '';
+
+    return;
+  }
+
+  let html = `
+    <button
+      type="button"
+      data-page="${currentPage - 1}"
+      ${currentPage === 1 ? 'disabled' : ''}>
+      ‹ Sebelum
+    </button>
+  `;
+
+  const pages = new Set([1, totalPages]);
+
+  for (
+    let p = Math.max(1, currentPage - 2);
+    p <= Math.min(totalPages, currentPage + 2);
+    p++
+  ) {
+    pages.add(p);
+  }
+
+  const sortedPages = Array.from(pages)
+    .sort((a, b) => a - b);
+
+  let previous = 0;
+
+  for (const page of sortedPages) {
+
+    if (previous && page - previous > 1) {
+      html += `
+        <span class="ellipsis" aria-hidden="true">…</span>
+      `;
+    }
+
+    html += `
+      <button
+        type="button"
+        data-page="${page}"
+        class="${page === currentPage ? 'active' : ''}"
+        ${page === currentPage ? 'aria-current="page"' : ''}>
+        ${page}
+      </button>
+    `;
+
+    previous = page;
+  }
+
+  html += `
+    <button
+      type="button"
+      data-page="${currentPage + 1}"
+      ${currentPage === totalPages ? 'disabled' : ''}>
+      Seterusnya ›
+    </button>
+  `;
+
+  pagination.innerHTML = html;
+
+  $('pageInfo').textContent =
+    `Halaman ${currentPage} daripada ${totalPages}`;
+
+}
+
+
+/* SEARCH */
+async function search() {
+
+  $('rows').innerHTML = `
+    <tr>
+      <td colspan="7" class="empty">Mencari...</td>
+    </tr>
+  `;
+
+  $('paginationControls').innerHTML = '';
+
+  const r = await api('changes', {
+
+    q: $('q').value.trim(),
+
+    status: $('statusFilter').value,
+
+    actionFilter: $('actionFilter').value
+
+  });
+
+  if (!r.success) {
+    throw Error(
+      r.message || 'Gagal mendapatkan rekod perubahan.'
+    );
+  }
+
+  records = r.records || [];
+
+  currentPage = 1;
+
+  renderPage();
+
+}
+
+
+/* SEARCH FORM */
+$('searchForm').onsubmit = e => {
+
+  e.preventDefault();
+
+  search().catch(err => message(err.message));
+
+};
+
+
+/* RESET */
+$('reset').onclick = () => {
+
+  $('q').value = '';
+
+  $('statusFilter').value = 'all';
+
+  $('actionFilter').value = 'all';
+
+  search().catch(err => message(err.message));
+
+};
+
+
+/* APPROVE ACTION */
+$('rows').onclick = async e => {
+
+  const button = e.target.closest('[data-approve]');
+
+  if (!button || button.disabled) return;
+
+  const row = Number(button.dataset.approve);
+
+  if (!Number.isInteger(row) || row < 2) return;
+
+  if (!confirm(
+    'Sahkan perubahan ini sebagai Approved?'
+  )) return;
+
+  button.disabled = true;
+
+  button.textContent = '…';
+
+  try {
+
+    const result = await api('approveChange', { row });
+
+    if (!result.success) {
+      throw Error(
+        result.message || 'Gagal mengemas kini status.'
+      );
+    }
+
+    await search();
+
+
+
+  } catch (err) {
+
+    button.disabled = false;
+
+    button.textContent = '✓';
+
+    message(err.message, 'error');
+
+  }
+
+};
+
+
+/* PAGINATION CLICK */
+$('paginationControls').onclick = e => {
+
+  const button = e.target.closest('[data-page]');
+
+  if (!button || button.disabled) return;
+
+  const page = Number(button.dataset.page);
+
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    page > Math.ceil(records.length / PAGE_SIZE)
+  ) return;
+
+  currentPage = page;
+
+  renderPage();
+
+};
+
+
+/* INITIAL LOAD */
+(async () => {
+
+  try {
+
+    await search();
+
+  } catch (e) {
+
+    message(e.message);
+
+    $('paginationInfo').textContent =
+      'Gagal memuatkan data';
+
+    $('rows').innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          ${esc(e.message)}
+        </td>
+      </tr>
+    `;
+
+  }
+
+})();
+
+})();
+</script>
+
+</body>
+</html>

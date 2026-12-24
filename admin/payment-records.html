@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPAI | Payment Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="payment-records.html" data-title="Payment Records"><div class="app">
+<div id="sidebar-container"></div>
+<main class="main"><div id="header-container"></div>
+<section class="content"><div class="heading"><div><h1>Rekod Pembayaran</h1><div class="sub">Paparan rekod bil dan agihan bayaran mengikut tahun, blok dan unit. Jadual mempunyai pagination.</div></div><div class="filters searching" style="width: 50%;"><select id="yearSelect" aria-label="Tahun"></select><select id="blockSelect" aria-label="Blok"><option value="">Memuatkan blok...</option></select><select id="unitSelect" aria-label="Unit"><option value="">Semua unit</option></select><button id="refreshBtn" onclick="loadIndex()">↻ Muat Semula</button></div></div>
+<div id="message" class="message"></div>
+<section class="panel"><div class="panel-head"><div><div class="panel-title">Status Bil Bulanan</div><div class="panel-desc" id="indexSubtitle">Pilih tahun dan blok untuk melihat status Januari hingga Disember.</div></div></div><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="monthRows"><tr><td colspan="3"><div class="empty">Memuatkan data...</div></td></tr></tbody></table></div></section>
+<section class="panel" id="unitReportPanel" style="display:none">
+<div class="panel-head"><div><div class="panel-title" id="unitReportTitle">Laporan Unit</div><div class="panel-desc">Laporan bulanan unit bagi tahun dipilih.</div></div></div>
+<div class="panel-head"><div class="summary"><div>Bulan berrekod<br><strong id="unitReportCount">0</strong></div><div>Jumlah bil<br><strong id="unitReportBilled">RM0.00</strong></div><div>Jumlah dibayar<br><strong id="unitReportPaid">RM0.00</strong></div><div>Baki tertunggak<br><strong id="unitReportOutstanding">RM0.00</strong></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Bulanan</th><th>Kenderaan</th><th>Parking</th><th>Penambahan</th><th>Jumlah Bil</th><th>Jumlah Dibayar</th><th>Baki</th><th>Status</th><th>Remark</th></tr></thead><tbody id="unitReportRows"></tbody></table></div>
+<div class="panel-head pagination" id="unitReportPagination"></div></section>
+<section class="detail-panel" id="detailPanel">
+<div class="panel"><div class="panel-head"><div><div class="panel-title" id="detailTitle">Butiran Rekod</div><div class="panel-desc" id="detailSubtitle">Rekod bil dan transaksi bagi bulan dipilih.</div></div><button class="back" onclick="closeDetail()">← Kembali</button></div>
+<div class="panel-head"><div class="summary"><div>Bilangan unit dibilkan<br><strong id="billCount">0</strong></div><div>Jumlah bil<br><strong id="billTotal">RM0.00</strong></div><div>Jumlah ditanda Paid<br><strong id="billPaid">RM0.00</strong></div><div>Jumlah ditanda Unpaid<br><strong id="billUnpaid">RM0.00</strong></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Unit</th><th>Nama Penduduk</th><th>Bulanan</th><th>Extra</th><th>Parking</th><th>Penambahan</th><th>Jumlah Bil</th><th>Status Bil</th><th>Remark</th></tr></thead><tbody id="billRows"></tbody></table></div><div class="panel-head pagination" id="billPagination"></div></div>
+<div class="panel"><div class="panel-head"><div><div class="panel-title">Agihan Bayaran</div><div class="panel-desc">Sumber: empat kolum Pay dalam sheet Pembayaran. Setiap agihan kategori dipaparkan sebagai baris berasingan.</div></div></div>
+<div class="panel-head"><div class="summary"><div>Bilangan agihan<br><strong id="detailCount">0</strong></div><div>Jumlah diagihkan<br><strong id="detailTotal">RM0.00</strong></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Unit</th><th>Nama Penduduk</th><th>Kategori</th><th style="text-align:right">Amaun Diagihkan</th><th>Remark</th></tr></thead><tbody id="detailRows"></tbody></table></div><div class="panel-head pagination" id="detailPagination"></div></div></section>
+<div class="foot">Semua data dibaca daripada sheet Pembayaran. Agihan bayaran dibina daripada Pay Monthly, Pay Kenderaan, Pay Parking dan Pay Adjustment. Halaman ini read-only.</div></section></main></div>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
+let callbackCounter=0;const monthNames=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+function apiRequest(params){return new Promise((resolve,reject)=>{const name='ppaiPaymentRecordsCallback_'+(++callbackCounter);const query=new URLSearchParams({...params,callback:name});const script=document.createElement('script');script.src=API_URL+'?'+query.toString();script.async=true;let done=false;const timer=setTimeout(()=>finish(reject,new Error('Sambungan API mengambil masa terlalu lama.')),30000);function finish(fn,value){if(done)return;done=true;clearTimeout(timer);delete window[name];script.remove();fn(value);}window[name]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('Gagal menghubungi Google Apps Script.'));document.head.appendChild(script);});}
+function showMessage(text,type='error'){const el=document.getElementById('message');el.textContent=text;el.className='message show '+type;}
+function clearMessage(){const el=document.getElementById('message');el.textContent='';el.className='message';}
+function money(v){return 'RM'+Number(v||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusBadge(value){const raw=String(value??'').trim();const key=raw.toLowerCase();let cls='status-none';if(['complete','completed','selesai','paid','lunas'].includes(key))cls='status-complete';else if(['partial','sebahagian','separa'].includes(key))cls='status-partial';else if(['pending','unpaid','tertunggak','belum bayar'].includes(key))cls='status-pending';else if(key==='locked')cls='status-locked';else if(key==='draft')cls='status-draft';return `<span class="status-badge ${cls}">${escapeHtml(raw||'Tiada Rekod')}</span>`;}
+
+let billDataPage=[], allocationDataPage=[], billPage=1, allocationPage=1;
+const PAGE_SIZE=12;
+
+let unitReportData=[],unitReportPage=1;
+function onUnitSelectionChanged(){
+ const unit=document.getElementById('unitSelect').value;
+ if(unit) loadUnitAnnualReport();
+ else {document.getElementById('unitReportPanel').style.display='none';document.querySelector('#monthRows').closest('.panel').style.display='';closeDetail();}
+}
+async function loadUnitAnnualReport(){
+ clearMessage();
+ const year=document.getElementById('yearSelect').value,block=document.getElementById('blockSelect').value,unit=document.getElementById('unitSelect').value;
+ if(!block||!unit)return;
+ document.querySelector('#monthRows').closest('.panel').style.display='none';closeDetail();
+ const panel=document.getElementById('unitReportPanel');panel.style.display='';
+ document.getElementById('unitReportTitle').textContent='Laporan Tahunan Unit '+unit+' — '+year;
+ document.getElementById('unitReportRows').innerHTML='<tr><td colspan="10"><div class="empty">Memuatkan laporan...</div></td></tr>';
+ try{
+  const data=await apiRequest({action:'paymentrecordsunitreport',year,block,unit});
+  if(!data||!data.success)throw new Error(data&&data.message||'Gagal mendapatkan laporan unit.');
+  unitReportData=data.months||[];
+  const s=data.summary||{};
+  document.getElementById('unitReportCount').textContent=Number(s.monthCount||0).toLocaleString('en-MY');
+  document.getElementById('unitReportBilled').textContent=money(s.totalBilled);
+  document.getElementById('unitReportPaid').textContent=money(s.totalPaid);
+  document.getElementById('unitReportOutstanding').textContent=money(s.totalOutstanding);
+  unitReportPage=1;renderUnitReportPage();
+ }catch(e){document.getElementById('unitReportRows').innerHTML='<tr><td colspan="10"><div class="empty">Gagal memuatkan laporan.</div></td></tr>';document.getElementById('unitReportPagination').innerHTML='';showMessage(e.message||String(e));}
+}
+function renderUnitReportPage(){
+ const start=(unitReportPage-1)*PAGE_SIZE,rows=unitReportData.slice(start,start+PAGE_SIZE);
+ document.getElementById('unitReportRows').innerHTML=rows.length?rows.map(r=>`<tr><td><strong>${escapeHtml(r.monthLabel||r.month)}</strong></td><td class="money">${money(r.monthly)}</td><td class="money">${money(r.vehicle)}</td><td class="money">${money(r.parking)}</td><td class="money">${money(r.adjustment)}</td><td class="money">${money(r.totalBilled)}</td><td class="money">${money(r.totalPaid)}</td><td class="money">${money(r.outstanding)}</td><td>${statusBadge(r.paymentStatus)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`).join(''):'<tr><td colspan="10"><div class="empty">Tiada rekod bagi unit ini.</div></td></tr>';
+ renderPager('unitReportPagination',unitReportPage,unitReportData.length,'changeUnitReportPage');
+}
+function changeUnitReportPage(delta){const max=Math.max(1,Math.ceil(unitReportData.length/PAGE_SIZE));unitReportPage=Math.min(max,Math.max(1,unitReportPage+delta));renderUnitReportPage();}
+function setupYears(){const s=document.getElementById('yearSelect'),y=new Date().getFullYear();for(let n=y-5;n<=y+1;n++){const o=document.createElement('option');o.value=n;o.textContent=n;s.appendChild(o);}s.value=y;s.addEventListener('change',async()=>{await loadUnits();if(document.getElementById('unitSelect').value)await loadUnitAnnualReport();else await loadIndex();});}
+async function loadBlocks(){try{const data=await apiRequest({action:'paymentrecordsblocks'});if(!data||!data.success)throw new Error(data&&data.message||'Gagal memuatkan senarai blok.');const s=document.getElementById('blockSelect');s.innerHTML='';(data.blocks||[]).forEach(b=>{const o=document.createElement('option');o.value=b.code;o.textContent=b.name;s.appendChild(o);});if(!s.options.length)throw new Error('Tiada blok ACTIVE dijumpai.');s.value=s.options[0].value;s.addEventListener('change',async()=>{await loadUnits();if(document.getElementById('unitSelect').value)await loadUnitAnnualReport();else await loadIndex();});document.getElementById('unitSelect').addEventListener('change',onUnitSelectionChanged);await loadUnits();if(document.getElementById('unitSelect').value)await loadUnitAnnualReport();else await loadIndex();}catch(e){showMessage(e.message||String(e));}}
+async function loadUnits(){const s=document.getElementById('unitSelect');const previous=s.value;s.innerHTML='<option value="">Semua unit</option>';const b=document.getElementById('blockSelect').value,y=document.getElementById('yearSelect').value;if(!b)return;try{const data=await apiRequest({action:'paymentrecordsunits',year:y,block:b});if(!data||!data.success)throw new Error(data&&data.message||'Gagal memuatkan senarai unit.');(data.units||[]).forEach(u=>{const o=document.createElement('option');o.value=u.unit;o.textContent=u.unit+(u.name?' · '+u.name:'');s.appendChild(o);});if([...s.options].some(o=>o.value===previous))s.value=previous;}catch(e){showMessage(e.message||String(e));}}
+async function loadIndex(){clearMessage();document.getElementById('unitReportPanel').style.display='none';document.querySelector('#monthRows').closest('.panel').style.display='';const y=document.getElementById('yearSelect').value,b=document.getElementById('blockSelect').value;if(!b)return;const body=document.getElementById('monthRows');body.innerHTML='<tr><td colspan="3"><div class="empty">Memuatkan data...</div></td></tr>';document.getElementById('refreshBtn').disabled=true;try{const data=await apiRequest({action:'paymentrecordslist',year:y,block:b});if(!data||!data.success)throw new Error(data&&data.message||'Gagal mendapatkan status bil.');document.getElementById('indexSubtitle').textContent='Tahun '+y+' · '+(data.blockName||b);body.innerHTML=(data.months||[]).map(m=>{const label=monthNames[m.monthNumber-1]||m.month;const cls=m.status==='LOCKED'?'locked':m.status==='DRAFT'?'draft':'none';return `<tr><td><strong>${label}</strong></td><td><span class="tag ${cls}">${escapeHtml(m.status)}</span></td><td>${m.hasRecords?`<button class="view" onclick="viewMonth('${m.month}')">View</button>`:'—'}</td></tr>`;}).join('')||'<tr><td colspan="3"><div class="empty">Tiada data.</div></td></tr>';closeDetail();}catch(e){body.innerHTML='<tr><td colspan="3"><div class="empty">Tidak dapat memuatkan data.</div></td></tr>';showMessage(e.message||String(e));}finally{document.getElementById('refreshBtn').disabled=false;}}
+async function viewMonth(month){clearMessage();const b=document.getElementById('blockSelect').value,u=document.getElementById('unitSelect').value;const panel=document.getElementById('detailPanel');panel.classList.add('show');document.getElementById('detailTitle').textContent='Butiran Rekod — '+monthNames[Number(month.slice(5,7))-1]+' '+month.slice(0,4);document.getElementById('detailSubtitle').textContent='Blok '+b+' · '+(u?'Unit '+u:'Semua unit')+' · Data daripada sheet Pembayaran.';document.getElementById('billRows').innerHTML='<tr><td colspan="9"><div class="empty">Memuatkan rekod bil...</div></td></tr>';document.getElementById('detailRows').innerHTML='<tr><td colspan="6"><div class="empty">Memuatkan agihan...</div></td></tr>';panel.scrollIntoView({behavior:'smooth',block:'start'});try{const data=await apiRequest({action:'paymentrecordsdetail',month,block:b,unit:u});if(!data||!data.success)throw new Error(data&&data.message||'Gagal mendapatkan butiran rekod.');const bs=data.billSummary||{};document.getElementById('billCount').textContent=Number(bs.count||0).toLocaleString('en-MY');document.getElementById('billTotal').textContent=money(bs.totalAmount);document.getElementById('billPaid').textContent=money(bs.paidAmount);document.getElementById('billUnpaid').textContent=money(bs.unpaidAmount);
+billDataPage=data.bills||[];allocationDataPage=data.records||[];billPage=1;allocationPage=1;renderBillPage();renderAllocationPage();const ts=data.transactionSummary||{};document.getElementById('detailCount').textContent=Number(ts.count||0).toLocaleString('en-MY');document.getElementById('detailTotal').textContent=money(ts.totalAmount);
+}catch(e){document.getElementById('billRows').innerHTML='<tr><td colspan="9"><div class="empty">Gagal memuatkan rekod bil.</div></td></tr>';document.getElementById('detailRows').innerHTML='<tr><td colspan="6"><div class="empty">Gagal memuatkan agihan.</div></td></tr>';showMessage(e.message||String(e));}}
+function renderBillPage(){const start=(billPage-1)*PAGE_SIZE,rows=billDataPage.slice(start,start+PAGE_SIZE);document.getElementById('billRows').innerHTML=rows.length?rows.map(r=>{const item=(key)=>r.lineItems.find(x=>x.category===key)||{amount:0,paymentStatus:'—'};const cell=(x)=>`${money(x.amount)}<div class="panel-desc">${escapeHtml(x.paymentStatus)}</div>`;return `<tr><td><strong>${escapeHtml(r.unit||'—')}</strong></td><td>${escapeHtml(r.residentName||'—')}</td><td>${cell(item('bulanan'))}</td><td>${cell(item('extra'))}</td><td>${cell(item('parking'))}</td><td>${cell(item('penambahan'))}</td><td class="money">${money(r.totalAmount)}</td><td>${statusBadge(r.billStatus)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`;}).join(''):'<tr><td colspan="9"><div class="empty">Tiada rekod bil untuk pilihan ini.</div></td></tr>';renderPager('billPagination',billPage,billDataPage.length,'changeBillPage');}
+function renderAllocationPage(){const start=(allocationPage-1)*PAGE_SIZE,rows=allocationDataPage.slice(start,start+PAGE_SIZE);document.getElementById('detailRows').innerHTML=rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.billingMonth||'—')}</td><td><strong>${escapeHtml(r.unit||'—')}</strong></td><td>${escapeHtml(r.residentName||'—')}</td><td>${escapeHtml(r.category||'—')}</td><td class="money">${money(r.amount)}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">Tiada agihan bayaran untuk pilihan ini.</div></td></tr>';renderPager('detailPagination',allocationPage,allocationDataPage.length,'changeAllocationPage');}
+function renderPager(id,page,total,handler){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));const el=document.getElementById(id);el.innerHTML=`<span>${Number(total).toLocaleString('en-MY')} rekod</span><button class="back" onclick="${handler}(-1)" ${page<=1?'disabled':''}>← Sebelum</button><span class="page-info">Halaman ${page} / ${pages}</span><button class="back" onclick="${handler}(1)" ${page>=pages?'disabled':''}>Seterusnya →</button>`;}
+function changeBillPage(delta){const max=Math.max(1,Math.ceil(billDataPage.length/PAGE_SIZE));billPage=Math.min(max,Math.max(1,billPage+delta));renderBillPage();}
+function changeAllocationPage(delta){const max=Math.max(1,Math.ceil(allocationDataPage.length/PAGE_SIZE));allocationPage=Math.min(max,Math.max(1,allocationPage+delta));renderAllocationPage();}
+function closeDetail(){document.getElementById('detailPanel').classList.remove('show');}
+setupYears();loadBlocks();
+</script></body></html>
