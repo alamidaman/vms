@@ -9,576 +9,662 @@
 <link rel="stylesheet" href="css/style.css">
 
 <style>
-/* ========================================
-   PENYATA AKAUN - REPORT
-======================================== */
+
+/* ==========================================
+   REPORT HEADER & LOGO
+========================================== */
 
 .report-brand {
-  text-align: center;
+    text-align: center;
 }
 
 .report-brand .brandmark {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px;
 }
 
 .report-brand .brandmark img {
-  display: block;
-  width: 160px;
-  max-width: 100%;
-  height: 65px;
-  object-fit: contain;
+    display: block;
+    width: 180px;
+    height: 75px;
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .report-brand h2 {
-  margin: 0 0 5px;
+    margin: 0 0 5px;
 }
 
 .report-sub {
-  margin: 4px 0;
+    margin: 4px 0;
 }
 
 .report-brand .period {
-  margin-top: 12px;
+    margin-top: 12px;
 }
 
-/* ========================================
-   PRINT SETTINGS
-======================================== */
+
+/* ==========================================
+   PRINT PAGE
+========================================== */
 
 @page {
-  size: A4 portrait;
-  margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm;
 }
+
+
+/* ==========================================
+   PRINT STYLING
+========================================== */
 
 @media print {
 
-  html,
-  body {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
 
-  body {
-    font-size: 11px !important;
-  }
+    html,
+    body {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        font-size: 12px !important;
+    }
 
-  /* Sembunyikan elemen sistem */
-  #sidebar-container,
-  #header-container,
-  .sidebar,
-  .heading,
-  .filters,
-  #message,
-  #generate,
-  #print {
-    display: none !important;
-  }
+    /* Hide system interface */
 
-  /* Lebarkan kandungan */
-  .app,
-  .main,
-  .content {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
-  }
+    #sidebar-container,
+    #header-container,
+    .heading,
+    .filters,
+    #message,
+    #generate,
+    #print {
+        display: none !important;
+    }
 
-  /* Panel laporan */
-  .panel {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 22px 24px !important;
-    box-sizing: border-box !important;
-    background: #fff !important;
-    border: 1px solid #ddd !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
+    /* Main layout */
 
-  /* Logo */
-  .report-brand {
-    display: block !important;
-    text-align: center !important;
-    margin-bottom: 22px !important;
-    page-break-inside: avoid !important;
-  }
+    .app,
+    .main,
+    .content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+        zoom: 1 !important;
+        background: #fff !important;
+    }
 
-  .report-brand .brandmark {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin-bottom: 12px !important;
-  }
+    /* Report panel */
 
-  .report-brand .brandmark img {
-    display: block !important;
-    width: 160px !important;
-    height: 65px !important;
-    max-width: 100% !important;
-    object-fit: contain !important;
-  }
+    .panel {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+    }
 
-  .report-brand h2 {
-    margin: 0 0 5px !important;
-  }
+    /* Report logo */
 
-  /* Tajuk seksyen */
-  .report-section-title {
-    page-break-after: avoid !important;
-  }
+    .report-brand {
+        display: block !important;
+        text-align: center !important;
+        margin-bottom: 25px !important;
+        page-break-inside: avoid !important;
+    }
 
-  /* Statistik */
-  .report-stats {
-    page-break-inside: avoid !important;
-  }
+    .report-brand .brandmark {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin: 0 auto 12px !important;
+    }
 
-  /* Jadual */
-  .report-table-panel {
-    overflow: visible !important;
-    page-break-inside: auto !important;
-  }
+    .report-brand .brandmark img {
+        display: block !important;
+        width: 180px !important;
+        height: 75px !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+    }
 
-  table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-  }
+    .report-brand h2 {
+        font-size: 20px !important;
+        margin: 0 0 5px !important;
+    }
 
-  thead {
-    display: table-header-group !important;
-  }
+    .report-sub {
+        font-size: 12px !important;
+    }
 
-  tfoot {
-    display: table-row-group !important;
-  }
+    .period {
+        font-size: 12px !important;
+    }
 
-  tr {
-    page-break-inside: avoid !important;
-  }
+    /* Section headings */
 
-  th,
-  td {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+    .report-section-title {
+        font-size: 13px !important;
+        margin-top: 20px !important;
+        margin-bottom: 10px !important;
+        page-break-after: avoid !important;
+    }
 
-  /* Status */
-  .report-status {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+    /* Summary cards */
 
-  /* Nota laporan */
-  .report-footnote {
-    page-break-inside: avoid !important;
-  }
+    .report-stats {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100% !important;
+        page-break-inside: avoid !important;
+    }
+
+    .report-stat {
+        min-width: 0 !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    .report-stat .label {
+        font-size: 11px !important;
+    }
+
+    .report-stat .value {
+        font-size: 20px !important;
+    }
+
+    /* Table */
+
+    .report-table-panel {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        overflow: visible !important;
+        page-break-inside: auto !important;
+    }
+
+    table {
+        width: 100% !important;
+        max-width: none !important;
+        table-layout: auto !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+    }
+
+    thead {
+        display: table-header-group !important;
+    }
+
+    tfoot {
+        display: table-row-group !important;
+    }
+
+    tr {
+        page-break-inside: avoid !important;
+    }
+
+    th,
+    td {
+        padding: 9px 7px !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    th {
+        white-space: normal !important;
+    }
+
+    .amount {
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+
+    /* Status colors */
+
+    .report-status {
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Footer */
+
+    .report-footnote {
+        font-size: 10px !important;
+        margin-top: 12px !important;
+        page-break-inside: avoid !important;
+    }
+
 }
-</style>
 
+</style>
 </head>
+
 
 <body data-page="penyata-akaun.html" data-title="Penyata Akaun">
 
 <div class="app">
 
-  <div id="sidebar-container"></div>
+    <div id="sidebar-container"></div>
 
-  <main class="main">
+    <main class="main">
 
-    <div id="header-container"></div>
+        <div id="header-container"></div>
 
-    <section class="content">
+        <section class="content">
 
-      <div class="heading">
+            <!-- PAGE HEADING -->
 
-        <div>
-          <h1>Penyata Akaun</h1>
-          <div class="sub">
-            Jana laporan keseluruhan bayaran maintenance mengikut tahun.
-          </div>
-        </div>
+            <div class="heading">
 
-        <div class="filters">
+                <div>
+                    <h1>Penyata Akaun</h1>
 
-          <label class="field">
-            <select id="year" aria-label="Pilih tahun laporan"></select>
-          </label>
+                    <div class="sub">
+                        Jana laporan keseluruhan bayaran maintenance mengikut tahun.
+                    </div>
+                </div>
 
-          <button class="primary" id="generate">
-            Jana Laporan
-          </button>
+                <div class="filters">
 
-          <button id="print" onclick="window.print()">
-            Cetak / Simpan PDF
-          </button>
+                    <label class="field">
+                        <select id="year" aria-label="Pilih tahun laporan"></select>
+                    </label>
 
-        </div>
+                    <button class="primary" id="generate">
+                        Jana Laporan
+                    </button>
 
-      </div>
+                    <button id="print" onclick="window.print()">
+                        Cetak / Simpan PDF
+                    </button>
 
-      <div id="message" class="message"></div>
+                </div>
 
-      <div class="panel" style="padding:22px 24px">
+            </div>
 
-        <!-- REPORT HEADER -->
 
-        <header class="report-brand">
+            <div id="message" class="message"></div>
 
-          <div class="brandmark">
-            <img
-              src="assets/logo.png"
-              alt="Alam Idaman Logo"
-            >
-          </div>
 
-          <h2>ALAM IDAMAN</h2>
+            <!-- REPORT -->
 
-          <div class="report-sub">
-            <b>LAPORAN KESELURUHAN BAYARAN MAINTENANCE</b>
-          </div>
+            <div class="panel" style="padding:22px 24px">
 
-          <div class="report-sub">
-            PPAI · TAMAN TASIK PUCHONG
-          </div>
+                <!-- REPORT BRAND -->
 
-          <div class="period" id="period">
-            TAHUN — · —
-          </div>
+                <header class="report-brand">
 
-        </header>
+                    <div class="brandmark">
+                        <img
+                            src="assets/logo.png"
+                            alt="Alam Idaman"
+                        >
+                    </div>
 
-        <!-- SUMMARY -->
+                    <h2>ALAM IDAMAN</h2>
 
-        <div class="report-section-title">
-          1. RINGKASAN STATUS PENDUDUK
-        </div>
+                    <div class="report-sub">
+                        <b>LAPORAN KESELURUHAN BAYARAN MAINTENANCE</b>
+                    </div>
 
-        <section class="report-stats">
+                    <div class="report-sub">
+                        PPAI · TAMAN TASIK PUCHONG
+                    </div>
 
-          <div class="report-stat">
-            <div class="label">Paid</div>
-            <div class="value" id="paidCount">—</div>
-          </div>
+                    <div class="period" id="period">
+                        TAHUN — · —
+                    </div>
 
-          <div class="report-stat">
-            <div class="label">Partial</div>
-            <div class="value" id="partialCount">—</div>
-          </div>
+                </header>
 
-          <div class="report-stat">
-            <div class="label">No Payment</div>
-            <div class="value" id="noneCount">—</div>
-          </div>
 
-          <div class="report-stat">
-            <div class="label">Rumah Kosong</div>
-            <div class="value" id="vacantCount">—</div>
-          </div>
+                <!-- SUMMARY -->
+
+                <div class="report-section-title">
+                    1. RINGKASAN STATUS PENDUDUK
+                </div>
+
+
+                <section class="report-stats">
+
+                    <div class="report-stat">
+                        <div class="label">Paid</div>
+                        <div class="value" id="paidCount">—</div>
+                    </div>
+
+                    <div class="report-stat">
+                        <div class="label">Partial</div>
+                        <div class="value" id="partialCount">—</div>
+                    </div>
+
+                    <div class="report-stat">
+                        <div class="label">No Payment</div>
+                        <div class="value" id="noneCount">—</div>
+                    </div>
+
+                    <div class="report-stat">
+                        <div class="label">Rumah Kosong</div>
+                        <div class="value" id="vacantCount">—</div>
+                    </div>
+
+                </section>
+
+
+                <!-- ARREARS -->
+
+                <div class="report-section-title" id="arrearsHeading">
+                    2. SENARAI TUNGGAKAN (— UNIT)
+                </div>
+
+
+                <div class="report-table-panel table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Unit</th>
+                                <th>Nama Penduduk</th>
+
+                                <th style="text-align:right">
+                                    Tunggakan Maintenance (RM)
+                                </th>
+
+                                <th>Status</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody id="arrearsBody">
+
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    Laporan belum dijana.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+
+                        <tfoot>
+
+                            <tr>
+
+                                <td colspan="2" style="text-align:right">
+                                    JUMLAH TUNGGAKAN
+                                </td>
+
+                                <td class="amount" id="arrearsTotal">
+                                    0.00
+                                </td>
+
+                                <td colspan="2"></td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+
+                <p class="report-footnote">
+                    Laporan tunggakan berdasarkan rekod bayaran penduduk dalam sheet Pembayaran.
+                </p>
+
+            </div>
 
         </section>
 
-        <!-- ARREARS TABLE -->
-
-        <div class="report-section-title" id="arrearsHeading">
-          2. SENARAI TUNGGAKAN (— UNIT)
-        </div>
-
-        <div class="report-table-panel table-wrap">
-
-          <table>
-
-            <thead>
-              <tr>
-                <th>Unit</th>
-                <th>Nama Penduduk</th>
-                <th style="text-align:right">
-                  Tunggakan Maintenance (RM)
-                </th>
-                <th>Status</th>
-                <th>Remark</th>
-              </tr>
-            </thead>
-
-            <tbody id="arrearsBody">
-
-              <tr>
-                <td colspan="5" class="empty">
-                  Laporan belum dijana.
-                </td>
-              </tr>
-
-            </tbody>
-
-            <tfoot>
-
-              <tr>
-                <td colspan="2" style="text-align:right">
-                  JUMLAH TUNGGAKAN
-                </td>
-
-                <td class="amount" id="arrearsTotal">
-                  0.00
-                </td>
-
-                <td colspan="2"></td>
-              </tr>
-
-            </tfoot>
-
-          </table>
-
-        </div>
-
-        <p class="report-footnote">
-          Laporan tunggakan berdasarkan rekod bayaran penduduk dalam sheet Pembayaran.
-        </p>
-
-      </div>
-
-    </section>
-
-  </main>
+    </main>
 
 </div>
+
 
 <script src="js/auth.js"></script>
 <script src="js/layout.js"></script>
 
+
 <script>
 
-/* ========================================
+/* ==========================================
    API CONFIGURATION
-======================================== */
+========================================== */
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
 
 
-/* ========================================
+/* ==========================================
    HELPERS
-======================================== */
+========================================== */
 
 const $ = id => document.getElementById(id);
 
 const money = n => Number(n || 0).toLocaleString('en-MY', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
 });
 
 const monthNames = [
-  'JANUARI',
-  'FEBRUARI',
-  'MAC',
-  'APRIL',
-  'MEI',
-  'JUN',
-  'JULAI',
-  'OGOS',
-  'SEPTEMBER',
-  'OKTOBER',
-  'NOVEMBER',
-  'DISEMBER'
+    'JANUARI',
+    'FEBRUARI',
+    'MAC',
+    'APRIL',
+    'MEI',
+    'JUN',
+    'JULAI',
+    'OGOS',
+    'SEPTEMBER',
+    'OKTOBER',
+    'NOVEMBER',
+    'DISEMBER'
 ];
 
 function setMessage(s) {
-  $('message').textContent = s;
+    $('message').textContent = s;
 }
 
 function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[c]));
 }
 
 
-/* ========================================
+/* ==========================================
    RENDER REPORT
-======================================== */
+========================================== */
 
 function render(data, year) {
 
-  $('period').textContent =
-    `TAHUN ${year} · JANUARI–DISEMBER`;
+    $('period').textContent =
+        `TAHUN ${year} · JANUARI–DISEMBER`;
 
-  const s = data.summary || {};
+    const s = data.summary || {};
 
-  $('paidCount').textContent = s.paidCount ?? 0;
-  $('partialCount').textContent = s.partialCount ?? 0;
-  $('noneCount').textContent = s.noPaymentCount ?? 0;
-  $('vacantCount').textContent = s.vacantCount ?? 0;
+    $('paidCount').textContent = s.paidCount ?? 0;
+    $('partialCount').textContent = s.partialCount ?? 0;
+    $('noneCount').textContent = s.noPaymentCount ?? 0;
+    $('vacantCount').textContent = s.vacantCount ?? 0;
 
-  const rows = data.arrears || [];
+    const rows = data.arrears || [];
 
-  $('arrearsHeading').textContent =
-    `2. SENARAI TUNGGAKAN (${rows.length} UNIT)`;
+    $('arrearsHeading').textContent =
+        `2. SENARAI TUNGGAKAN (${rows.length} UNIT)`;
 
-  $('arrearsBody').innerHTML = rows.length
-    ? rows.map(r => {
+    $('arrearsBody').innerHTML = rows.length
+        ? rows.map(r => {
 
-        const cls =
-          r.status === 'PAID' ? 'paid' :
-          r.status === 'PARTIAL' ? 'partial' :
-          r.status === 'RUMAH KOSONG' ? 'vacant' :
-          'none';
+            const cls =
+                r.status === 'PAID' ? 'paid' :
+                r.status === 'PARTIAL' ? 'partial' :
+                r.status === 'RUMAH KOSONG' ? 'vacant' :
+                'none';
 
-        return `
-          <tr>
-            <td>${esc(r.unit)}</td>
-            <td>${esc(r.resident)}</td>
-            <td class="amount">${money(r.outstanding)}</td>
-            <td class="report-status ${cls}">
-              ${esc(r.status)}
-            </td>
-            <td>${esc(r.remark)}</td>
-          </tr>
+            return `
+                <tr>
+                    <td>${esc(r.unit)}</td>
+                    <td>${esc(r.resident)}</td>
+                    <td class="amount">${money(r.outstanding)}</td>
+                    <td class="report-status ${cls}">
+                        ${esc(r.status)}
+                    </td>
+                    <td>${esc(r.remark)}</td>
+                </tr>
+            `;
+
+        }).join('')
+
+        : `
+            <tr>
+                <td colspan="5" class="empty">
+                    Tiada tunggakan untuk bulan ini.
+                </td>
+            </tr>
         `;
 
-      }).join('')
-
-    : `
-      <tr>
-        <td colspan="5" class="empty">
-          Tiada tunggakan untuk bulan ini.
-        </td>
-      </tr>
-    `;
-
-  $('arrearsTotal').textContent =
-    money(s.totalOutstanding || 0);
+    $('arrearsTotal').textContent =
+        money(s.totalOutstanding || 0);
 }
 
 
-/* ========================================
+/* ==========================================
    JSONP API REQUEST
-======================================== */
+========================================== */
 
 let statementCallbackCounter = 0;
 
 function statementApiRequest(params) {
 
-  return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
 
-    const name =
-      'ppaiStatementCallback_' + (++statementCallbackCounter);
+        const name =
+            'ppaiStatementCallback_' + (++statementCallbackCounter);
 
-    const query = new URLSearchParams({
-      ...params,
-      callback: name
+        const query = new URLSearchParams({
+            ...params,
+            callback: name
+        });
+
+        const script = document.createElement('script');
+
+        script.src = API_URL + '?' + query.toString();
+        script.async = true;
+
+        let done = false;
+
+        const timer = setTimeout(() => {
+            finish(
+                reject,
+                new Error('Sambungan API mengambil masa terlalu lama.')
+            );
+        }, 30000);
+
+        function finish(fn, value) {
+
+            if (done) return;
+
+            done = true;
+
+            clearTimeout(timer);
+
+            delete window[name];
+
+            script.remove();
+
+            fn(value);
+        }
+
+        window[name] = data => finish(resolve, data);
+
+        script.onerror = () => {
+            finish(
+                reject,
+                new Error('Gagal menghubungi Google Apps Script.')
+            );
+        };
+
+        document.head.appendChild(script);
+
     });
-
-    const script = document.createElement('script');
-
-    script.src = API_URL + '?' + query.toString();
-    script.async = true;
-
-    let done = false;
-
-    const timer = setTimeout(() => {
-      finish(
-        reject,
-        new Error('Sambungan API mengambil masa terlalu lama.')
-      );
-    }, 30000);
-
-    function finish(fn, value) {
-
-      if (done) return;
-
-      done = true;
-
-      clearTimeout(timer);
-
-      delete window[name];
-
-      script.remove();
-
-      fn(value);
-    }
-
-    window[name] = data => finish(resolve, data);
-
-    script.onerror = () => {
-      finish(
-        reject,
-        new Error('Gagal menghubungi Google Apps Script.')
-      );
-    };
-
-    document.head.appendChild(script);
-
-  });
 }
 
 
-/* ========================================
+/* ==========================================
    GENERATE REPORT
-======================================== */
+========================================== */
 
 async function generate() {
 
-  const year = $('year').value;
+    const year = $('year').value;
 
-  if (!year) {
-    setMessage('Sila pilih tahun laporan.');
-    return;
-  }
-
-  if (API_URL.includes('PASTE_YOUR')) {
-    setMessage('Sila tetapkan API_URL Web App dalam fail HTML.');
-    return;
-  }
-
-  $('generate').disabled = true;
-
-  setMessage('Sedang menjana laporan…');
-
-  try {
-
-    const data = await statementApiRequest({
-      action: 'statementreport',
-      year
-    });
-
-    if (!data || data.success === false) {
-      throw new Error(
-        data && data.message || 'Gagal mendapatkan laporan.'
-      );
+    if (!year) {
+        setMessage('Sila pilih tahun laporan.');
+        return;
     }
 
-    render(data, year);
+    $('generate').disabled = true;
 
-    setMessage('Laporan tahunan berjaya dijana.');
+    setMessage('Sedang menjana laporan…');
 
-  } catch (e) {
+    try {
 
-    setMessage('Gagal menjana laporan: ' + e.message);
+        const data = await statementApiRequest({
+            action: 'statementreport',
+            year
+        });
 
-  } finally {
+        if (!data || data.success === false) {
+            throw new Error(
+                data && data.message || 'Gagal mendapatkan laporan.'
+            );
+        }
 
-    $('generate').disabled = false;
+        render(data, year);
 
-  }
+        setMessage('Laporan tahunan berjaya dijana.');
+
+    } catch (e) {
+
+        setMessage('Gagal menjana laporan: ' + e.message);
+
+    } finally {
+
+        $('generate').disabled = false;
+
+    }
 }
 
 
-/* ========================================
+/* ==========================================
    INITIALIZATION
-======================================== */
+========================================== */
 
 $('generate').addEventListener('click', generate);
 
@@ -588,12 +674,12 @@ const currentYear = new Date().getFullYear();
 
 for (let y = currentYear; y >= currentYear - 5; y--) {
 
-  const option = document.createElement('option');
+    const option = document.createElement('option');
 
-  option.value = String(y);
-  option.textContent = String(y);
+    option.value = String(y);
+    option.textContent = String(y);
 
-  yearSelect.appendChild(option);
+    yearSelect.appendChild(option);
 
 }
 
