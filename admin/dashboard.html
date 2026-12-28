@@ -38,6 +38,70 @@
   }
 </style>
 
+
+<style id="dashboard-payment-table-style">
+/* Jadual agihan bayaran - gaya seragam PPAI */
+.dashboard-payment-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-payment-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.dashboard-payment-table th {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 12px 16px;
+  text-transform: uppercase;
+}
+
+.dashboard-payment-table td {
+  font-size: 11px;
+  font-weight: 400;
+  padding: 13px 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.dashboard-payment-table td strong {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.dashboard-payment-table td.money {
+  text-align: right;
+  font-weight: 700;
+}
+
+@media screen and (max-width: 700px) {
+  .dashboard-payment-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .dashboard-payment-table {
+    width: 680px;
+    min-width: 680px;
+  }
+
+  .dashboard-payment-table th,
+  .dashboard-payment-table td {
+    font-size: 11px !important;
+    line-height: 1.5;
+    padding: 12px;
+  }
+}
+</style>
+
 </head>
 <body data-page="dashboard.html" data-title="Ringkasan Pembayaran">
 <div class="app">
@@ -67,7 +131,34 @@
         <section class="panel"><div class="panel-head"><div><div class="panel-title">Status Bil</div><div class="panel-desc">Ringkasan bil bagi bulan dipilih.</div></div></div><div class="panel-body"><div class="summary-list"><div class="summary-item"><small>Bil Selesai</small><strong class="positive" id="paidBillCount">0</strong></div><div class="summary-item"><small>Bil Belum Selesai</small><strong class="negative" id="unpaidBillCount2">0</strong></div><div class="summary-item"><small>Bilangan Agihan</small><strong id="transactionCount2">0</strong></div><div class="summary-item"><small>Jumlah Kutipan</small><strong id="receivedSmall">RM0.00</strong></div></div><div class="footer-note">Jumlah dibayar ialah kutipan transaksi sebenar. Jumlah Extra ialah lebihan agihan selepas jumlah bil bulan dipilih ditolak.</div></div></section>
       </div>
 
-      <section class="panel"><div class="panel-head"><div><div class="panel-title">Agihan Bayaran Mengikut Unit</div><div class="panel-desc">10 agihan bayaran terkini daripada sheet Pembayaran.</div></div><a href="monthly-bill.html" class="tag" style="text-decoration:none">Urus Bil Bulanan →</a></div><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Unit</th><th>Nama Penduduk</th><th>Kategori</th><th style="text-align:right">Amaun Diagihkan</th></tr></thead><tbody id="recentPayments"><tr><td colspan="5"><div class="empty">Memuatkan agihan bayaran...</div></td></tr></tbody></table></div></section>
+      <section class="panel dashboard-payment-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Agihan Bayaran Mengikut Unit</div>
+            <div class="panel-desc">10 agihan bayaran terkini daripada sheet Pembayaran.</div>
+          </div>
+          <a href="monthly-bill.html" class="tag" style="text-decoration:none">Urus Bil Bulanan →</a>
+        </div>
+
+        <div class="table-wrap dashboard-payment-wrap">
+          <table class="dashboard-payment-table">
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th>Unit</th>
+                <th>Nama Penduduk</th>
+                <th>Kategori</th>
+                <th style="text-align:right">Amaun Diagihkan</th>
+              </tr>
+            </thead>
+            <tbody id="recentPayments">
+              <tr>
+                <td colspan="5" class="empty">Memuatkan agihan bayaran...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <div class="footer-note">Semua ringkasan dan agihan bayaran dipaparkan daripada sheet Pembayaran. Data ini ialah jumlah agihan terkumpul, bukan log transaksi individu.</div>
     </section>
   </main>
