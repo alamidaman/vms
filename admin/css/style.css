@@ -1929,9 +1929,34 @@ form.filters button {
 }
 
 /* Seragamkan tulisan nama penduduk dalam mobile */
-@media (max-width: 750px) {
-    #recentPayments td {
-        font-size: 11px !important;
-        font-weight: 400 !important;
+/* Fix saiz teks jadual pada Safari iPhone */
+@media screen and (max-width: 768px) {
+    table td,
+    table th {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
+
+    table td {
+        font-size: 11px !important;
+    }
+
+    table td .resident,
+    table td strong,
+    table td span {
+        font-size: inherit !important;
+    }
+	
+	/* Betulkan saiz nama penduduk pada Safari iPhone */
+	#recentPayments td:nth-child(3) {
+		font-size: 11px !important;
+		line-height: 1.4 !important;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
+	#recentPayments {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
 }
