@@ -13,6 +13,43 @@
   #specialForm > div[style*="grid-column:1/-1"] { grid-column:1 !important; }
 }
 </style>
+<style>
+/* Pagination standard PPAI: desktop dan mobile */
+body[data-page] #pagination.pagination {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 10px;
+}
+body[data-page] #pagination .pagination-controls {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button {
+  flex: 0 0 auto; min-width: 38px; min-height: 36px; padding: 8px 11px;
+  white-space: nowrap; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button.active {
+  background: #245a91; border-color: #245a91; color: #fff;
+}
+body[data-page] #pagination .pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+body[data-page] #pagination .pagination-controls .ellipsis { flex: 0 0 auto; padding: 0 2px; }
+body[data-page] #pagination .pagination-info {
+  flex: 0 0 auto; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box;
+  color: var(--muted, #65758a); font-size: 12px; line-height: 1.5;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body[data-page] #pagination .pagination-controls {
+    flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child,
+  body[data-page] #pagination .pagination-controls button:last-child {
+    width: 36px; min-width: 36px; padding: 0; font-size: 0;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
+  body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
+}
+</style>
+
 </head>
 <body data-page="kenderaan.html" data-title="Pengurusan Kenderaan">
   <div class="app">
@@ -68,10 +105,8 @@
             </table>
           </div>
           <div class="panel-body">
-            <div class="row pagination" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div id="count" class="foot"></div>
-              <div id="pagination" class="filters" aria-label="Navigasi halaman rekod"></div>
-            </div>
+            <div id="resultCount" class="foot"></div>
+            <div id="pagination" class="pagination" aria-label="Navigasi halaman rekod"></div>
           </div>
         </section>
 
@@ -216,31 +251,30 @@ function renderPage(){
  const start=(currentPage-1)*PAGE_SIZE;
  const pageRecords=records.slice(start,start+PAGE_SIZE);
  $('rows').innerHTML=pageRecords.length?pageRecords.map(r=>`<tr class="${r.isSpecial?'special-vehicle-row':''}"><td><b>${esc(r.unit)}</b></td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.category)}${r.isSpecial?' <span class="badge">KHAS</span>':''}</td><td>${esc(r.vehicleType)}</td><td><b>${esc(r.plate)}</b>${r.blockStatus==='BLOCKED'?' <span class="badge not-paid">BLOCKED</span>':''}</td><td>${esc(r.no)}</td><td>${r.isSpecial?`<div class="actions"><button class="edit-btn" data-special-edit="${r.row}">EDIT</button><button class="${r.blockStatus==='BLOCKED'?'btn-green':'btn-orange'}" data-special-block="${r.row}">${r.blockStatus==='BLOCKED'?'UNBLOCK':'BLOCK'}</button><button class="btn-red" data-special-del="${r.row}">PADAM</button></div>`:`<div class="actions"><button class="edit-btn" data-edit="${r.row}">EDIT</button><button class="${r.blockStatus==='BLOCKED'?'btn-green':'btn-orange'}" data-block="${r.row}">${r.blockStatus==='BLOCKED'?'UNBLOCK':'BLOCK'}</button><button class="btn-red" data-del="${r.row}">PADAM</button></div>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tiada rekod kenderaan ditemui.</td></tr>';
- $('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod (${PAGE_SIZE} rekod setiap halaman).`:'0 rekod ditemui';
+ $('resultCount').textContent=total?`${total} rekod ditemui`:'0 rekod ditemui';
  const pagination=$('pagination');
  if(totalPages<=1){pagination.innerHTML='';return;}
- let html=`<button type="button" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>‹ Sebelum</button>`;
+
+ let buttonsHtml=`<button type="button" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>‹ Sebelum</button>`;
  const pages = new Set([1, totalPages]);
  for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) pages.add(p);
- const sortedPages = Array.from(pages).sort((a, b) => a - b);
- let previous = 0;
- for (const page of sortedPages) {
-   if (previous && page - previous > 1) {
-     html += '<span class="ellipsis" aria-hidden="true">…</span>';
-   }
-   html += `<button type="button" data-page="${page}" class="${page===currentPage?'active':''}" ${page===currentPage?'aria-current="page"':''}>${page}</button>`;
-   previous = page;
+ const sortedPages = Array.from(pages).sort((a,b)=>a-b);
+ let previous=0;
+ for(const page of sortedPages){
+   if(previous&&page-previous>1)buttonsHtml+='<span class="ellipsis" aria-hidden="true">…</span>';
+   buttonsHtml+=`<button type="button" data-page="${page}" class="${page===currentPage?'active':''}" ${page===currentPage?'aria-current="page"':''}>${page}</button>`;
+   previous=page;
  }
- html+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button>`;
- html+=`<div class="pagination-info">Halaman ${currentPage} daripada ${totalPages}</div>`;
- pagination.innerHTML=html;
+ buttonsHtml+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button>`;
+ const infoHtml=`<div class="pagination-info">Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod · Halaman ${currentPage} daripada ${totalPages}</div>`;
+ pagination.innerHTML=`<div class="pagination-controls">${buttonsHtml}</div>${infoHtml}`;
 }
 async function search(){
  clear();
  message('Sedang mencari rekod kenderaan...');
  $('rows').innerHTML='<tr><td colspan="8" class="empty">Sedang mencari rekod kenderaan...</td></tr>';
  $('pagination').innerHTML='';
- $('count').textContent='';
+ $('resultCount').textContent='';
  const r=await api('search',{q:$('q').value.trim()});
  if(!r.success)throw Error(r.message);
  records=r.records||[];
@@ -248,7 +282,7 @@ async function search(){
  renderPage();
  updateSummary();
  if((r.total||0)>records.length){
-   $('count').textContent+=` Backend memulangkan ${records.length} daripada ${r.total} rekod; had API perlu dinaikkan untuk memaparkan selebihnya.`;
+   $('resultCount').textContent+=` · Backend memulangkan ${records.length} daripada ${r.total} rekod; had API perlu dinaikkan untuk memaparkan selebihnya.`;
  }
  message('Carian selesai.','ok');
 }
@@ -277,7 +311,52 @@ function open(modeNew,r){
  $('modal').showModal();
 }
 function close(){ if($('modal').open) $('modal').close(); }
-async function submit(e){e.preventDefault();clear('formStatus');const p={unit:$('unit').value,category:$('category').value,vehicleType:$('type').value,plate:$('plate').value.trim()};if(mode==='edit')p.row=$('row').value;$('save').disabled=true;try{const r=await api(mode==='edit'?'update':'add',p);if(!r.success)throw Error(r.message);close();message(r.message);await loadUnits();await search();}catch(err){message(err.message,'error','formStatus')}finally{$('save').disabled=false;}}
+
+async function submit(e) {
+  e.preventDefault();
+  clear('formStatus');
+
+  const unitValue = mode === 'edit'
+    ? $('unitDisplay').value.trim()
+    : $('unit').value.trim();
+
+  if (!unitValue) {
+    message('Sila pilih unit rumah.', 'error', 'formStatus');
+    return;
+  }
+
+  const p = {
+    unit: unitValue,
+    category: $('category').value,
+    vehicleType: $('type').value,
+    plate: $('plate').value.trim()
+  };
+
+  if (mode === 'edit') {
+    p.row = $('row').value;
+  }
+
+  $('save').disabled = true;
+
+  try {
+    const r = await api(mode === 'edit' ? 'update' : 'add', p);
+
+    if (!r.success) throw Error(r.message);
+
+    close();
+    message(r.message);
+
+    await loadUnits();
+    await search();
+
+  } catch (err) {
+    message(err.message, 'error', 'formStatus');
+
+  } finally {
+    $('save').disabled = false;
+  }
+}
+
 async function del(row){const r=records.find(x=>Number(x.row)===Number(row));if(!r||!confirm(`Padam ${r.plate} untuk ${r.unit}?`))return;try{const x=await api('delete',{row});if(!x.success)throw Error(x.message);message(x.message);await loadUnits();await search();}catch(e){message(e.message,'error')}}
 $('searchForm').onsubmit=e=>{e.preventDefault();search().catch(err=>message(err.message,'error'));};$('reset').onclick=()=>{$('q').value='';$('whatsappPanel').style.display='none';$('whatsappSummary').value='';$('summaryStatus').textContent='';search().catch(e=>message(e.message,'error'));};$('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText($('whatsappSummary').value);$('summaryStatus').textContent='Ringkasan berjaya disalin. Boleh paste ke WhatsApp.';$('summaryStatus').className='status-message success';}catch(e){$('whatsappSummary').focus();$('whatsappSummary').select();$('summaryStatus').textContent='Clipboard tidak dapat diakses. Teks telah dipilih; tekan Ctrl+C untuk salin.';$('summaryStatus').className='status-message error';}};$('add').onclick=()=>open('add');$('close').onclick=close;$('cancel').onclick=close;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))close();});$('form').onsubmit=submit;
 
@@ -395,7 +474,7 @@ $('rows').onclick=async e=>{
    await unitsPromise;
  }catch(e){
    message(e.message,'error');
-   $('count').textContent='Gagal memuatkan data';
+   $('resultCount').textContent='Gagal memuatkan data';
    $('rows').innerHTML='<tr><td colspan="8" class="empty">'+esc(e.message)+'</td></tr>';
  }
 })();

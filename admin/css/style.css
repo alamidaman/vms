@@ -900,6 +900,7 @@ div#searchStatus, .status-message.success {padding: 10px 0;}
   }
 }
 
+
 /* POPUP PENGURUSAN KENDERAAN */
 #modal.vehicle-modal {
   width: min(760px, calc(100% - 32px));
@@ -1070,17 +1071,58 @@ div#searchStatus, .status-message.success {padding: 10px 0;}
 }
 
 @media (max-width: 650px) {
-  .pagination {
-    align-items: flex-start;
-    flex-direction: column;
+
+  /* Bekas pagination */
+  #pagination.pagination {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
   }
 
-  .pagination-controls,
-  #pagination,
-  #paginationControls {
-    justify-content: flex-start;
-    flex-wrap: wrap;
+  /* Butang halaman kekal sebaris */
+  #pagination.pagination > button {
+    flex: 0 0 auto;
+    min-width: 32px;
+    height: 34px;
+    padding: 0 9px;
   }
+
+  /* Maklumat halaman turun ke baris kedua */
+  #pagination .pagination-info {
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 5px 0 0;
+    text-align: center;
+    white-space: normal;
+	font-size: 9px !important;
+  }
+}
+
+/* Column Tindakan - kekalkan semua butang satu baris */
+#rows .actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+#rows .actions button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  white-space: nowrap !important;
+}
+
+/* Column tindakan tidak membalut kandungan */
+#rows td:last-child {
+  white-space: nowrap !important;
 }
 
 /* =====================================

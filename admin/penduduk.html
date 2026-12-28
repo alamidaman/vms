@@ -7,6 +7,43 @@
   <title>Pengurusan Penduduk | PPAI</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
+<style>
+/* Pagination standard PPAI: desktop dan mobile */
+body[data-page] #pagination.pagination {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 10px;
+}
+body[data-page] #pagination .pagination-controls {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button {
+  flex: 0 0 auto; min-width: 38px; min-height: 36px; padding: 8px 11px;
+  white-space: nowrap; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button.active {
+  background: #245a91; border-color: #245a91; color: #fff;
+}
+body[data-page] #pagination .pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+body[data-page] #pagination .pagination-controls .ellipsis { flex: 0 0 auto; padding: 0 2px; }
+body[data-page] #pagination .pagination-info {
+  flex: 0 0 auto; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box;
+  color: var(--muted, #65758a); font-size: 12px; line-height: 1.5;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body[data-page] #pagination .pagination-controls {
+    flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child,
+  body[data-page] #pagination .pagination-controls button:last-child {
+    width: 36px; min-width: 36px; padding: 0; font-size: 0;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
+  body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
+}
+</style>
+
 </head>
 <body data-page="penduduk.html" data-title="Pengurusan Penduduk">
   <div class="app">
@@ -72,11 +109,8 @@
             </table>
           </div>
           <div class="panel-body">
-            <div class="pagination pagination-residents">
-              <div id="paginationInfo">Memuatkan rekod...</div>
-              <div id="paginationControls" class="pagination-controls" aria-label="Navigasi halaman"></div>
-            </div>
             <div id="resultCount" class="foot"></div>
+            <div id="pagination" class="pagination" aria-label="Navigasi halaman"></div>
           </div>
         </section>
 
@@ -177,8 +211,7 @@ const searchForm = document.getElementById('searchForm');
     const searchButton = document.getElementById('searchButton');
     const recordsBody = document.getElementById('recordsBody');
     const resultCount = document.getElementById('resultCount');
-    const paginationInfo = document.getElementById('paginationInfo');
-    const paginationControls = document.getElementById('paginationControls');
+    const pagination = document.getElementById('pagination');
     const whatsappPanel = document.getElementById('whatsappPanel');
     const whatsappSummary = document.getElementById('whatsappSummary');
     const summaryStatus = document.getElementById('summaryStatus');
@@ -312,8 +345,7 @@ function setMessage(element, message, type = '') {
             tr.appendChild(td);
             recordsBody.appendChild(tr);
 
-            paginationInfo.textContent = '0 rekod';
-            paginationControls.replaceChildren();
+            pagination.innerHTML = '';
             resultCount.textContent = '0 rekod ditemui.';
             return;
         }
@@ -362,72 +394,43 @@ function setMessage(element, message, type = '') {
         const firstRecord = startIndex + 1;
         const lastRecord = Math.min(startIndex + PAGE_SIZE, totalRecords);
 
-        paginationInfo.textContent =
-            'Memaparkan ' + firstRecord + '–' + lastRecord +
-            ' daripada ' + totalRecords + ' rekod';
-
         resultCount.textContent =
-            totalRecords + ' rekod ditemui · Halaman ' +
-            currentPage + ' daripada ' + totalPages + '.';
+            totalRecords + ' rekod ditemui';
 
-        renderPagination(totalPages);
+        renderPagination(totalPages, firstRecord, lastRecord, totalRecords);
     }
 
-    function renderPagination(totalPages) {
-        paginationControls.replaceChildren();
-
+    function renderPagination(totalPages, firstRecord, lastRecord, totalRecords) {
+        pagination.innerHTML = '';
         if (totalPages <= 1) return;
 
-        const previousButton = document.createElement('button');
-        previousButton.type = 'button';
-        previousButton.textContent = '‹ Sebelum';
-        previousButton.disabled = currentPage === 1;
-        previousButton.addEventListener('click', function () {
-            if (currentPage > 1) {
-                currentPage--;
-                renderRecords(currentRecords);
-            }
-        });
-        paginationControls.appendChild(previousButton);
+        let buttonsHtml = '<button type="button" data-page="' + (currentPage - 1) +
+            '"' + (currentPage === 1 ? ' disabled' : '') + '>‹ Sebelum</button>';
 
-        // Nombor halaman terdekat dan ellipsis untuk pagination ringkas.
         const pages = new Set([1, totalPages]);
-        for (let page = Math.max(1, currentPage - 2); page <= Math.min(totalPages, currentPage + 2); page++) pages.add(page);
-        const sortedPages = Array.from(pages).sort((a, b) => a - b);
-        let previousPage = 0;
+        for (let page = Math.max(1, currentPage - 2);
+             page <= Math.min(totalPages, currentPage + 2); page++) pages.add(page);
 
-        sortedPages.forEach(function (page) {
+        let previousPage = 0;
+        Array.from(pages).sort((x, y) => x - y).forEach(function (page) {
             if (previousPage && page - previousPage > 1) {
-                const ellipsis = document.createElement('span');
-                ellipsis.className = 'ellipsis';
-                ellipsis.textContent = '…';
-                paginationControls.appendChild(ellipsis);
+                buttonsHtml += '<span class="ellipsis" aria-hidden="true">…</span>';
             }
-            const pageButton = document.createElement('button');
-            pageButton.type = 'button';
-            pageButton.textContent = String(page);
-            pageButton.className = page === currentPage ? 'active' : '';
-            pageButton.setAttribute('aria-label', 'Halaman ' + page);
-            if (page === currentPage) pageButton.setAttribute('aria-current', 'page');
-            pageButton.addEventListener('click', function () {
-                currentPage = page;
-                renderRecords(currentRecords);
-            });
-            paginationControls.appendChild(pageButton);
+            buttonsHtml += '<button type="button" data-page="' + page +
+                '" class="' + (page === currentPage ? 'active' : '') + '"' +
+                (page === currentPage ? ' aria-current="page"' : '') + '>' + page + '</button>';
             previousPage = page;
         });
 
-        const nextButton = document.createElement('button');
-        nextButton.type = 'button';
-        nextButton.textContent = 'Seterusnya ›';
-        nextButton.disabled = currentPage === totalPages;
-        nextButton.addEventListener('click', function () {
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderRecords(currentRecords);
-            }
-        });
-        paginationControls.appendChild(nextButton);
+        buttonsHtml += '<button type="button" data-page="' + (currentPage + 1) +
+            '"' + (currentPage === totalPages ? ' disabled' : '') + '>Seterusnya ›</button>';
+
+        const infoHtml = '<div class="pagination-info">Memaparkan ' +
+            firstRecord + '–' + lastRecord + ' daripada ' + totalRecords +
+            ' rekod · Halaman ' + currentPage + ' daripada ' + totalPages + '</div>';
+
+        pagination.innerHTML = '<div class="pagination-controls">' +
+            buttonsHtml + '</div>' + infoHtml;
     }
 
     function generateWhatsAppSummary() {
@@ -481,8 +484,7 @@ function setMessage(element, message, type = '') {
         currentPage = 1;
         searchButton.disabled = true;
         recordsBody.innerHTML = '<tr><td colspan="9" class="empty">Sedang mencari rekod penduduk...</td></tr>';
-        paginationInfo.textContent = 'Sedang mencari...';
-        paginationControls.replaceChildren();
+        pagination.innerHTML = '';
         resultCount.textContent = '';
 
         try {
@@ -503,8 +505,7 @@ function setMessage(element, message, type = '') {
             recordsBody.innerHTML = '<tr><td colspan="9" class="empty">' +
                 String(error.message || 'Carian gagal.') +
                 '</td></tr>';
-            paginationInfo.textContent = 'Carian gagal';
-            paginationControls.replaceChildren();
+            pagination.innerHTML = '';
             resultCount.textContent = '';
         } finally {
             searchButton.disabled = false;
@@ -610,6 +611,19 @@ document.getElementById('resetButton').addEventListener('click', function () {
         searchButton.disabled = false;
         await searchResidents('');
     }
+
+    pagination.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-page]');
+        if (!button || button.disabled) return;
+
+        const nextPage = Number(button.dataset.page);
+        const totalPages = Math.max(1, Math.ceil(currentRecords.length / PAGE_SIZE));
+
+        if (!Number.isInteger(nextPage) || nextPage < 1 || nextPage > totalPages) return;
+
+        currentPage = nextPage;
+        renderRecords(currentRecords);
+    });
 
     initPage();
   </script>

@@ -6,6 +6,43 @@
 <title>Laporan Pemantauan Guard | PPAI Billing</title>
 <link rel="stylesheet" href="css/bootstrap.css">
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* Pagination standard PPAI: desktop dan mobile */
+body[data-page] #pagination.pagination {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 10px;
+}
+body[data-page] #pagination .pagination-controls {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button {
+  flex: 0 0 auto; min-width: 38px; min-height: 36px; padding: 8px 11px;
+  white-space: nowrap; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button.active {
+  background: #245a91; border-color: #245a91; color: #fff;
+}
+body[data-page] #pagination .pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+body[data-page] #pagination .pagination-controls .ellipsis { flex: 0 0 auto; padding: 0 2px; }
+body[data-page] #pagination .pagination-info {
+  flex: 0 0 auto; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box;
+  color: var(--muted, #65758a); font-size: 12px; line-height: 1.5;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body[data-page] #pagination .pagination-controls {
+    flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child,
+  body[data-page] #pagination .pagination-controls button:last-child {
+    width: 36px; min-width: 36px; padding: 0; font-size: 0;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
+  body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
+}
+</style>
+
 </head>
 <body data-page="guard-report.html" data-title="Laporan Pemantauan Guard">
 <div class="app">
@@ -85,14 +122,8 @@
             <button class="active" data-status="" type="button">SEMUA</button><button data-status="ACTIVE" type="button">ACTIVE</button><button data-status="EXPIRED" type="button">EXPIRED</button><button data-status="OTHER" type="button">LAIN-LAIN</button>
           </div>
           <div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td colspan="10" class="empty" style="text-align:center;">Memuatkan rekod...</td></tr></tbody></table></div>
-          <div class="count" id="count"></div>
-          <div class="pagination pagination-residents">
-            <div id="paginationInfo" class="pagination-info"></div>
-            <div class="pagination-right">
-              <div id="paginationControls" class="pagination-controls" aria-label="Navigasi halaman rekod"></div>
-              <span id="pageInfo" class="pagination-page-info"></span>
-            </div>
-          </div>
+          <div id="count" class="foot" style="text-align:center;margin:10px 0;"></div>
+          <div id="pagination" class="pagination" aria-label="Navigasi halaman rekod"></div>
         </div>
       </section>
     </section>
@@ -206,23 +237,25 @@ function render(){
   body=subset.map(r=>`<tr><td>${esc(r.openHouseId)}</td><td>${esc(r.timestamp)}</td><td>${esc(r.eventDate)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.phone)}</td><td><b>${esc(r.count)}</b></td><td><span class="status-badge ${r.status==='ACTIVE'?'status-complete':r.status==='EXPIRED'?'status-pending':'status-none'}">${esc(r.status)}</span></td><td>${esc(r.registrantEmail)}</td></tr>`).join('');
  }
  $('thead').innerHTML=heads;$('tbody').innerHTML=body||`<tr><td colspan="10" class="empty">Tiada rekod ditemui.</td></tr>`;
- $('count').textContent='';
- $('paginationInfo').textContent=items.length?`${items.length} rekod`:'Tiada rekod';
- $('pageInfo').textContent=pages>1?`Halaman ${page} daripada ${pages}`:'';
- if(pages<=1){$('paginationControls').innerHTML='';}
- else{
-   let out=`<button type="button" data-page="${page-1}" ${page===1?'disabled':''}>‹ Sebelum</button>`;
-   const pageSet=new Set([1,pages]);
-   for(let p=Math.max(1,page-2);p<=Math.min(pages,page+2);p++)pageSet.add(p);
-   let previous=0;
-   for(const p of [...pageSet].sort((a,b)=>a-b)){
-    if(previous&&p-previous>1)out+='<span class="ellipsis">…</span>';
-    out+=`<button type="button" data-page="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}>${p}</button>`;
-    previous=p;
-   }
-   out+=`<button type="button" data-page="${page+1}" ${page===pages?'disabled':''}>Seterusnya ›</button>`;
-   $('paginationControls').innerHTML=out;
-  }
+ const totalRecords = items.length;
+ const startRecord = totalRecords ? (page - 1) * PAGE_SIZE + 1 : 0;
+ const endRecord = Math.min(page * PAGE_SIZE, totalRecords);
+ $('count').textContent = totalRecords ? `${totalRecords} rekod ditemui` : '0 rekod ditemui';
+
+ const pag=$('pagination');
+ if(pages<=1){pag.innerHTML='';return;}
+ let buttonsHtml=`<button type="button" data-page="${page-1}" ${page===1?'disabled':''}>‹ Sebelum</button>`;
+ const pageSet=new Set([1,pages]);
+ for(let p=Math.max(1,page-2);p<=Math.min(pages,page+2);p++)pageSet.add(p);
+ let previous=0;
+ for(const p of [...pageSet].sort((a,b)=>a-b)){
+   if(previous&&p-previous>1)buttonsHtml+='<span class="ellipsis" aria-hidden="true">…</span>';
+   buttonsHtml+=`<button type="button" data-page="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}>${p}</button>`;
+   previous=p;
+ }
+ buttonsHtml+=`<button type="button" data-page="${page+1}" ${page===pages?'disabled':''}>Seterusnya ›</button>`;
+ const infoHtml=`<div class="pagination-info">Memaparkan ${startRecord}–${endRecord} daripada ${totalRecords} rekod · Halaman ${page} daripada ${pages}</div>`;
+ pag.innerHTML=`<div class="pagination-controls">${buttonsHtml}</div>${infoHtml}`;
 }
 function share(){
  const items=filtered();
@@ -262,7 +295,15 @@ document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click'
 $('filterForm').addEventListener('submit',e=>{e.preventDefault();search()});
 $('resetBtn').addEventListener('click',()=>{$('startDate').value=today();$('endDate').value=today();$('q').value='';selectedStatus='';document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));search()});
 $('refresh').addEventListener('click',search);$('whatsapp').addEventListener('click',share);
-$('paginationControls').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){page=Number(b.dataset.page);render()}});
+$('pagination').addEventListener('click',e=>{
+ const b=e.target.closest('[data-page]');
+ if(!b||b.disabled)return;
+ const nextPage=Number(b.dataset.page);
+ const totalPages=Math.max(1,Math.ceil(filtered().length/PAGE_SIZE));
+ if(nextPage<1||nextPage>totalPages)return;
+ page=nextPage;
+ render();
+});
 (async()=>{$('startDate').value=today();$('endDate').value=today();mode();try{await search()}catch(e){msg(e.message,'error')}})();
 })();
 

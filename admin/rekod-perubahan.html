@@ -7,6 +7,89 @@
   <title>Pengurusan Perubahan | PPAI</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
+<style>
+/* Pagination rekod perubahan: butang sebaris, maklumat di bawah */
+body[data-page="rekod-perubahan.html"] #pagination.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+body[data-page="rekod-perubahan.html"] #pagination .pagination-controls {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+body[data-page="rekod-perubahan.html"] #pagination .pagination-info {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Mobile: elakkan butang pagination melimpah keluar bekas */
+@media (max-width: 650px) {
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    gap: 6px;
+  }
+
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button {
+    flex: 0 0 auto;
+    min-width: 32px;
+    height: 34px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  /* Pendekkan label navigasi pada telefon sahaja */
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button:first-child,
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button:last-child {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button:first-child::after {
+    content: "‹";
+    font-size: 18px;
+  }
+
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-controls button:last-child::after {
+    content: "›";
+    font-size: 18px;
+  }
+
+  body[data-page="rekod-perubahan.html"] #pagination .pagination-info {
+    overflow-wrap: anywhere;
+    padding: 0 6px;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+</style>
 </head>
 
 <body data-page="rekod-perubahan.html" data-title="Pengurusan Perubahan">
@@ -107,25 +190,8 @@
 
         <div class="panel-body">
 
-          <div class="pagination pagination-residents">
-
-            <div id="paginationInfo" class="pagination-info">
-              Memuatkan rekod...
-            </div>
-
-            <div class="pagination-right">
-              <div
-                id="paginationControls"
-                class="pagination-controls"
-                aria-label="Navigasi halaman rekod">
-              </div>
-
-              <span id="pageInfo" class="pagination-page-info"></span>
-            </div>
-
-          </div>
-
-          <div id="count" class="foot"></div>
+          <div id="resultCount" class="foot"></div>
+          <div id="pagination" class="pagination" aria-label="Navigasi halaman rekod"></div>
 
         </div>
       </section>
@@ -250,10 +316,8 @@ function message(msg) {
       <td colspan="7" class="empty">${esc(msg)}</td>
     </tr>
   `;
-  $('paginationControls').innerHTML = '';
-  $('paginationInfo').textContent = 'Gagal memuatkan data';
-  $('pageInfo').textContent = '';
-  $('count').textContent = '';
+  $('pagination').innerHTML = '';
+  $('resultCount').textContent = '';
 }
 
 /* MAKLUMAT KENDERAAN */
@@ -401,40 +465,19 @@ function renderPage() {
     `;
 
 
-  /* PAGINATION INFO */
-  $('paginationInfo').textContent = total
-
-    ? `Memaparkan ${start + 1}–${Math.min(
-        start + PAGE_SIZE,
-        total
-      )} daripada ${total} rekod`
-
-    : '0 rekod ditemui';
-
-
-  $('count').textContent = total
+  /* MAKLUMAT REKOD */
+  $('resultCount').textContent = total
     ? `${total} rekod ditemui`
     : '0 rekod ditemui';
 
+  /* PAGINATION STANDARD PPAI */
+  const pagination = $('pagination');
+  pagination.innerHTML = '';
 
-  /* PAGINATION BUTTONS */
-  const pagination = $('paginationControls');
+  if (totalPages <= 1) return;
 
-  if (totalPages <= 1) {
-
-    pagination.innerHTML = '';
-
-    $('pageInfo').textContent =
-      total ? 'Halaman 1 daripada 1' : '';
-
-    return;
-  }
-
-  let html = `
-    <button
-      type="button"
-      data-page="${currentPage - 1}"
-      ${currentPage === 1 ? 'disabled' : ''}>
+  let buttonsHtml = `
+    <button type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>
       ‹ Sebelum
     </button>
   `;
@@ -449,20 +492,15 @@ function renderPage() {
     pages.add(p);
   }
 
-  const sortedPages = Array.from(pages)
-    .sort((a, b) => a - b);
-
+  const sortedPages = Array.from(pages).sort((a, b) => a - b);
   let previous = 0;
 
   for (const page of sortedPages) {
-
     if (previous && page - previous > 1) {
-      html += `
-        <span class="ellipsis" aria-hidden="true">…</span>
-      `;
+      buttonsHtml += '<span class="ellipsis" aria-hidden="true">…</span>';
     }
 
-    html += `
+    buttonsHtml += `
       <button
         type="button"
         data-page="${page}"
@@ -475,20 +513,20 @@ function renderPage() {
     previous = page;
   }
 
-  html += `
-    <button
-      type="button"
-      data-page="${currentPage + 1}"
-      ${currentPage === totalPages ? 'disabled' : ''}>
+  buttonsHtml += `
+    <button type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>
       Seterusnya ›
     </button>
   `;
 
-  pagination.innerHTML = html;
+  const infoHtml = `
+    <div class="pagination-info">
+      Memaparkan ${start + 1}–${Math.min(start + PAGE_SIZE, total)} daripada ${total} rekod · Halaman ${currentPage} daripada ${totalPages}
+    </div>
+  `;
 
-  $('pageInfo').textContent =
-    `Halaman ${currentPage} daripada ${totalPages}`;
-
+  pagination.innerHTML =
+    `<div class="pagination-controls">${buttonsHtml}</div>${infoHtml}`;
 }
 
 
@@ -501,7 +539,8 @@ async function search() {
     </tr>
   `;
 
-  $('paginationControls').innerHTML = '';
+  $('pagination').innerHTML = '';
+  $('resultCount').textContent = 'Sedang mencari rekod...';
 
   const r = await api('changes', {
 
@@ -599,7 +638,7 @@ $('rows').onclick = async e => {
 
 
 /* PAGINATION CLICK */
-$('paginationControls').onclick = e => {
+$('pagination').onclick = e => {
 
   const button = e.target.closest('[data-page]');
 
@@ -614,7 +653,6 @@ $('paginationControls').onclick = e => {
   ) return;
 
   currentPage = page;
-
   renderPage();
 
 };
@@ -631,8 +669,8 @@ $('paginationControls').onclick = e => {
 
     message(e.message);
 
-    $('paginationInfo').textContent =
-      'Gagal memuatkan data';
+    $('pagination').innerHTML = '';
+    $('resultCount').textContent = 'Gagal memuatkan data';
 
     $('rows').innerHTML = `
       <tr>

@@ -9,6 +9,43 @@
 <link rel="stylesheet" href="css/bootstrap.css">
 
 
+<style>
+/* Pagination standard PPAI: desktop dan mobile */
+body[data-page] #pagination.pagination {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 10px;
+}
+body[data-page] #pagination .pagination-controls {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button {
+  flex: 0 0 auto; min-width: 38px; min-height: 36px; padding: 8px 11px;
+  white-space: nowrap; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button.active {
+  background: #245a91; border-color: #245a91; color: #fff;
+}
+body[data-page] #pagination .pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+body[data-page] #pagination .pagination-controls .ellipsis { flex: 0 0 auto; padding: 0 2px; }
+body[data-page] #pagination .pagination-info {
+  flex: 0 0 auto; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box;
+  color: var(--muted, #65758a); font-size: 12px; line-height: 1.5;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body[data-page] #pagination .pagination-controls {
+    flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child,
+  body[data-page] #pagination .pagination-controls button:last-child {
+    width: 36px; min-width: 36px; padding: 0; font-size: 0;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
+  body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
+}
+</style>
+
 </head>
 <body data-page="senarai-pelawat.html" data-title="Senarai Pelawat">
 <div class="app">
@@ -170,12 +207,14 @@ function render(){
     return `<tr><td class="unit">${esc(r.unit)}</td><td class="plate-cell">${esc(r.plate||"—")}</td><td><span class="status-badge ${statusClass}">${esc(status||'—')}</span></td><td>${esc(r.lastScan||'—')}</td><td><b>${esc(r.count??0)}</b></td><td>${esc(r.purpose||'—')}</td><td>${esc(r.duration||'—')}</td><td>${esc(r.registerDate||'—')}</td><td>${esc(r.checkIn||'—')}</td><td>${esc(r.registrarEmail||'—')}</td><td><div class="actions">${inButton}${outButton}${rejectButton}</div></td></tr>`;
    }).join(''):'<tr><td colspan="11" class="empty">Tiada rekod pelawat ditemui bagi pilihan ini.</td></tr>';
  }
- $('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod.`:'0 rekod ditemui';
+ $('count').textContent=total?`${total} rekod ditemui`:'0 rekod ditemui';
  const pag=$('pagination');if(totalPages<=1){pag.innerHTML='';return;}
- let out=`<button type="button" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>‹ Sebelum</button>`;
+ let buttonsHtml=`<button type="button" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>‹ Sebelum</button>`;
  const pages=new Set([1,totalPages]);for(let p=Math.max(1,currentPage-2);p<=Math.min(totalPages,currentPage+2);p++)pages.add(p);
- let prev=0;for(const p of [...pages].sort((a,b)=>a-b)){if(prev&&p-prev>1)out+='<span class="ellipsis">…</span>';out+=`<button type="button" data-page="${p}" class="${p===currentPage?'active':''}" ${p===currentPage?'aria-current="page"':''}>${p}</button>`;prev=p;}
- out+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button><div class="pagination-info">Halaman ${currentPage} daripada ${totalPages}</div>`;pag.innerHTML=out;
+ let prev=0;for(const p of [...pages].sort((a,b)=>a-b)){if(prev&&p-prev>1)buttonsHtml+='<span class="ellipsis" aria-hidden="true">…</span>';buttonsHtml+=`<button type="button" data-page="${p}" class="${p===currentPage?'active':''}" ${p===currentPage?'aria-current="page"':''}>${p}</button>`;prev=p;}
+ buttonsHtml+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button>`;
+ const infoHtml=`<div class="pagination-info">Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod · Halaman ${currentPage} daripada ${totalPages}</div>`;
+ pag.innerHTML=`<div class="pagination-controls">${buttonsHtml}</div>${infoHtml}`;
 }
 function applyEmailFilter(){
   const email=$('emailSearch').value.trim().toLowerCase();
