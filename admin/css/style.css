@@ -1927,3 +1927,11 @@ form.filters button {
     }
 
 }
+
+/* Seragamkan tulisan nama penduduk dalam mobile */
+@media (max-width: 750px) {
+    #recentPayments td {
+        font-size: 11px !important;
+        font-weight: 400 !important;
+    }
+}
