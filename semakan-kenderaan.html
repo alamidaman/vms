@@ -201,6 +201,49 @@
             box-shadow: 0 0 0 3px rgba(36,90,145,.12);
         }
 
+        select {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 42px 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background-color: #fff;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.4;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2365758a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        select:hover {
+            border-color: #94a3b8;
+        }
+
+        select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(36,90,145,.12);
+        }
+
+        select:disabled {
+            background-color: #f1f5f9;
+            color: var(--muted);
+            cursor: not-allowed;
+        }
+
+        select option {
+            padding: 10px;
+            color: var(--text);
+            background: #fff;
+        }
+
         .captcha-wrap {
             margin: 18px 0;
             min-height: 78px;
@@ -303,10 +346,20 @@
         }
 
         .resident-title {
-            margin: 0 0 5px;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin: 0 0 12px;
             color: var(--navy);
             font-size: 15px;
             letter-spacing: .3px;
+        }
+        .resident-name {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0;
         }
 
         .resident-meta {
@@ -346,6 +399,10 @@
 
         .vehicle-line strong {
             color: var(--navy);
+        }
+        .vehicle-line-pending {
+            color: #92400e;
+            font-weight: 700;
         }
 
         .empty {
@@ -402,7 +459,166 @@
             .panel, .results-panel { padding: 18px; }
             .captcha-wrap { overflow-x: auto; }
         }
-    </style>
+
+        /* PENGURUSAN KENDERAAN */
+        .manage-panel { margin-top: 22px; }
+        #managementPanel[hidden] { display: none !important; }
+        .manage-toolbar {
+            display: flex; gap: 12px; align-items: center;
+            justify-content: space-between; flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .btn-add {
+            min-height: 44px; padding: 11px 16px; border: 0;
+            border-radius: 9px; background: var(--green); color: #fff;
+            font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .manage-grid {
+            display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 13px;
+        }
+        .vehicle-card {
+            border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; background: #fff; min-width: 0;
+        }
+        .vehicle-card-top {
+            display:flex; justify-content:space-between; gap:10px;
+            align-items:flex-start; margin-bottom:10px;
+        }
+        .vehicle-plate {
+            display:inline-block; padding:7px 10px; border-radius:7px;
+            background:#f1f5f9; border:1px solid #cbd5e1;
+            color:var(--navy); font-weight:800; letter-spacing:.6px;
+            overflow-wrap:anywhere;
+        }
+        .vehicle-card p { margin:6px 0; font-size:13px; line-height:1.5; }
+        .vehicle-actions { display:flex; gap:8px; margin-top:13px; }
+        .vehicle-actions button {
+            flex:1; min-height:40px; border:0; border-radius:8px;
+            padding:9px 10px; font-weight:700; cursor:pointer;
+        }
+        .btn-edit { background:#eaf2fa; color:var(--blue); }
+        .btn-delete { background:#fff0f0; color:#a52828; }
+        .manage-empty {
+            grid-column:1/-1; padding:28px 14px; text-align:center;
+            color:var(--muted); border:1px dashed var(--border);
+            border-radius:12px;
+        }
+        .modal-backdrop {
+            display:none; position:fixed; inset:0; z-index:999;
+            background:rgba(8,20,35,.58); padding:16px;
+            align-items:center; justify-content:center;
+        }
+        .modal-backdrop.show { display:flex; }
+        .vehicle-modal {
+            width:min(100%,520px); max-height:92vh; overflow:auto;
+            background:#fff; border-radius:16px; padding:22px;
+            box-shadow:0 18px 60px rgba(0,0,0,.25);
+        }
+        .modal-head {
+            display:flex; align-items:center; justify-content:space-between;
+            gap:12px; margin-bottom:18px;
+        }
+        .modal-head h3 { margin:0; color:var(--navy); }
+        .modal-close {
+            border:0; background:#eef2f6; border-radius:8px;
+            width:40px; height:40px; font-size:20px; cursor:pointer;
+        }
+        .modal-actions { display:flex; gap:10px; margin-top:18px; }
+        .modal-actions button { flex:1; }
+        .btn-secondary {
+            min-height:46px; border:1px solid var(--border);
+            background:#fff; color:var(--text); border-radius:9px;
+            font-weight:700; cursor:pointer;
+        }
+        .manage-status { margin:12px 0; }
+        .manage-count { color:var(--muted); font-size:12px; }
+        @media (max-width:700px) {
+            .manage-grid { grid-template-columns:1fr; }
+            .manage-toolbar { align-items:stretch; }
+            .manage-toolbar .btn-add { width:100%; }
+            .vehicle-modal { padding:18px; }
+            .modal-actions { flex-direction:column-reverse; }
+        }
+
+    
+        .results-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .results-actions-bottom {
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .results-actions-bottom #openManagementButton {
+            min-width: 160px;
+        }
+        @media (max-width: 560px) {
+            .results-actions-bottom {
+                width: 100%;
+            }
+            .results-actions-bottom #openManagementButton {
+                width: 100%;
+            }
+        }
+        #openManagementButton {
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 20px;
+            min-height: 42px;
+            background: linear-gradient(135deg, #0759c7, #1685e8);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .4px;
+            box-shadow: 0 4px 12px rgba(7, 89, 199, .28);
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+        #openManagementButton:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(7, 89, 199, .35);
+        }
+        #openManagementButton:focus-visible {
+            outline: 3px solid rgba(22, 133, 232, .3);
+            outline-offset: 3px;
+        }
+        @media (max-width: 560px) {
+            .results-top { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+            .results-actions { width: 100%; justify-content: space-between; }
+        }
+
+        .vehicle-status {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            margin: 8px 0 10px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .25px;
+        }
+        .vehicle-status.status-active {
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+        }
+        .vehicle-status.status-pending {
+            color: #92400e;
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+        }
+        .vehicle-status.status-neutral {
+            color: #334155;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+        }
+</style>
 
     <script>
         // ==========================================
@@ -514,11 +730,92 @@
         <section class="results-panel" id="resultsPanel">
             <div class="results-top">
                 <h3>Senarai Kenderaan Berdaftar</h3>
-                <span class="count" id="recordCount">0 rekod</span>
             </div>
 
             <div id="residentInfo"></div>
+
+            <div class="results-actions results-actions-bottom">
+                <button class="btn-edit" id="openManagementButton" type="button">
+                    KEMASKINI
+                </button>
+            </div>
         </section>
+
+
+        <section class="panel manage-panel" id="managementPanel" hidden style="display:none;">
+            <div class="results-top">
+                <div>
+                    <h3>Pengurusan Kenderaan</h3>
+                    <div class="manage-count" id="manageCount">Memuatkan rekod...</div>
+                </div>
+                <span class="count">MOD PENGURUSAN</span>
+            </div>
+
+            <div class="manage-toolbar">
+                <button class="btn-add" id="addVehicleButton" type="button">
+                    + TAMBAH KENDERAAN
+                </button>
+            </div>
+
+            <div class="status manage-status" id="manageStatus" role="status"
+                aria-live="polite"></div>
+            <div class="manage-grid" id="manageGrid">
+                <div class="manage-empty">Memuatkan rekod kenderaan...</div>
+            </div>
+            <p class="hint">
+                Modul tanpa login untuk pembangunan. Pastikan API ini menggunakan
+                salinan Google Sheets dan bukan data production.
+            </p>
+        </section>
+
+        <div class="modal-backdrop" id="vehicleModal" role="dialog"
+            aria-modal="true" aria-labelledby="vehicleModalTitle">
+            <div class="vehicle-modal">
+                <div class="modal-head">
+                    <h3 id="vehicleModalTitle">Tambah Kenderaan</h3>
+                    <button class="modal-close" id="closeVehicleModal"
+                        type="button" aria-label="Tutup">×</button>
+                </div>
+                <form id="vehicleForm">
+                    <input type="hidden" id="vehicleRowNo">
+                    <div class="form-group">
+                        <label for="vehicleUnitSingle">Unit Rumah</label>
+                        <input id="vehicleUnitSingle" type="text" readonly required
+                            aria-describedby="vehicleUnitHint">
+                        <select id="vehicleUnitSelect" style="display:none;" required aria-label="Pilih unit rumah"
+                            aria-describedby="vehicleUnitHint"></select>
+                        <p class="hint" id="vehicleUnitHint">
+                            Unit diambil secara automatik daripada e-mel berdaftar.
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleType">Jenis Kenderaan</label>
+                        <select id="vehicleType" required>
+                            <option value="" disabled selected>-- Pilih jenis kenderaan --</option>
+                            <option value="Kereta">Kereta</option>
+                            <option value="Motosikal">Motosikal</option>
+                            <option value="Van">Van</option>
+                            <option value="Lori">Lori</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehiclePlate">Nombor Pendaftaran</label>
+                        <input id="vehiclePlate" type="text"
+                            placeholder="Contoh: BXX1234" required
+                            autocapitalize="characters"
+                            style="text-transform: uppercase;">
+                    </div>
+                    <div class="status" id="vehicleFormStatus" role="status"></div>
+                    <div class="modal-actions">
+                        <button class="btn-secondary" id="cancelVehicleModal"
+                            type="button">BATAL</button>
+                        <button class="button" id="saveVehicleButton"
+                            type="submit">SIMPAN REKOD</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
     </main>
 
@@ -531,6 +828,8 @@
 
     <script>
         // URL Apps Script yang digunakan oleh API Alam Idaman sedia ada.
+        // Gantikan dengan URL deployment Apps Script DEVELOPMENT.
+        // Jangan gunakan URL backend production untuk modul tanpa login.
         const API_URL =
             'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
 
@@ -610,7 +909,7 @@
         function clearResults() {
             resultsPanel.classList.remove('show');
             residentInfo.replaceChildren();
-            recordCount.textContent = '0 rekod';
+            if (recordCount) recordCount.textContent = '0 rekod';
         }
 
         function createTextElement(tagName, className, text) {
@@ -620,15 +919,7 @@
             return element;
         }
 
-        function isExtraCategory(category) {
-            return String(category || '')
-                .trim()
-                .toLowerCase()
-                .replace(/[\\s_-]+/g, '')
-                .includes('extra');
-        }
-
-        function renderVehicleCategory(container, title, records) {
+        function renderVehicleCategory(container, title, records, startIndex) {
             const section = document.createElement('div');
             section.className = 'vehicle-category';
 
@@ -647,12 +938,21 @@
                     line.className = 'vehicle-line';
 
                     const label = document.createElement('strong');
-                    label.textContent = 'Kenderaan ' + (index + 1) + ': ';
+                    label.textContent = 'Kenderaan ' + ((startIndex || 0) + index + 1) + ': ';
+
+                    const recordStatus = String(record.status || '').trim();
+                    const pendingText = recordStatus.toLowerCase() === 'pending'
+                        ? ' - Pending'
+                        : '';
 
                     line.append(
                         label,
-                        document.createTextNode(vehicleType + ' - ' + plate)
+                        document.createTextNode(vehicleType + ' - ' + plate + pendingText)
                     );
+
+                    if (pendingText) {
+                        line.classList.add('vehicle-line-pending');
+                    }
 
                     section.appendChild(line);
                 });
@@ -665,31 +965,60 @@
             const box = document.createElement('div');
             box.className = 'resident-info';
 
-            box.appendChild(
-                createTextElement('h4', 'resident-title', resident.unit || 'UNIT RUMAH')
+            const residentHeading = document.createElement('h4');
+            residentHeading.className = 'resident-title';
+
+            const unitLabel = createTextElement(
+                'span',
+                '',
+                resident.unit || 'UNIT RUMAH'
             );
 
-            const meta = document.createElement('div');
-            meta.className = 'resident-meta';
+            // Terima beberapa nama medan supaya serasi dengan format respons backend.
+            const residentName = String(
+                resident.name ||
+                resident.residentName ||
+                resident.nama ||
+                resident.ownerName ||
+                ''
+            ).trim();
 
-            const nameLine = document.createElement('div');
-            const nameLabel = document.createElement('strong');
-            nameLabel.textContent = 'Nama Penduduk: ';
-            nameLine.append(nameLabel, document.createTextNode(resident.name || '—'));
+            residentHeading.appendChild(unitLabel);
 
-            meta.append(nameLine);
-            box.appendChild(meta);
+            if (residentName) {
+                residentHeading.appendChild(
+                    createTextElement('span', 'resident-name', '— ' + residentName)
+                );
+            }
 
-            const mainVehicles = records.filter(function (record) {
-                return !isExtraCategory(record.category);
-            });
+            box.appendChild(residentHeading);
 
-            const extraVehicles = records.filter(function (record) {
-                return isExtraCategory(record.category);
-            });
+            const vehicleCategory = String(resident.vehicleCategory || 'Kenderaan Umum').trim();
+            const vehicleLimit = Number(resident.vehicleLimit || 0);
 
-            renderVehicleCategory(box, 'KENDERAAN UTAMA', mainVehicles);
-            renderVehicleCategory(box, 'KENDERAAN EXTRA', extraVehicles);
+            // Kenderaan Utama mengikut had kategori dalam Settings.
+            // Hanya rekod yang melebihi had dipaparkan sebagai Kenderaan Extra.
+            const mainTitle = 'KENDERAAN UTAMA';
+
+            const mainLimit = vehicleLimit > 0 ? vehicleLimit : records.length;
+            const mainRecords = records.slice(0, mainLimit);
+            const extraRecords = records.slice(mainLimit);
+
+            renderVehicleCategory(
+                box,
+                mainTitle + (vehicleLimit ? ' · HAD ' + vehicleLimit : ''),
+                mainRecords,
+                0
+            );
+
+            if (extraRecords.length) {
+                renderVehicleCategory(
+                    box,
+                    'KENDERAAN EXTRA',
+                    extraRecords,
+                    mainRecords.length
+                );
+            }
 
             return box;
         }
@@ -734,13 +1063,42 @@
                 );
             }
 
-            recordCount.textContent = records.length + ' rekod';
+            if (recordCount) recordCount.textContent = records.length + ' rekod';
             resultsPanel.classList.add('show');
+        }
+
+        const openManagementButton = document.getElementById('openManagementButton');
+        if (openManagementButton) {
+            openManagementButton.addEventListener('click', async function() {
+                if (!currentAuthorizedEmail) {
+                    setStatus('Sila buat semakan e-mel terlebih dahulu.', 'error');
+                    return;
+                }
+                const isVisible = !managementPanel.hidden;
+                if (isVisible) {
+                    managementPanel.hidden = true;
+                    managementPanel.style.display = 'none';
+                    openManagementButton.textContent = 'KEMASKINI';
+                    return;
+                }
+                managementPanel.hidden = false;
+                managementPanel.style.display = 'block';
+                openManagementButton.textContent = 'TUTUP PENGURUSAN';
+                manageStatus.textContent = '';
+                await loadManagementRecords(currentAuthorizedEmail);
+                managementPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
         }
 
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
             clearResults();
+            managementPanel.hidden = true;
+            managementPanel.style.display = 'none';
+            openManagementButton.textContent = 'KEMASKINI';
+            currentAuthorizedEmail = '';
+            currentAuthorizedResidents = [];
+            managementRecords = [];
 
             const email = emailInput.value.trim().toLowerCase();
 
@@ -787,7 +1145,18 @@
                 }
 
                 renderRecords(result);
+                currentAuthorizedEmail = email;
+                currentAuthorizedResidents = Array.isArray(result.residents)
+                    ? result.residents
+                    : [];
 
+                // Panel pengurusan hanya dimuatkan apabila butang KEMASKINI ditekan.
+                managementRecords = [];
+                managementPanel.hidden = true;
+                managementPanel.style.display = 'none';
+                openManagementButton.textContent = 'KEMASKINI';
+
+                // Selesaikan semakan utama tanpa menunggu API pengurusan.
                 setStatus(
                     'Semakan berjaya. Jumlah kenderaan dijumpai: ' +
                     Number(result.total || 0) + '.',
@@ -805,6 +1174,384 @@
                 }
             }
         });
+
+        // ==========================================
+        // PENGURUSAN KENDERAAN - ADD / EDIT / DELETE
+        // API ini mesti menunjuk kepada deployment Apps Script DEVELOPMENT.
+        // ==========================================
+        const managementPanel = document.getElementById('managementPanel');
+        const manageGrid = document.getElementById('manageGrid');
+        const manageCount = document.getElementById('manageCount');
+        const manageStatus = document.getElementById('manageStatus');
+        const vehicleModal = document.getElementById('vehicleModal');
+        const vehicleForm = document.getElementById('vehicleForm');
+        const vehicleFormStatus = document.getElementById('vehicleFormStatus');
+        const saveVehicleButton = document.getElementById('saveVehicleButton');
+        let managementRecords = [];
+        let currentAuthorizedEmail = '';
+        let currentAuthorizedResidents = [];
+
+        function setManageStatus(message, type) {
+            manageStatus.textContent = message;
+            manageStatus.className = 'status manage-status show' + (type ? ' ' + type : '');
+        }
+
+        function setVehicleFormStatus(message, type) {
+            vehicleFormStatus.textContent = message;
+            vehicleFormStatus.className = 'status show' + (type ? ' ' + type : '');
+        }
+
+        function managementRequest(task, params) {
+            return jsonpRequest(API_URL, Object.assign({
+                action: 'semakanKenderaan',
+                task: task
+            }, params || {}), 25000);
+        }
+
+        async function loadManagementRecords(email) {
+            const ownerEmail = email || currentAuthorizedEmail;
+            if (!ownerEmail) return;
+            manageGrid.innerHTML = '<div class="manage-empty">Memuatkan rekod...</div>';
+            try {
+                const result = await managementRequest('listVehicles', { email: ownerEmail });
+                if (!result || result.success !== true) {
+                    throw new Error(result && result.message ? result.message : 'Tidak dapat memuatkan rekod.');
+                }
+                managementRecords = Array.isArray(result.records) ? result.records : [];
+                renderManagementRecords();
+                manageCount.textContent = managementRecords.length + ' rekod kenderaan';
+            } catch (error) {
+                manageGrid.innerHTML = '<div class="manage-empty">Gagal memuatkan rekod. ' +
+                    escapeHtml(error.message || '') + '</div>';
+                manageCount.textContent = 'Tidak dapat memuatkan rekod';
+            }
+        }
+
+        // Muat semula senarai utama selepas ADD / UPDATE / DELETE.
+        // Gunakan endpoint listVehicles supaya tidak perlu mengulang CAPTCHA carian e-mel.
+        async function refreshRegisteredVehicleList() {
+            if (!currentAuthorizedEmail) return;
+
+            const result = await managementRequest('listVehicles', {
+                email: currentAuthorizedEmail
+            });
+
+            if (!result || result.success !== true) {
+                throw new Error(
+                    result && result.message
+                        ? result.message
+                        : 'Senarai kenderaan berdaftar tidak dapat dimuat semula.'
+                );
+            }
+
+            renderRecords({
+                residents: currentAuthorizedResidents,
+                records: Array.isArray(result.records) ? result.records : [],
+                total: Number(result.total || 0)
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+                return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+            });
+        }
+
+        function renderManagementRecords() {
+            manageGrid.replaceChildren();
+
+            if (!managementRecords.length) {
+                const empty = document.createElement('div');
+                empty.className = 'manage-empty';
+                empty.textContent = 'Belum ada rekod kenderaan.';
+                manageGrid.appendChild(empty);
+                return;
+            }
+
+            managementRecords.forEach(function(record) {
+                const card = document.createElement('article');
+                card.className = 'vehicle-card';
+
+                const top = document.createElement('div');
+                top.className = 'vehicle-card-top';
+
+                const plate = document.createElement('span');
+                plate.className = 'vehicle-plate';
+                plate.textContent = record.plate || 'TIADA PLAT';
+
+                const unit = document.createElement('strong');
+                unit.textContent = record.unit || '—';
+                top.append(plate, unit);
+
+                const type = document.createElement('p');
+                type.textContent = 'Jenis: ' + (record.vehicleType || '—');
+
+                const category = document.createElement('p');
+                category.textContent = 'Kategori: ' + (record.category || '—') +
+                    ' · No: ' + (record.no || '—');
+
+                const status = document.createElement('p');
+                const isApproved = String(record.status || '').trim().toLowerCase() === 'approved';
+                const statusValue = isApproved
+                    ? String(record.statusBlock || '—').trim()
+                    : String(record.status || '—').trim();
+                status.className = 'vehicle-status';
+                const statusKey = statusValue.toLowerCase();
+                if (statusKey === 'pending') status.classList.add('status-pending');
+                else if (statusKey === 'active' || statusKey === 'approved') status.classList.add('status-active');
+                else status.classList.add('status-neutral');
+                status.textContent = 'Status: ' + statusValue;
+
+                const actions = document.createElement('div');
+                actions.className = 'vehicle-actions';
+
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'btn-edit';
+                edit.textContent = 'EDIT';
+                edit.addEventListener('click', function() {
+                    openVehicleModal(record);
+                });
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'btn-delete';
+                del.textContent = 'DELETE';
+                del.addEventListener('click', function() {
+                    deleteVehicle(record);
+                });
+
+                actions.append(edit, del);
+                card.append(top, type, category, status, actions);
+                manageGrid.appendChild(card);
+            });
+        }
+
+        function selectedVehicleUnit() {
+            const select = document.getElementById('vehicleUnitSelect');
+            const single = document.getElementById('vehicleUnitSingle');
+            return select.style.display !== 'none' ? select.value.trim() : single.value.trim();
+        }
+
+        function updateVehiclePolicyDisplay(unit) {
+            const resident = currentAuthorizedResidents.find(function(item) {
+                return String(item.unit || '').trim().toUpperCase() === String(unit || '').trim().toUpperCase();
+            });
+            const hint = document.getElementById('vehicleUnitHint');
+
+            // Paparan kategori/had telah disembunyikan daripada borang.
+            // Kategori dan had masih ditentukan oleh backend berdasarkan Settings
+            // dan tab Senarai AJK; fungsi ini hanya mengemas kini penerangan unit.
+            if (!resident) {
+                hint.textContent = 'Unit diambil secara automatik daripada e-mel berdaftar.';
+                return;
+            }
+
+            hint.textContent = 'Unit diambil secara automatik daripada e-mel berdaftar.';
+        }
+
+        function populateAuthorizedUnitControl(selectedUnit) {
+            const single = document.getElementById('vehicleUnitSingle');
+            const select = document.getElementById('vehicleUnitSelect');
+            const hint = document.getElementById('vehicleUnitHint');
+            const unique = [];
+            const seen = {};
+            currentAuthorizedResidents.forEach(function(resident) {
+                const unit = String(resident.unit || '').trim();
+                const key = unit.toUpperCase();
+                if (unit && !seen[key]) {
+                    seen[key] = true;
+                    unique.push(unit);
+                }
+            });
+
+            select.replaceChildren();
+            if (!unique.length) {
+                single.value = '';
+                single.style.display = 'block';
+                single.disabled = true;
+                single.required = false;
+
+                select.style.display = 'none';
+                select.disabled = true;
+                select.required = false;
+
+                updateVehiclePolicyDisplay('');
+                return;
+            }
+
+            if (unique.length === 1) {
+                single.value = unique[0];
+                single.style.display = 'block';
+                single.disabled = false;
+                single.required = true;
+
+                select.style.display = 'none';
+                select.disabled = true;
+                select.required = false;
+
+                updateVehiclePolicyDisplay(unique[0]);
+            } else {
+                unique.forEach(function(unit) {
+                    const option = document.createElement('option');
+                    option.value = unit;
+                    option.textContent = unit;
+                    select.appendChild(option);
+                });
+
+                if (selectedUnit && unique.some(function(unit) {
+                    return unit.toUpperCase() === String(selectedUnit).toUpperCase();
+                })) {
+                    select.value = unique.find(function(unit) {
+                        return unit.toUpperCase() === String(selectedUnit).toUpperCase();
+                    });
+                }
+
+                select.style.display = 'block';
+                select.disabled = false;
+                select.required = true;
+
+                single.style.display = 'none';
+                single.disabled = true;
+                single.required = false;
+
+                updateVehiclePolicyDisplay(select.value);
+            }
+        }
+
+        document.getElementById('vehicleUnitSelect').addEventListener('change', function() {
+            updateVehiclePolicyDisplay(this.value);
+        });
+
+        // Pastikan nombor pendaftaran ditukar kepada HURUF BESAR semasa ditaip.
+        const vehiclePlateInput = document.getElementById('vehiclePlate');
+        vehiclePlateInput.addEventListener('input', function() {
+            const cursorStart = this.selectionStart;
+            const cursorEnd = this.selectionEnd;
+            const upperValue = this.value.toUpperCase();
+
+            if (this.value !== upperValue) {
+                this.value = upperValue;
+                if (cursorStart !== null && cursorEnd !== null) {
+                    this.setSelectionRange(cursorStart, cursorEnd);
+                }
+            }
+        });
+
+        function openVehicleModal(record) {
+            vehicleForm.reset();
+            vehicleFormStatus.className = 'status';
+            vehicleFormStatus.textContent = '';
+
+            const editing = !!record;
+            document.getElementById('vehicleModalTitle').textContent =
+                editing ? 'Edit Kenderaan' : 'Tambah Kenderaan';
+            document.getElementById('vehicleRowNo').value =
+                editing ? record.rowNo : '';
+            populateAuthorizedUnitControl(editing ? record.unit : '');
+            const vehicleTypeSelect = document.getElementById('vehicleType');
+            const savedVehicleType = editing ? String(record.vehicleType || '').trim() : '';
+            vehicleTypeSelect.value = ['Kereta', 'Motosikal', 'Van', 'Lori', 'Lain-lain'].includes(savedVehicleType)
+                ? savedVehicleType
+                : (editing && savedVehicleType ? 'Lain-lain' : '');
+            document.getElementById('vehiclePlate').value =
+                editing ? record.plate : '';
+            saveVehicleButton.textContent = editing ? 'SIMPAN PERUBAHAN' : 'SIMPAN REKOD';
+
+            vehicleModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            const unitControl = document.getElementById('vehicleUnitSelect').style.display !== 'none'
+                ? document.getElementById('vehicleUnitSelect')
+                : document.getElementById('vehicleUnitSingle');
+            unitControl.focus();
+        }
+
+        function closeVehicleModal() {
+            vehicleModal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('addVehicleButton').addEventListener('click', function() {
+            if (!currentAuthorizedEmail) {
+                setManageStatus('Sila buat semakan e-mel terlebih dahulu.', 'error');
+                return;
+            }
+            openVehicleModal(null);
+        });
+        document.getElementById('closeVehicleModal').addEventListener('click', closeVehicleModal);
+        document.getElementById('cancelVehicleModal').addEventListener('click', closeVehicleModal);
+        vehicleModal.addEventListener('click', function(event) {
+            if (event.target === vehicleModal) closeVehicleModal();
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && vehicleModal.classList.contains('show')) {
+                closeVehicleModal();
+            }
+        });
+
+        vehicleForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const rowNo = document.getElementById('vehicleRowNo').value;
+            const task = rowNo ? 'updateVehicle' : 'addVehicle';
+
+            const params = {
+                email: currentAuthorizedEmail,
+                unit: selectedVehicleUnit(),
+                vehicleType: document.getElementById('vehicleType').value.trim(),
+                plate: document.getElementById('vehiclePlate').value.trim().toUpperCase()
+            };
+            if (rowNo) params.rowNo = rowNo;
+
+            saveVehicleButton.disabled = true;
+            setVehicleFormStatus('Sedang menyimpan...', '');
+            try {
+                const result = await managementRequest(task, params);
+                if (!result || result.success !== true) {
+                    throw new Error(result && result.message ? result.message : 'Simpan rekod gagal.');
+                }
+                closeVehicleModal();
+                setManageStatus(result.message || 'Rekod berjaya disimpan.', 'success');
+
+                // Kemas kini kedua-dua paparan: senarai utama dan panel pengurusan.
+                await Promise.all([
+                    refreshRegisteredVehicleList(),
+                    loadManagementRecords()
+                ]);
+            } catch (error) {
+                setVehicleFormStatus(error.message || 'Ralat semasa menyimpan.', 'error');
+            } finally {
+                saveVehicleButton.disabled = false;
+            }
+        });
+
+        async function deleteVehicle(record) {
+            const confirmed = window.confirm(
+                'Padam rekod kenderaan ini?\n\nUnit: ' + record.unit +
+                '\nNo. Plat: ' + record.plate +
+                '\n\nTindakan ini tidak boleh dibatalkan.'
+            );
+            if (!confirmed) return;
+
+            try {
+                const result = await managementRequest('deleteVehicle', {
+                    email: currentAuthorizedEmail,
+                    rowNo: record.rowNo
+                });
+                if (!result || result.success !== true) {
+                    throw new Error(result && result.message ? result.message : 'Padam rekod gagal.');
+                }
+                setManageStatus(result.message || 'Rekod berjaya dipadam.', 'success');
+                await Promise.all([
+                    refreshRegisteredVehicleList(),
+                    loadManagementRecords()
+                ]);
+            } catch (error) {
+                setManageStatus(error.message || 'Ralat semasa memadam rekod.', 'error');
+            }
+        }
+
+        // Pengurusan hanya dimuatkan selepas e-mel penduduk berjaya disahkan.
+
     </script>
 
 </body>
