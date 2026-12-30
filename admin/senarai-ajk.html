@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d4d">
+  <title>Senarai AJK | PPAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <style>
+    .ajk-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .ajk-field{display:flex;flex-direction:column;gap:6px}
+    .ajk-field label{font-size:13px;font-weight:600;color:#344054}
+    .ajk-field input,.ajk-field select{width:100%;min-height:42px;padding:9px 11px;border:1px solid #dce3ed;border-radius:8px;background:#fff;box-sizing:border-box}
+    .ajk-form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+    .ajk-status{margin-top:12px;font-size:13px}.ajk-status.success{color:#16803c}.ajk-status.error{color:#b42318}
+    .ajk-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ajk-toolbar input{flex:1;min-width:220px}
+    .ajk-action-group{display:flex;gap:6px;white-space:nowrap}.ajk-action-group button{padding:6px 10px}
+    .ajk-empty{text-align:center;padding:22px;color:#667085}
+    @media(max-width:650px){.ajk-form-grid{grid-template-columns:1fr}.ajk-form-actions>*{flex:1}}
+  </style>
+</head>
+<body data-page="senarai-ajk.html" data-title="Senarai AJK">
+  <div class="app">
+    <div id="sidebar-container"></div>
+    <main class="main">
+      <div id="header-container"></div>
+      <div class="content">
+        <div class="heading"><div><h1>Senarai AJK</h1><div class="sub">Pendaftaran dan pengurusan Ahli Jawatankuasa PPAI.</div></div></div>
+
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title" id="formTitle">Pendaftaran AJK</div><div class="panel-desc">Isi maklumat ahli dan tugasan yang dilantik.</div></div></div>
+          <div class="panel-body">
+            <form id="ajkForm">
+              <input type="hidden" id="ajkId">
+              <div class="ajk-form-grid">
+                <div class="ajk-field"><label for="unitSelect">Unit Rumah *</label><select id="unitSelect" required><option value="">Memuatkan unit rumah...</option></select></div>
+                <div class="ajk-field"><label for="nameInput">Nama Penduduk</label><input type="text" id="nameInput" maxlength="150" placeholder="Nama penduduk (boleh diisi manual)" autocomplete="name"></div>
+                <div class="ajk-field"><label for="categorySelect">Kategori AJK *</label><select id="categorySelect" required><option value="">Pilih kategori</option><option>Majlis Tertinggi</option><option>Biro</option><option>Ketua Block</option></select></div>
+                <div class="ajk-field"><label for="taskSelect">Tugasan *</label><select id="taskSelect" required><option value="">Pilih tugasan</option></select></div>
+              </div>
+              <div class="ajk-form-actions"><button type="button" class="back" id="cancelEdit" hidden>BATAL EDIT</button><button type="submit" id="saveAJKButton">DAFTAR AJK</button></div>
+              <div id="formStatus" class="ajk-status" aria-live="polite"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:20px">
+          <div class="panel-head"><div><div class="panel-title">Rekod AJK</div><div class="panel-desc">Senarai ahli jawatankuasa yang telah didaftarkan.</div></div></div>
+          <div class="panel-body"><div class="ajk-toolbar"><input id="searchInput" type="search" placeholder="Cari unit, nama, kategori atau tugasan..." autocomplete="off"><button type="button" class="back" id="reloadButton">MUAT SEMULA</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Unit Rumah</th><th>Nama Penduduk</th><th>Kategori AJK</th><th>Tugasan</th><th>Tindakan</th></tr></thead><tbody id="recordsBody"><tr><td colspan="5" class="ajk-empty">Sedang memuatkan rekod...</td></tr></tbody></table></div>
+          <div class="panel-body"><div id="resultCount" class="foot"></div><div id="pagination" class="pagination"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+    const PAGE_SIZE = 12;
+    const $ = id => document.getElementById(id);
+    let residents = [], allRecords = [], currentPage = 1;
+
+    function jsonp(params, timeoutMs = 20000) {
+      return new Promise((resolve, reject) => {
+        const callback = 'ajkCb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        const script = document.createElement('script');
+        const url = new URL(API_URL);
+        Object.entries({...params, callback}).forEach(([key, value]) => url.searchParams.set(key, String(value ?? '')));
+        let done = false;
+        const timer = setTimeout(() => finish(Error('Sambungan tamat masa. Semak URL dan deployment API.')), timeoutMs);
+        function finish(error, data) { if (done) return; done = true; clearTimeout(timer); delete window[callback]; script.remove(); error ? reject(error) : resolve(data); }
+        window[callback] = data => finish(null, data);
+        script.onerror = () => finish(Error('Gagal menghubungi API. Semak URL Web App dan akses deployment.'));
+        script.src = url.toString(); document.head.appendChild(script);
+      });
+    }
+    function message(text, type='') { $('formStatus').textContent = text; $('formStatus').className = 'ajk-status' + (type ? ' ' + type : ''); }
+    function option(value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; return el; }
+
+    function populateResidents() {
+      const entries = [...new Map(residents.map(person => {
+        const key = JSON.stringify({unit: person.unit, name: person.name});
+        return [key, {unit: person.unit, name: person.name}];
+      })).values()];
+      $('unitSelect').replaceChildren(
+        option('', 'Pilih unit rumah / nama penduduk'),
+        option(JSON.stringify({unit: 'PPAI', name: ''}), 'PPAI (General)'),
+        ...entries.map(person => option(
+          JSON.stringify({unit: person.unit, name: person.name}),
+          person.name ? person.unit + ' - ' + person.name : person.unit + ' - (Nama belum diisi)'
+        ))
+      );
+      updateNameField();
+    }
+    function selectedResident() {
+      try { return JSON.parse($('unitSelect').value || '{}'); }
+      catch (error) { return {}; }
+    }
+    function updateNameField() {
+      const resident = selectedResident();
+      const input = $('nameInput');
+      if (resident.unit === 'PPAI') {
+        input.value = 'PPAI (General)';
+        input.disabled = true;
+        input.required = false;
+        return;
+      }
+      input.disabled = false;
+      input.required = true;
+      input.value = resident.name || '';
+    }
+    function render(records) {
+      const query = $('searchInput').value.trim().toLocaleLowerCase();
+      const filtered = (records || []).filter(r => [r.unit,r.name,r.category,r.task].join(' ').toLocaleLowerCase().includes(query));
+      const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), pages);
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const rows = filtered.slice(start, start + PAGE_SIZE);
+      $('recordsBody').replaceChildren();
+      if (!rows.length) {
+        const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.className = 'ajk-empty'; td.textContent = 'Tiada rekod AJK ditemui.'; tr.appendChild(td); $('recordsBody').appendChild(tr);
+      } else rows.forEach(record => {
+        const tr = document.createElement('tr');
+        [record.unit, record.name, record.category, record.task].forEach(value => { const td = document.createElement('td'); td.textContent = value || '—'; tr.appendChild(td); });
+        const td = document.createElement('td'), group = document.createElement('div'); group.className = 'ajk-action-group';
+        const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'edit-btn'; edit.textContent = 'EDIT'; edit.addEventListener('click', () => editRecord(record));
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'back'; del.textContent = 'DELETE'; del.addEventListener('click', () => deleteRecord(record));
+        group.append(edit, del); td.appendChild(group); tr.appendChild(td); $('recordsBody').appendChild(tr);
+      });
+      $('resultCount').textContent = filtered.length + ' rekod ditemui.';
+      renderPagination(pages, filtered.length, start + 1, Math.min(start + PAGE_SIZE, filtered.length));
+    }
+    function renderPagination(pages, total, first, last) {
+      $('pagination').replaceChildren(); if (pages <= 1) return;
+      const controls = document.createElement('div'); controls.className = 'pagination-controls';
+      const add = (label, page, disabled=false, active=false) => { const b = document.createElement('button'); b.type='button'; b.textContent=label; b.disabled=disabled; if(active)b.classList.add('active'); b.addEventListener('click',()=>{currentPage=page;render(allRecords);}); controls.appendChild(b); };
+      add('‹ Sebelum', currentPage-1, currentPage===1);
+      for(let p=1;p<=pages;p++) { if(p===1||p===pages||Math.abs(p-currentPage)<=1) add(String(p),p,false,p===currentPage); else if(Math.abs(p-currentPage)===2) { const span=document.createElement('span'); span.textContent='…'; controls.appendChild(span); } }
+      add('Seterusnya ›',currentPage+1,currentPage===pages);
+      $('pagination').appendChild(controls);
+      const info=document.createElement('div'); info.className='pagination-info'; info.textContent=`Memaparkan ${first}–${last} daripada ${total} rekod · Halaman ${currentPage} daripada ${pages}`; $('pagination').appendChild(info);
+    }
+    async function loadData() {
+      $('reloadButton').disabled = true;
+      try {
+        const result = await jsonp({action:'ajkApi',task:'init'});
+        if (!result || result.success !== true) throw Error(result?.message || 'Gagal memuatkan data AJK.');
+        residents = result.residents || []; allRecords = result.records || [];
+        populateResidents(); $('taskSelect').replaceChildren(option('', 'Pilih tugasan'), ...(result.tasks || []).map(task => option(task, task)));
+        render(allRecords);
+      } catch(error) { message(error.message, 'error'); $('recordsBody').innerHTML = `<tr><td colspan="5" class="ajk-empty"></td></tr>`; $('recordsBody').querySelector('td').textContent = error.message; }
+      finally { $('reloadButton').disabled = false; }
+    }
+    function resetForm() { $('ajkForm').reset(); $('ajkId').value=''; updateNameField(); $('formTitle').textContent='Pendaftaran AJK'; $('saveAJKButton').textContent='DAFTAR AJK'; $('cancelEdit').hidden=true; message(''); }
+    function editRecord(record) {
+      $('ajkId').value=record.id;
+      const selected = record.unit === 'PPAI' ? {unit:'PPAI',name:''} : {unit:record.unit,name:record.name};
+      $('unitSelect').value = JSON.stringify(selected);
+      updateNameField();
+      if (record.unit !== 'PPAI') $('nameInput').value = record.name || '';
+      $('categorySelect').value=record.category; $('taskSelect').value=record.task;
+      $('formTitle').textContent='Kemaskini Rekod AJK'; $('saveAJKButton').textContent='SIMPAN PERUBAHAN'; $('cancelEdit').hidden=false; message('');
+      $('ajkForm').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    async function deleteRecord(record) {
+      if (!confirm(`Padam rekod AJK ${record.name || record.unit} – ${record.task}?`)) return;
+      try { const result=await jsonp({action:'ajkApi',task:'delete',id:record.id}); if(!result?.success) throw Error(result?.message||'Gagal memadam rekod.'); await loadData(); message(result.message,'success'); }
+      catch(error) { message(error.message,'error'); }
+    }
+    $('unitSelect').addEventListener('change', updateNameField);
+    $('ajkForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const resident = selectedResident();
+      const payload={id:$('ajkId').value,unit:resident.unit || '',name:resident.unit === 'PPAI' ? '' : $('nameInput').value.trim(),category:$('categorySelect').value,task:$('taskSelect').value};
+      $('saveAJKButton').disabled=true; message('Sedang menyimpan rekod...');
+      try { const result=await jsonp({action:'ajkApi',task:'save',record:JSON.stringify(payload)}); if(!result?.success) throw Error(result?.message||'Gagal menyimpan rekod.'); resetForm(); await loadData(); message(result.message,'success'); }
+      catch(error) { message(error.message,'error'); }
+      finally { $('saveAJKButton').disabled=false; }
+    });
+    $('cancelEdit').addEventListener('click',resetForm);
+    $('reloadButton').addEventListener('click',loadData);
+    $('searchInput').addEventListener('input',()=>{currentPage=1;render(allRecords);});
+    loadData();
+  })();
+  </script>
+</body>
+</html>

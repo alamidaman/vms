@@ -70,6 +70,24 @@
                   <select id="allowAllOH"><option value="Yes">Yes</option><option value="No">No</option></select>
                 </div>
               </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-name">Kenderaan Umum</div>
+                  <div class="setting-description">Had maksimum bilangan kenderaan yang boleh didaftarkan bagi setiap penduduk bukan AJK.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="kenderaanUmum" type="number" min="0" step="1" value="5" inputmode="numeric">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-name">Kenderaan AJK</div>
+                  <div class="setting-description">Had maksimum bilangan kenderaan yang boleh didaftarkan bagi setiap AJK.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="kenderaanAJK" type="number" min="0" step="1" value="5" inputmode="numeric">
+                </div>
+              </div>
             </div>
             </div>
             <div class="setting-actions">
@@ -171,6 +189,8 @@
       $('scannerLicense').value = settings['Scanner License'] || 'No';
       $('registerLicense').value = settings['Register License'] || 'Yes';
       $('allowAllOH').value = settings['Allow All OH'] || 'No';
+      $('kenderaanUmum').value = settings['Kenderaan Umum'] ?? '5';
+      $('kenderaanAJK').value = settings['Kenderaan AJK'] ?? '8';
     }
 
     async function loadSettings() {
@@ -202,12 +222,22 @@
         'Admin Email': $('adminEmail').value.trim(),
         'Scanner License': $('scannerLicense').value,
         'Register License': $('registerLicense').value,
-        'Allow All OH': $('allowAllOH').value
+        'Allow All OH': $('allowAllOH').value,
+        'Kenderaan Umum': $('kenderaanUmum').value.trim(),
+        'Kenderaan AJK': $('kenderaanAJK').value.trim()
       };
       if (!updates['Admin Email'] || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updates['Admin Email'])) {
         setMessage('status', 'Sila masukkan Admin Email yang sah.', 'error');
         $('adminEmail').focus();
         return;
+      }
+      for (const settingName of ['Kenderaan Umum', 'Kenderaan AJK']) {
+        if (!/^\d+$/.test(updates[settingName]) || !Number.isSafeInteger(Number(updates[settingName]))) {
+          const inputId = settingName === 'Kenderaan Umum' ? 'kenderaanUmum' : 'kenderaanAJK';
+          setMessage('status', settingName + ' mesti nombor bulat 0 atau lebih.', 'error');
+          $(inputId).focus();
+          return;
+        }
       }
 
       setBusy(['save', 'reload'], true);
