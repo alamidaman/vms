@@ -17,6 +17,20 @@
     .ajk-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ajk-toolbar input{flex:1;min-width:220px}
     .ajk-action-group{display:flex;gap:6px;white-space:nowrap}.ajk-action-group button{padding:6px 10px}
     .ajk-empty{text-align:center;padding:22px;color:#667085}
+
+    .ajk-modal[hidden]{display:none!important}
+    .ajk-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(16,29,48,.58)}
+    .ajk-modal-dialog{width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.24)}
+    .ajk-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;border-bottom:1px solid #e8edf3}
+    .ajk-modal-title{font-size:18px;font-weight:700;color:#102d4d}
+    .ajk-modal-desc{font-size:13px;color:#667085;margin-top:4px}
+    .ajk-modal-close{border:0;background:transparent;font-size:25px;line-height:1;color:#667085;cursor:pointer;padding:0 4px}
+    .ajk-modal-body{padding:22px}
+    .ajk-modal-body input:disabled{background:#f2f4f7;color:#667085;cursor:not-allowed}
+    .ajk-modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}
+    body.ajk-modal-open{overflow:hidden}
+    @media(max-width:650px){.ajk-modal{padding:10px}.ajk-modal-head,.ajk-modal-body{padding:17px}.ajk-modal-actions{padding:0 17px 17px}.ajk-modal-actions>*{flex:1}}
+
     @media(max-width:650px){.ajk-form-grid{grid-template-columns:1fr}.ajk-form-actions>*{flex:1}}
   </style>
 </head>
@@ -54,6 +68,52 @@
       </div>
     </main>
   </div>
+
+  <div class="ajk-modal" id="editAJKModal" hidden role="dialog" aria-modal="true" aria-labelledby="editAJKTitle">
+    <div class="ajk-modal-dialog">
+      <div class="ajk-modal-head">
+        <div>
+          <div class="ajk-modal-title" id="editAJKTitle">Kemaskini Rekod AJK</div>
+          <div class="ajk-modal-desc">Hanya Nama Penduduk, Kategori AJK dan Tugasan boleh diubah.</div>
+        </div>
+        <button type="button" class="ajk-modal-close" id="closeEditModal" aria-label="Tutup">×</button>
+      </div>
+      <form id="editAJKForm">
+        <div class="ajk-modal-body">
+          <input type="hidden" id="editAJKId">
+          <div class="ajk-form-grid">
+            <div class="ajk-field">
+              <label for="editUnitInput">Unit Rumah</label>
+              <input type="text" id="editUnitInput" disabled>
+            </div>
+            <div class="ajk-field">
+              <label for="editNameInput">Nama Penduduk</label>
+              <input type="text" id="editNameInput" maxlength="150" required>
+            </div>
+            <div class="ajk-field">
+              <label for="editCategorySelect">Kategori AJK *</label>
+              <select id="editCategorySelect" required>
+                <option value="">Pilih kategori</option>
+                <option>Majlis Tertinggi</option>
+                <option>Biro</option>
+                <option>Ketua Block</option>
+              </select>
+            </div>
+            <div class="ajk-field">
+              <label for="editTaskSelect">Tugasan *</label>
+              <select id="editTaskSelect" required><option value="">Pilih tugasan</option></select>
+            </div>
+          </div>
+          <div id="editAJKStatus" class="ajk-status" aria-live="polite"></div>
+        </div>
+        <div class="ajk-modal-actions">
+          <button type="button" class="back" id="cancelEditModal">BATAL</button>
+          <button type="submit" id="saveEditAJKButton">SIMPAN PERUBAHAN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="js/layout.js"></script>
   <script src="js/auth.js"></script>
   <script>
@@ -62,7 +122,7 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
     const PAGE_SIZE = 12;
     const $ = id => document.getElementById(id);
-    let residents = [], allRecords = [], currentPage = 1;
+    let residents = [], allRecords = [], currentPage = 1, editingUnit = '';
 
     function jsonp(params, timeoutMs = 20000) {
       return new Promise((resolve, reject) => {
@@ -150,21 +210,41 @@
         const result = await jsonp({action:'ajkApi',task:'init'});
         if (!result || result.success !== true) throw Error(result?.message || 'Gagal memuatkan data AJK.');
         residents = result.residents || []; allRecords = result.records || [];
-        populateResidents(); $('taskSelect').replaceChildren(option('', 'Pilih tugasan'), ...(result.tasks || []).map(task => option(task, task)));
+        populateResidents();
+        const taskOptions = (result.tasks || []).map(task => option(task, task));
+        $('taskSelect').replaceChildren(option('', 'Pilih tugasan'), ...taskOptions.map(item => item.cloneNode(true)));
+        $('editTaskSelect').replaceChildren(option('', 'Pilih tugasan'), ...taskOptions.map(item => item.cloneNode(true)));
         render(allRecords);
       } catch(error) { message(error.message, 'error'); $('recordsBody').innerHTML = `<tr><td colspan="5" class="ajk-empty"></td></tr>`; $('recordsBody').querySelector('td').textContent = error.message; }
       finally { $('reloadButton').disabled = false; }
     }
     function resetForm() { $('ajkForm').reset(); $('ajkId').value=''; updateNameField(); $('formTitle').textContent='Pendaftaran AJK'; $('saveAJKButton').textContent='DAFTAR AJK'; $('cancelEdit').hidden=true; message(''); }
     function editRecord(record) {
-      $('ajkId').value=record.id;
-      const selected = record.unit === 'PPAI' ? {unit:'PPAI',name:''} : {unit:record.unit,name:record.name};
-      $('unitSelect').value = JSON.stringify(selected);
-      updateNameField();
-      if (record.unit !== 'PPAI') $('nameInput').value = record.name || '';
-      $('categorySelect').value=record.category; $('taskSelect').value=record.task;
-      $('formTitle').textContent='Kemaskini Rekod AJK'; $('saveAJKButton').textContent='SIMPAN PERUBAHAN'; $('cancelEdit').hidden=false; message('');
-      $('ajkForm').scrollIntoView({behavior:'smooth',block:'start'});
+      editingUnit = String(record.unit || '').trim();
+      $('editAJKId').value = record.id;
+      $('editUnitInput').value = editingUnit;
+      $('editNameInput').value = record.unit === 'PPAI' ? 'PPAI (General)' : (record.name || '');
+      $('editNameInput').disabled = record.unit === 'PPAI';
+      $('editCategorySelect').value = record.category || '';
+      $('editTaskSelect').value = record.task || '';
+      $('editAJKStatus').textContent = '';
+      $('editAJKStatus').className = 'ajk-status';
+      $('editAJKModal').hidden = false;
+      document.body.classList.add('ajk-modal-open');
+      $('closeEditModal').focus();
+    }
+
+    function closeEditAJKModal() {
+      $('editAJKModal').hidden = true;
+      document.body.classList.remove('ajk-modal-open');
+      $('editAJKForm').reset();
+      $('editAJKStatus').textContent = '';
+      editingUnit = '';
+    }
+
+    function editMessage(text, type='') {
+      $('editAJKStatus').textContent = text;
+      $('editAJKStatus').className = 'ajk-status' + (type ? ' ' + type : '');
     }
     async function deleteRecord(record) {
       if (!confirm(`Padam rekod AJK ${record.name || record.unit} – ${record.task}?`)) return;
@@ -181,6 +261,39 @@
       catch(error) { message(error.message,'error'); }
       finally { $('saveAJKButton').disabled=false; }
     });
+    $('closeEditModal').addEventListener('click', closeEditAJKModal);
+    $('cancelEditModal').addEventListener('click', closeEditAJKModal);
+    $('editAJKModal').addEventListener('click', event => {
+      if (event.target === $('editAJKModal')) closeEditAJKModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('editAJKModal').hidden) closeEditAJKModal();
+    });
+    $('editAJKForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = $('editAJKId').value.trim();
+      const payload = {
+        id,
+        unit: editingUnit,
+        name: editingUnit === 'PPAI' ? '' : $('editNameInput').value.trim(),
+        category: $('editCategorySelect').value,
+        task: $('editTaskSelect').value
+      };
+      $('saveEditAJKButton').disabled = true;
+      editMessage('Sedang menyimpan perubahan...');
+      try {
+        const result = await jsonp({action:'ajkApi', task:'save', record:JSON.stringify(payload)});
+        if (!result?.success) throw Error(result?.message || 'Gagal mengemaskini rekod.');
+        closeEditAJKModal();
+        await loadData();
+        message(result.message, 'success');
+      } catch(error) {
+        editMessage(error.message, 'error');
+      } finally {
+        $('saveEditAJKButton').disabled = false;
+      }
+    });
+
     $('cancelEdit').addEventListener('click',resetForm);
     $('reloadButton').addEventListener('click',loadData);
     $('searchInput').addEventListener('input',()=>{currentPage=1;render(allRecords);});
