@@ -405,8 +405,16 @@
     </style>
 
     <script>
-        // Callback dipanggil apabila Google reCAPTCHA selesai dimuatkan.
+        // ==========================================
+        // TETAPAN CAPTCHA
+        // true  = CAPTCHA AKTIF
+        // false = CAPTCHA DIMATIKAN
+        // ==========================================
+        const CAPTCHA_ENABLED = true;
+
+        // Callback Google reCAPTCHA.
         window.onloadRecaptcha = function () {
+            if (!CAPTCHA_ENABLED) return;
             if (!window.grecaptcha || !document.getElementById('captcha')) return;
 
             window.captchaWidgetId = grecaptcha.render('captcha', {
@@ -414,12 +422,17 @@
                 theme: 'light'
             });
         };
+
+        // Muatkan Google reCAPTCHA hanya apabila tetapan ON.
+        if (CAPTCHA_ENABLED) {
+            const recaptchaScript = document.createElement('script');
+            recaptchaScript.src =
+                'https://www.google.com/recaptcha/api.js?onload=onloadRecaptcha&render=explicit';
+            recaptchaScript.async = true;
+            recaptchaScript.defer = true;
+            document.head.appendChild(recaptchaScript);
+        }
     </script>
-    <script
-        src="https://www.google.com/recaptcha/api.js?onload=onloadRecaptcha&render=explicit"
-        async
-        defer
-    ></script>
 </head>
 
 <body>
@@ -481,7 +494,7 @@
                     >
                 </div>
 
-                <div class="captcha-wrap">
+                <div class="captcha-wrap" id="captchaWrap">
                     <div id="captcha"></div>
                 </div>
 
@@ -528,6 +541,20 @@
         const resultsPanel = document.getElementById('resultsPanel');
         const residentInfo = document.getElementById('residentInfo');
         const recordCount = document.getElementById('recordCount');
+        const captchaWrap = document.getElementById('captchaWrap');
+        const hint = document.querySelector('.hint');
+
+        // Paparan CAPTCHA mengikut tetapan ON/OFF di bahagian HEAD.
+        if (CAPTCHA_ENABLED) {
+            captchaWrap.style.display = 'block';
+            hint.textContent =
+                'Sila gunakan e-mel yang direkodkan dalam sistem PPAI. ' +
+                'Pengesahan CAPTCHA diperlukan untuk mengurangkan carian automatik.';
+        } else {
+            captchaWrap.style.display = 'none';
+            hint.textContent =
+                'Mod pembangunan: Pengesahan CAPTCHA dimatikan.';
+        }
 
         function setStatus(message, type) {
             statusBox.textContent = message;
@@ -722,16 +749,22 @@
                 return;
             }
 
-            if (!window.grecaptcha || typeof window.captchaWidgetId === 'undefined') {
-                setStatus('CAPTCHA belum sedia. Sila muat semula halaman.', 'error');
-                return;
-            }
+            // CAPTCHA hanya disahkan apabila CAPTCHA_ENABLED = true.
+            let captchaToken = '';
 
-            const captchaToken = grecaptcha.getResponse(window.captchaWidgetId);
+            if (CAPTCHA_ENABLED) {
+                if (!window.grecaptcha ||
+                    typeof window.captchaWidgetId === 'undefined') {
+                    setStatus('CAPTCHA belum sedia. Sila muat semula halaman.', 'error');
+                    return;
+                }
 
-            if (!captchaToken) {
-                setStatus('Sila lengkapkan pengesahan CAPTCHA.', 'error');
-                return;
+                captchaToken = grecaptcha.getResponse(window.captchaWidgetId);
+
+                if (!captchaToken) {
+                    setStatus('Sila lengkapkan pengesahan CAPTCHA.', 'error');
+                    return;
+                }
             }
 
             searchButton.disabled = true;
@@ -765,7 +798,9 @@
                 setStatus(error.message || 'Ralat semasa membuat semakan.', 'error');
             } finally {
                 searchButton.disabled = false;
-                if (window.grecaptcha && typeof window.captchaWidgetId !== 'undefined') {
+                if (CAPTCHA_ENABLED &&
+                    window.grecaptcha &&
+                    typeof window.captchaWidgetId !== 'undefined') {
                     grecaptcha.reset(window.captchaWidgetId);
                 }
             }
