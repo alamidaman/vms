@@ -359,6 +359,24 @@
 
     $('cancelEdit').addEventListener('click',resetForm);
     $('reloadButton').addEventListener('click',loadData);
+    // Delegasi klik pagination supaya butang yang dibina semula sentiasa berfungsi.
+    $('pagination').addEventListener('click', event => {
+      const button = event.target.closest('button[data-page]');
+      if (!button || button.disabled) return;
+
+      const nextPage = Number(button.dataset.page);
+      const query = $('searchInput').value.trim().toLocaleLowerCase();
+      const filtered = (allRecords || []).filter(record =>
+        [record.unit, record.name, record.category, record.task]
+          .join(' ').toLocaleLowerCase().includes(query)
+      );
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+      if (!Number.isInteger(nextPage) || nextPage < 1 || nextPage > totalPages) return;
+      currentPage = nextPage;
+      render(allRecords);
+    });
+
     $('searchInput').addEventListener('input',()=>{currentPage=1;render(allRecords);});
     loadData();
   })();
