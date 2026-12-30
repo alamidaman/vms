@@ -31,6 +31,42 @@
     body.ajk-modal-open{overflow:hidden}
     @media(max-width:650px){.ajk-modal{padding:10px}.ajk-modal-head,.ajk-modal-body{padding:17px}.ajk-modal-actions{padding:0 17px 17px}.ajk-modal-actions>*{flex:1}}
 
+
+    /* Pagination standard PPAI - sama seperti halaman Penduduk */
+    body[data-page] #pagination.pagination {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:8px; width:100%; max-width:100%; box-sizing:border-box; margin-top:10px;
+    }
+    body[data-page] #pagination .pagination-controls {
+      display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center;
+      justify-content:center; gap:8px; width:100%; max-width:100%; box-sizing:border-box;
+    }
+    body[data-page] #pagination .pagination-controls button {
+      flex:0 0 auto; min-width:38px; min-height:36px; padding:8px 11px;
+      white-space:nowrap; box-sizing:border-box;
+    }
+    body[data-page] #pagination .pagination-controls button.active {
+      background:#245a91; border-color:#245a91; color:#fff;
+    }
+    body[data-page] #pagination .pagination-controls button:disabled {opacity:.4;cursor:not-allowed}
+    body[data-page] #pagination .pagination-controls .ellipsis {flex:0 0 auto;padding:0 2px}
+    body[data-page] #pagination .pagination-info {
+      flex:0 0 auto; width:100%; margin:0; padding:0 6px; box-sizing:border-box;
+      color:var(--muted,#65758a); font-size:12px; line-height:1.5;
+      text-align:center; white-space:normal; overflow-wrap:anywhere;
+    }
+    @media(max-width:650px) {
+      body[data-page] #pagination .pagination-controls {
+        flex-wrap:wrap; justify-content:center; gap:6px; overflow:visible;
+      }
+      body[data-page] #pagination .pagination-controls button:first-child,
+      body[data-page] #pagination .pagination-controls button:last-child {
+        width:36px; min-width:36px; padding:0; font-size:0;
+      }
+      body[data-page] #pagination .pagination-controls button:first-child::after {content:"‹";font-size:18px}
+      body[data-page] #pagination .pagination-controls button:last-child::after {content:"›";font-size:18px}
+    }
+
     @media(max-width:650px){.ajk-form-grid{grid-template-columns:1fr}.ajk-form-actions>*{flex:1}}
   </style>
 </head>
@@ -195,15 +231,42 @@
       renderPagination(pages, filtered.length, start + 1, Math.min(start + PAGE_SIZE, filtered.length));
     }
     function renderPagination(pages, total, first, last) {
-      $('pagination').replaceChildren(); if (pages <= 1) return;
-      const controls = document.createElement('div'); controls.className = 'pagination-controls';
-      const add = (label, page, disabled=false, active=false) => { const b = document.createElement('button'); b.type='button'; b.textContent=label; b.disabled=disabled; if(active)b.classList.add('active'); b.addEventListener('click',()=>{currentPage=page;render(allRecords);}); controls.appendChild(b); };
-      add('‹ Sebelum', currentPage-1, currentPage===1);
-      for(let p=1;p<=pages;p++) { if(p===1||p===pages||Math.abs(p-currentPage)<=1) add(String(p),p,false,p===currentPage); else if(Math.abs(p-currentPage)===2) { const span=document.createElement('span'); span.textContent='…'; controls.appendChild(span); } }
-      add('Seterusnya ›',currentPage+1,currentPage===pages);
-      $('pagination').appendChild(controls);
-      const info=document.createElement('div'); info.className='pagination-info'; info.textContent=`Memaparkan ${first}–${last} daripada ${total} rekod · Halaman ${currentPage} daripada ${pages}`; $('pagination').appendChild(info);
+      $('pagination').replaceChildren();
+      if (pages <= 1) return;
+
+      let buttonsHtml = '<button type="button" data-page="' + (currentPage - 1) +
+        '"' + (currentPage === 1 ? ' disabled' : '') + '>‹ Sebelum</button>';
+
+      const visiblePages = new Set([1, pages]);
+      for (let page = Math.max(1, currentPage - 2);
+           page <= Math.min(pages, currentPage + 2); page++) visiblePages.add(page);
+
+      let previousPage = 0;
+      Array.from(visiblePages).sort((a, b) => a - b).forEach(page => {
+        if (previousPage && page - previousPage > 1) {
+          buttonsHtml += '<span class="ellipsis" aria-hidden="true">…</span>';
+        }
+        buttonsHtml += '<button type="button" data-page="' + page +
+          '" class="' + (page === currentPage ? 'active' : '') + '"' +
+          (page === currentPage ? ' aria-current="page"' : '') + '>' + page + '</button>';
+        previousPage = page;
+      });
+
+      buttonsHtml += '<button type="button" data-page="' + (currentPage + 1) +
+        '"' + (currentPage === pages ? ' disabled' : '') + '>Seterusnya ›</button>';
+
+      const controls = document.createElement('div');
+      controls.className = 'pagination-controls';
+      controls.innerHTML = buttonsHtml;
+
+      const info = document.createElement('div');
+      info.className = 'pagination-info';
+      info.textContent = 'Memaparkan ' + first + '–' + last + ' daripada ' +
+        total + ' rekod · Halaman ' + currentPage + ' daripada ' + pages;
+
+      $('pagination').append(controls, info);
     }
+
     async function loadData() {
       $('reloadButton').disabled = true;
       try {
