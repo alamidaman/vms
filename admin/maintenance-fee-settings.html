@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d4d">
+  <title>Maintenance Fee Settings | PPAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <style>
+    .fee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .fee-field{display:flex;flex-direction:column;gap:7px}
+    .fee-field label{font-weight:600;color:#344054;font-size:13px}
+    .fee-field input,.fee-field select,.fee-field textarea{width:100%;min-height:42px;border:1px solid #d0d5dd;border-radius:8px;padding:9px 11px;background:#fff;color:#1d2939}
+    .fee-field textarea{min-height:82px;resize:vertical}
+    .fee-help{font-size:12px;color:#667085;margin-top:4px}
+    .fee-amount{font-weight:700;white-space:nowrap}
+    /* Status badge ikut gaya badge global pada page Penduduk */
+    .badge.draft{background:#fff4e5;color:#9a6700}
+    .badge.locked{background:#e8f5ee;color:#187443}
+    .badge.none{background:#eef2f6;color:#667085}
+    .fee-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .fee-btn{border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+    .fee-btn-primary{background:#16834a;color:#fff}
+    .fee-btn-light{background:#eef2f6;color:#344054}
+    .fee-btn:disabled{opacity:.55;cursor:not-allowed}
+    .fee-status{font-size:13px;margin-top:14px}
+    .fee-status.success{color:#16834a}
+    .fee-status.error{color:#b42318}
+    .fee-lock{display:inline-block;border-radius:20px;padding:4px 8px;background:#e8f5ee;color:#187443;font-size:11px;font-weight:700}
+    .fee-lock.fee-status-draft{background:#fff4e5;color:#9a6700}
+    .fee-lock.fee-status-locked{background:#e8f5ee;color:#187443}
+    .fee-lock.fee-status-none{background:#eef2f6;color:#667085}
+    .fee-empty{text-align:center!important;color:#667085!important;padding:25px!important}
+
+/* Pagination standard PPAI: desktop dan mobile */
+body[data-page] #pagination.pagination {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 10px;
+}
+body[data-page] #pagination .pagination-controls {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button {
+  flex: 0 0 auto; min-width: 38px; min-height: 36px; padding: 8px 11px;
+  white-space: nowrap; box-sizing: border-box;
+}
+body[data-page] #pagination .pagination-controls button.active {
+  background: #245a91; border-color: #245a91; color: #fff;
+}
+body[data-page] #pagination .pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+body[data-page] #pagination .pagination-controls .ellipsis { flex: 0 0 auto; padding: 0 2px; }
+body[data-page] #pagination .pagination-info {
+  flex: 0 0 auto; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box;
+  color: var(--muted, #65758a); font-size: 12px; line-height: 1.5;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body[data-page] #pagination .pagination-controls {
+    flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child,
+  body[data-page] #pagination .pagination-controls button:last-child {
+    width: 36px; min-width: 36px; padding: 0; font-size: 0;
+  }
+  body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
+  body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
+}
+
+    @media(max-width:700px){.fee-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body data-page="maintenance-fee-settings.html" data-title="Maintenance Fee Settings">
+  <div class="app">
+    <div id="sidebar-container"></div>
+    <main class="main">
+      <div id="header-container"></div>
+      <section class="content" id="pageContent">
+        <div class="heading">
+          <div>
+            <h1>Maintenance Fee Settings</h1>
+            <div class="sub">Tetapkan kadar maintenance fee khas mengikut unit dan bulan.</div>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Tetapan Maintenance Fee</div>
+              <div class="panel-desc">Tetapan hanya terpakai untuk bulan yang dipilih. Bulan lain akan menggunakan kadar biasa.</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="fee-grid">
+              <div class="fee-field">
+                <label for="billingMonth">Bulan Billing</label>
+                <input id="billingMonth" type="month" required>
+              </div>
+              <div class="fee-field">
+                <label for="unit">Unit Rumah</label>
+                <select id="unit" required>
+                  <option value="">Memuatkan senarai unit...</option>
+                </select>
+              </div>
+              <div class="fee-field">
+                <label for="residentName">Nama Penduduk</label>
+                <input id="residentName" type="text" readonly placeholder="Nama penduduk akan dipaparkan">
+              </div>
+              <div class="fee-field">
+                <label for="maintenanceFee">Maintenance Fee (RM)</label>
+                <input id="maintenanceFee" type="number" min="0" step="0.01" value="0.00" inputmode="decimal">
+                <div class="fee-help">Masukkan RM0.00 untuk pengecualian percuma.</div>
+              </div>
+              <div class="fee-field" style="grid-column:1/-1;">
+                <label for="remark">Remark</label>
+                <textarea id="remark" placeholder="Contoh: Penghargaan AJK bulan Januari 2027"></textarea>
+              </div>
+            </div>
+            <div class="fee-actions" style="margin-top:18px;">
+              <button type="button" class="fee-btn fee-btn-light" id="reloadBtn">Muat Semula</button>
+              <button type="button" class="fee-btn fee-btn-primary" id="saveBtn">Simpan &amp; Lock Maintenance Fee</button>
+            </div>
+            <div id="pageStatus" class="fee-status" aria-live="polite">Memuatkan data...</div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Senarai Semua Tetapan Maintenance Fee</div>
+              <div class="panel-desc">Memaparkan rekod tetapan khas bagi semua bulan yang telah disimpan.</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Billing Month</th>
+                    <th>Unit</th>
+                    <th>Nama Penduduk</th>
+                    <th>Maintenance Fee</th>
+                    <th>Remark</th>
+                    <th>Updated At</th>
+                    <th>Updated By</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overrideRows">
+                  <tr><td colspan="8" class="fee-empty">Memuatkan rekod...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="recordCount" class="foot" style="margin-top:12px;">0 rekod</div>
+            <div id="pagination" class="pagination"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
+    const $ = id => document.getElementById(id);
+    const PAGE_SIZE = 12;
+    let residents = [];
+    let overrides = [];
+    let currentPage = 1;
+    let callbackCounter = 0;
+
+    function currentMonth() {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+
+    function api(params) {
+      return new Promise((resolve, reject) => {
+        const callback = 'maintenanceFeeCb' + Date.now() + (++callbackCounter);
+        const script = document.createElement('script');
+        let settled = false;
+        const timer = setTimeout(() => finish(Error('API tidak memberi respons. Semak deployment Web App.')), 25000);
+
+        function finish(error, data) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          delete window[callback];
+          script.remove();
+          if (error) reject(error); else resolve(data);
+        }
+
+        window[callback] = data => finish(null, data);
+        script.onerror = () => finish(Error('Gagal menghubungi Google Apps Script API.'));
+        const url = new URL(API_URL);
+        Object.entries({...params, callback}).forEach(([key, value]) => {
+          url.searchParams.set(key, String(value ?? ''));
+        });
+        script.src = url.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    function money(value) {
+      return 'RM' + Number(value || 0).toLocaleString('en-MY', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function status(message, type = '') {
+      $('pageStatus').textContent = message;
+      $('pageStatus').className = 'fee-status' + (type ? ' ' + type : '');
+    }
+
+    function setBusy(busy) {
+      $('saveBtn').disabled = busy;
+      $('reloadBtn').disabled = busy;
+    }
+
+    function renderUnits() {
+      const selected = $('unit').value;
+      $('unit').replaceChildren(new Option('Pilih unit rumah', ''));
+      residents.forEach(resident => {
+        const option = new Option(resident.unit, resident.unit);
+        $('unit').add(option);
+      });
+      if (selected && residents.some(row => row.unit === selected)) $('unit').value = selected;
+      updateResidentName();
+    }
+
+    function updateResidentName() {
+      const resident = residents.find(row => row.unit === $('unit').value);
+      $('residentName').value = resident ? resident.name : '';
+      const selectedMonth = $('billingMonth').value;
+      const selectedUnit = String($('unit').value).trim().toUpperCase();
+      const existing = overrides.find(row =>
+        row.billingMonth === selectedMonth &&
+        String(row.unit || '').trim().toUpperCase() === selectedUnit
+      );
+      if (existing) {
+        $('maintenanceFee').value = Number(existing.maintenanceFee || 0).toFixed(2);
+        $('remark').value = existing.remark || '';
+      } else {
+        $('maintenanceFee').value = '0.00';
+        $('remark').value = '';
+      }
+    }
+
+    function renderOverrides() {
+      const body = $('overrideRows');
+      body.replaceChildren();
+
+      const totalRecords = overrides.length;
+      const totalPages = Math.max(1, Math.ceil(totalRecords / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const rows = overrides.slice(startIndex, startIndex + PAGE_SIZE);
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 8;
+        td.className = 'fee-empty';
+        td.textContent = 'Tiada rekod tetapan khas untuk semua bulan.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+      } else {
+        rows.forEach(row => {
+          const tr = document.createElement('tr');
+          [
+            row.billingMonth || '—',
+            row.unit,
+            row.name || '',
+            money(row.maintenanceFee),
+            row.remark || '—',
+            row.updatedAt ? new Date(row.updatedAt).toLocaleString('en-MY') : '—',
+            row.updatedBy || '—'
+          ].forEach((value, index) => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            if (index === 3) td.className = 'fee-amount';
+            tr.appendChild(td);
+          });
+
+          const state = document.createElement('td');
+          const statusBadge = document.createElement('span');
+          const paymentStatus = String(row.paymentStatus || 'Belum Dijana').trim();
+          const normalizedStatus = paymentStatus.toUpperCase();
+          statusBadge.className = 'badge';
+          if (normalizedStatus === 'LOCKED') {
+            statusBadge.classList.add('locked');
+          } else if (normalizedStatus === 'DRAFT') {
+            statusBadge.classList.add('draft');
+          } else {
+            statusBadge.classList.add('none');
+          }
+          statusBadge.textContent = paymentStatus || '—';
+          state.appendChild(statusBadge);
+          tr.appendChild(state);
+          body.appendChild(tr);
+        });
+      }
+
+      $('recordCount').textContent = totalRecords + ' rekod';
+      renderPagination(
+        totalPages,
+        totalRecords ? startIndex + 1 : 0,
+        Math.min(startIndex + PAGE_SIZE, totalRecords),
+        totalRecords
+      );
+    }
+
+    function renderPagination(totalPages, firstRecord, lastRecord, totalRecords) {
+      const pagination = $('pagination');
+      pagination.replaceChildren();
+      if (totalPages <= 1) return;
+
+      const controls = document.createElement('div');
+      controls.className = 'pagination-controls';
+
+      const add = (label, page, disabled = false, active = false) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.disabled = disabled;
+        if (active) button.classList.add('active');
+        if (active) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => {
+          currentPage = page;
+          renderOverrides();
+        });
+        controls.appendChild(button);
+      };
+
+      add('‹ Sebelum', currentPage - 1, currentPage === 1);
+
+      const pages = new Set([1, totalPages]);
+      for (
+        let page = Math.max(1, currentPage - 2);
+        page <= Math.min(totalPages, currentPage + 2);
+        page++
+      ) {
+        pages.add(page);
+      }
+
+      let previousPage = 0;
+      Array.from(pages).sort((a, b) => a - b).forEach(page => {
+        if (previousPage && page - previousPage > 1) {
+          const ellipsis = document.createElement('span');
+          ellipsis.className = 'ellipsis';
+          ellipsis.textContent = '…';
+          ellipsis.setAttribute('aria-hidden', 'true');
+          controls.appendChild(ellipsis);
+        }
+        add(String(page), page, false, page === currentPage);
+        previousPage = page;
+      });
+
+      add('Seterusnya ›', currentPage + 1, currentPage === totalPages);
+      pagination.appendChild(controls);
+
+      const info = document.createElement('div');
+      info.className = 'pagination-info';
+      info.textContent = 'Memaparkan ' + firstRecord + '–' + lastRecord +
+        ' daripada ' + totalRecords + ' rekod · Halaman ' +
+        currentPage + ' daripada ' + totalPages;
+      pagination.appendChild(info);
+    }
+
+    async function loadData() {
+      const month = $('billingMonth').value;
+      if (!month) return;
+      setBusy(true);
+      status('Sedang memuatkan data...');
+      try {
+        const result = await api({action: 'getMaintenanceFeeSettings', month});
+        if (!result || result.success !== true) throw Error(result?.message || 'Gagal mendapatkan data.');
+        residents = result.residents || [];
+        overrides = (result.overrides || []).slice().sort((a, b) => {
+          const monthCompare = String(b.billingMonth || '').localeCompare(String(a.billingMonth || ''));
+          return monthCompare || String(a.unit || '').localeCompare(String(b.unit || ''));
+        });
+        currentPage = 1;
+        renderUnits();
+        renderOverrides();
+        status('Data berjaya dimuatkan. Semua bulan dipaparkan (' + overrides.length + ' rekod).', 'success');
+      } catch (error) {
+        status(error.message, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function saveOverride() {
+      const month = $('billingMonth').value;
+      const unit = $('unit').value;
+      const fee = $('maintenanceFee').value;
+      const remark = $('remark').value.trim();
+
+      if (!month) return status('Sila pilih bulan billing.', 'error');
+      if (!unit) return status('Sila pilih Unit Rumah.', 'error');
+      if (fee === '' || !Number.isFinite(Number(fee)) || Number(fee) < 0) {
+        return status('Maintenance Fee mesti RM0.00 atau lebih.', 'error');
+      }
+
+      if (!confirm('Simpan Maintenance Fee ' + money(fee) + ' untuk ' + unit + ' bagi ' + month + '? Jika bil DRAFT sudah wujud, Bulanan Amount akan dikemas kini dan dikunci.')) return;
+
+      setBusy(true);
+      status('Sedang menyimpan tetapan...');
+      try {
+        const result = await api({
+          action: 'saveMaintenanceFeeOverride',
+          month,
+          unit,
+          maintenanceFee: fee,
+          remark
+        });
+        if (!result || result.success !== true) throw Error(result?.message || 'Gagal menyimpan tetapan.');
+        status(result.message || 'Tetapan berjaya disimpan.', 'success');
+        await loadData();
+      } catch (error) {
+        status(error.message, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $('billingMonth').value = currentMonth();
+    $('billingMonth').addEventListener('change', () => { currentPage = 1; loadData(); });
+    $('unit').addEventListener('change', updateResidentName);
+    $('reloadBtn').addEventListener('click', loadData);
+    $('saveBtn').addEventListener('click', saveOverride);
+
+    window.pageInit = loadData;
+    if (typeof auth === 'function') {
+      auth().then(ok => { if (ok) loadData(); }).catch(error => status(error.message, 'error'));
+    } else {
+      loadData();
+    }
+  })();
+  </script>
+</body>
+</html>
