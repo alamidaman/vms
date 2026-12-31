@@ -1,29 +1,92 @@
+
 <header class="topbar">
 
+    <!-- MENU TOGGLE -->
     <button type="button"
             class="menu-toggle"
             id="menuToggle"
             aria-label="Buka menu"
             aria-expanded="false">
+
         <span></span>
         <span></span>
         <span></span>
+
     </button>
 
+    <!-- PAGE TITLE -->
     <div class="top-title" data-header-title>
         Page Title
     </div>
 
     <div class="top-right">
-        <div class="welcome-info">
-            <span class="welcome-text">Selamat Datang,</span>
-            <strong id="headerUserName">Pengguna</strong>
+
+        <!-- NOTIFICATION -->
+        <div class="notification-wrapper">
+
+            <button type="button"
+                    class="notification-btn"
+                    id="notificationBtn"
+                    aria-label="Notifikasi"
+                    aria-expanded="false">
+
+                <span class="notification-icon">🔔</span>
+
+                <span class="notification-badge"
+                      id="notificationBadge"
+                      style="display:none;">
+                    0
+                </span>
+
+            </button>
+
+            <!-- NOTIFICATION DROPDOWN -->
+            <div class="notification-dropdown"
+                 id="notificationDropdown">
+
+                <div class="notification-header">
+
+                    <strong>Notifikasi</strong>
+
+                </div>
+
+                <div class="notification-list"
+                     id="notificationList">
+
+                    <div class="notification-empty">
+                        Memuatkan notifikasi...
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <button type="button" class="logout-btn" id="logoutBtn">
+        <!-- USER INFO -->
+        <div class="welcome-info">
+
+            <span class="welcome-text">
+                Selamat Datang,
+            </span>
+
+            <strong id="headerUserName">
+                Pengguna
+            </strong>
+
+        </div>
+
+        <!-- LOGOUT -->
+        <button type="button"
+                class="logout-btn"
+                id="logoutBtn">
+
             <span class="logout-icon">↪</span>
+
             Logout
+
         </button>
+
     </div>
 
 </header>

@@ -1960,3 +1960,600 @@ form.filters button {
 		text-size-adjust: 100%;
 	}
 }
+
+/* =====================================================
+   PPAI GLOBAL HEADER + NOTIFICATION
+   Consolidated override — kekalkan sidebar responsive sedia ada
+===================================================== */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    min-height: 70px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--line, #e7ebf2);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    box-sizing: border-box;
+}
+
+.top-title {
+    flex: 1;
+    min-width: 0;
+    color: #1e293b;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Hamburger kekal tersembunyi pada desktop */
+.topbar .menu-toggle {
+    display: none;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155 !important;
+    cursor: pointer;
+}
+
+.topbar .menu-toggle span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 3px;
+    background: currentColor;
+    transition: transform .25s ease, opacity .25s ease;
+}
+
+.topbar .top-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    min-width: 0;
+    flex: 0 0 auto;
+    color: var(--muted, #718096);
+    font-size: 11px;
+}
+
+/* Notification bell */
+.notification-wrapper {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.topbar .notification-btn {
+    position: relative;
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #334155;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.topbar .notification-btn:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    filter: none;
+}
+
+.notification-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: flex;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 20px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.notification-badge[data-count="0"] {
+    display: none;
+}
+
+/* Paparan dropdown notifikasi */
+.notification-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 2000;
+    display: none;
+    width: 350px;
+    max-width: min(350px, calc(100vw - 24px));
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .13);
+}
+
+/* Selaraskan dengan class active dalam header.js */
+.notification-dropdown.active,
+.notification-dropdown.show {
+    display: block !important;
+}
+
+.notification-header {
+    display: flex;
+    min-height: 50px;
+    padding: 0 15px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.notification-header strong {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.topbar .notification-header button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.topbar .notification-header button:hover {
+    background: transparent;
+    color: #1d4ed8;
+    text-decoration: underline;
+    filter: none;
+}
+
+.notification-list {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 13px 15px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.notification-item:hover { background: #f8fafc; }
+.notification-item.unread { background: #eff6ff; }
+.notification-item strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #1e293b;
+    font-size: 13px;
+}
+.notification-item p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.notification-item small {
+    display: block;
+    margin-top: 7px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+.notification-empty {
+    padding: 30px 15px;
+    color: #94a3b8;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Maklumat pengguna */
+.topbar .welcome-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.topbar .welcome-text {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.topbar #headerUserName {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Logout — khusus header, tidak mengganggu butang halaman lain */
+.topbar .logout-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 39px;
+    padding: 0 13px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #ffe4e6;
+    border-radius: 8px;
+    background: #fff1f2;
+    color: #e11d48;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.topbar .logout-btn:hover {
+    border-color: #fecdd3;
+    background: #ffe4e6;
+    color: #be123c;
+    filter: none;
+}
+
+.topbar .logout-icon {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Tablet dan telefon: kekalkan hamburger/sidebar sedia ada */
+@media screen and (max-width: 1024px) {
+    .topbar {
+        position: relative !important;
+        min-height: 64px;
+        height: auto;
+        padding: 12px 15px 12px 65px !important;
+        flex-wrap: nowrap !important;
+        gap: 10px;
+    }
+
+    .topbar .menu-toggle {
+        display: flex;
+        position: absolute;
+        top: 50%;
+        left: 15px;
+        z-index: 1100;
+        transform: translateY(-50%);
+        border-color: rgba(255,255,255,.18);
+        background: #253b68;
+        color: #fff !important;
+        transition: left .3s ease, opacity .3s ease;
+    }
+
+    .topbar .menu-toggle.hide-first {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .topbar .menu-toggle.active {
+        left: 57%;
+        opacity: 1;
+        pointer-events: auto;
+        transition-delay: .3s;
+    }
+
+    .topbar .menu-toggle.active span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+    .topbar .menu-toggle.active span:nth-child(2) { opacity: 0; }
+    .topbar .menu-toggle.active span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .topbar .top-title { display: none; }
+
+    .topbar .top-right {
+        width: 100%;
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        flex-wrap: nowrap !important;
+        gap: 12px;
+    }
+
+    .topbar .welcome-info {
+        display: flex !important;
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .topbar {
+        min-height: 58px;
+        padding: 10px 12px 10px 62px !important;
+    }
+
+    .topbar .top-right { gap: 8px; }
+    .topbar .notification-btn { width: 36px; height: 36px; min-width: 36px; }
+    .notification-icon { font-size: 17px; }
+    .topbar .welcome-info { gap: 4px; }
+    .topbar .welcome-text { font-size: 10px; }
+    .topbar #headerUserName { font-size: 11px; }
+    .topbar .logout-btn { height: 36px; padding: 0 9px; font-size: 11px; }
+    .notification-dropdown {
+        right: -95px;
+        width: 310px;
+        max-width: calc(100vw - 20px);
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .topbar { padding-right: 8px !important; padding-left: 58px !important; }
+    .topbar .top-right { gap: 6px; }
+    .topbar .welcome-text { display: none; }
+    .topbar #headerUserName { font-size: 10px; }
+    .topbar .logout-btn { padding: 0 7px; font-size: 10px; }
+    .notification-dropdown { right: -85px; }
+}
+
+/* =====================================================
+   FINAL FIX: BUTTON TUTUP SIDEBAR SENTIASA DI HADAPAN
+   Letakkan di bahagian paling bawah CSS supaya override
+   semua deklarasi responsive/header yang terdahulu.
+===================================================== */
+@media screen and (max-width: 1024px) {
+    /* Header berada di lapisan paling atas berbanding sidebar */
+    body .main > .topbar,
+    body .topbar {
+        position: relative !important;
+        z-index: 1200 !important;
+        isolation: isolate;
+    }
+
+    /* Sidebar dan overlay berada di bawah header/button */
+    body #sidebarOverlay.active {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 1090 !important;
+    }
+
+    body #sidebar-container aside.sidebar {
+        z-index: 1300 !important;
+    }
+
+    /* Button hamburger */
+    body .topbar .menu-toggle {
+        display: flex !important;
+        position: fixed !important;
+        top: 11px !important;
+        left: 15px !important;
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        padding: 8px !important;
+        margin: 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+        transform: none !important;
+        z-index: 1300 !important;
+        border: 1px solid rgba(255,255,255,.2) !important;
+        border-radius: 8px !important;
+        background: #253b68 !important;
+        color: #fff !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transition: left .3s ease, opacity .2s ease !important;
+    }
+
+    /* Apabila sidebar terbuka, pindahkan button ke dalam sisi kanan sidebar */
+    body .topbar .menu-toggle.active,
+    body .topbar .menu-toggle.hide-first.active {
+        position: fixed !important;
+        top: 14px !important;
+        left: 220px !important;
+        z-index: 1300 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transition: left .3s ease, opacity .2s ease !important;
+    }
+
+    body .topbar .menu-toggle span {
+        display: block !important;
+        width: 18px !important;
+        height: 2px !important;
+        flex: 0 0 2px !important;
+        margin: 0 !important;
+        border-radius: 3px !important;
+        background: #fff !important;
+        transition: transform .25s ease, opacity .25s ease !important;
+    }
+
+    body .topbar .menu-toggle.active span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg) !important;
+    }
+
+    body .topbar .menu-toggle.active span:nth-child(2) {
+        opacity: 0 !important;
+    }
+
+    body .topbar .menu-toggle.active span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg) !important;
+    }
+}
+
+
+/* =====================================================
+   PPAI SIDEBAR HEADER + CLOSE BUTTON
+   Tambahan untuk components/sidebar.html terkini
+===================================================== */
+
+/* Header kecil di bahagian atas sidebar */
+#sidebar-container .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 42px;
+    margin: -25px 0 12px;
+    padding: 4px 0;
+    background: transparent;
+}
+
+/* Butang tutup hanya dipaparkan pada tablet dan telefon */
+#sidebar-container .sidebar-close-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 8px;
+    background: rgba(255,255,255,.10);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 27px;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+#sidebar-container .sidebar-close-btn:hover {
+    background: rgba(255,255,255,.20);
+    border-color: rgba(255,255,255,.35);
+    color: #fff;
+    filter: none;
+}
+
+/* Paparan mobile/tablet */
+@media screen and (max-width: 1024px) {
+    #sidebar-container .sidebar-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex !important;
+        min-height: 42px;
+        margin: -25px 0 12px;
+        padding: 4px 0;
+        background: #111827;
+    }
+
+    #sidebar-container .sidebar-close-btn {
+        display: inline-flex !important;
+    }
+
+    /* Elakkan brand terlalu rapat dengan butang tutup */
+    #sidebar-container .brand {
+        margin-top: 0;
+    }
+}
+
+/* Desktop: ruang header tidak diperlukan */
+@media screen and (min-width: 1025px) {
+    #sidebar-container .sidebar-header {
+        display: none !important;
+    }
+
+    #sidebar-container .sidebar-close-btn {
+        display: none !important;
+    }
+}
+
+/* Skrin kecil */
+@media screen and (max-width: 600px) {
+    #sidebar-container .sidebar-header {
+        min-height: 40px;
+        margin-top: -14px;
+        margin-bottom: 10px;
+    }
+
+    #sidebar-container .sidebar-close-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        font-size: 25px;
+    }
+}
+
+/* =====================================================
+   FIX: LOGO SEBARIS DENGAN BUTANG X PADA MOBILE
+===================================================== */
+@media screen and (max-width: 1024px) {
+    #sidebar-container .sidebar {
+        position: fixed;
+    }
+
+    #sidebar-container .sidebar-header {
+        position: absolute !important;
+        top: 18px;
+        right: 12px;
+        z-index: 5;
+        width: auto;
+        min-height: 0;
+        margin: 0 !important;
+        padding: 0;
+        background: transparent;
+    }
+
+    #sidebar-container .sidebar-close-btn {
+        display: inline-flex !important;
+    }
+
+    #sidebar-container .brand {
+        margin-top: 0 !important;
+        padding-top: 0;
+        min-height: 36px;
+        align-items: center;
+    }
+}
