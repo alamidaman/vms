@@ -41,6 +41,7 @@ body[data-page] #pagination .pagination-info {
   body[data-page] #pagination .pagination-controls button:first-child::after { content: "‹"; font-size: 18px; }
   body[data-page] #pagination .pagination-controls button:last-child::after { content: "›"; font-size: 18px; }
 }
+div#ohFilters {column-gap: 7px; margin: 10px 0;}
 </style>
 
 </head>
@@ -53,7 +54,7 @@ body[data-page] #pagination .pagination-info {
       <div class="heading">
         <div>
           <h1>Laporan Pemantauan Guard</h1>
-          <div class="sub">Pemantauan rekod Pelawat, IN tanpa imbasan QR dan pendaftaran Open House.</div>
+          <div class="sub">Pemantauan rekod Pelawat, IN tanpa imbasan QR, Open House dan carian nombor plat.</div>
         </div>
       </div>
 
@@ -69,6 +70,7 @@ body[data-page] #pagination .pagination-info {
             <button class="active" data-type="Pelawat" type="button">PELAWAT</button>
             <button data-type="IN" type="button">IN (TANPA SCAN QR)</button>
             <button data-type="Open House" type="button">OPEN HOUSE</button>
+            <button data-type="Search Record" type="button">SEARCH RECORD</button>
           </div>
           <div class="panel-title">Penapis Laporan</div>
           <div class="panel-desc" id="hint">Pelawat memaparkan rekod daripada tab Pelawat. Status QR ditentukan melalui Scan Time Terakhir.</div>
@@ -183,19 +185,34 @@ function mode(){
   $('hint').textContent='Memaparkan pas pelawat yang masih sah hari ini, termasuk pas mingguan. Status QR dikira berdasarkan imbasan pada hari ini sahaja.';
   $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN (BELUM DIIMBAS)';
  }else if(manual){
-  $('hint').textContent='Memaparkan rekod yang mempunyai Status IN = IN dan belum diimbas melalui QR pada hari ini. Imbasan pada hari sebelumnya juga dikira BELUM DIIMBAS hari ini. Sumber: tab Pelawat.';
-  $('labelTotal').textContent='Jumlah IN Manual';
+  $('hint').textContent='Memaparkan rekod daripada tab Status IN yang berstatus IN sahaja dan tiada rekod imbasan QR dalam tab Pelawat. Syarat: Scan Time Terakhir kosong dan Count = 0.';
+  $('labelTotal').textContent='Jumlah IN Tanpa Scan QR';
   $('labelA').textContent='STATUS IN = IN';
-  $('labelB').textContent='BELUM SCAN HARI INI';
-  $('labelC').textContent='SUDAH SCAN HARI INI';
- }else{
+  $('labelB').textContent='TIADA REKOD SCAN';
+  $('labelC').textContent='ADA REKOD SCAN';
+ }else if(selectedType==='Open House'){
   $('hint').textContent='Rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House. Count dipaparkan seperti dalam tab.';
   $('labelTotal').textContent='Jumlah Pendaftaran';$('labelA').textContent='ACTIVE';$('labelB').textContent='EXPIRED';$('labelC').textContent='JUMLAH COUNT';
+ }else{
+  $('hint').textContent='Memaparkan rekod carian nombor plat daripada tab Log Carian Plat berdasarkan Tarikh & Masa.';
+  $('labelTotal').textContent='Jumlah Carian Plat';
+  $('labelA').textContent='TIADA REKOD';
+  $('labelB').textContent='ADA REKOD';
+  $('labelC').textContent='JUMLAH REKOD RESULT';
  }
 }
 async function search(){
- $('searchBtn').disabled=true;msg('Sedang mendapatkan data laporan...');
- $('tbody').innerHTML='<tr><td colspan="10" class="empty" style="text-align:center;">Memuatkan rekod...</td></tr>';
+ $('searchBtn').disabled=true;
+ $('count').textContent='Sedang mencari rekod...';
+ const messageEl=$('message');
+ messageEl.textContent='Sedang mencari rekod...';
+ messageEl.className='message';
+ messageEl.style.display='block';
+ $('tbody').innerHTML=`<tr><td colspan="${selectedType==='IN'?5:selectedType==='Pelawat'?10:selectedType==='Open House'?9:7}" class="empty" style="text-align:center;">Memuatkan rekod...</td></tr>`;
+
+ // Beri peluang kepada browser memaparkan mesej sebelum permintaan API bermula.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
  try{
   const startDate=$('startDate').value;
   const endDate=$('endDate').value;
@@ -215,49 +232,245 @@ async function search(){
   const r=await jsonp(API_URL,p,30000);if(!r||!r.success)throw Error(r?.message||'Carian gagal.');
   records=r.records||[];summary=r.summary||{};page=1;
   $('total').textContent=summary.total||0;
-  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):(summary.manualIn||0);
-  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):(summary.notScanned||0);
-  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):(summary.scanned||0);
+  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):selectedType==='Search Record'?(summary.noResult||0):(summary.total||0);
+  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):selectedType==='Search Record'?(summary.withResult||0):(summary.total||0);
+  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):selectedType==='Search Record'?(summary.totalResultCount||0):0;
   mode();render();msg(records.length+' rekod ditemui.','success');
- }catch(e){msg(e.message||'Ralat laporan.','error');$('tbody').innerHTML=`<tr><td class="empty">${esc(e.message)}</td></tr>`}
+ }catch(e){
+  records=[];
+  summary={};
+  $('total').textContent='0';
+  $('statA').textContent='0';
+  $('statB').textContent='0';
+  $('statC').textContent='0';
+  $('count').textContent='Carian gagal.';
+  $('pagination').innerHTML='';
+  msg(e.message||'Ralat laporan.','error');
+  $('tbody').innerHTML=`<tr><td colspan="${selectedType==='IN'?5:selectedType==='Pelawat'?10:selectedType==='Open House'?9:7}" class="empty">${esc(e.message||'Carian gagal.')}</td></tr>`;
+ }
  finally{$('searchBtn').disabled=false}
 }
 function filtered(){
  if(selectedType!=='Open House')return records;
  return records.filter(r=>!selectedStatus|| (selectedStatus==='OTHER'?!['ACTIVE','EXPIRED'].includes(String(r.status).toUpperCase()):String(r.status).toUpperCase()===selectedStatus));
 }
-function render(){
- const items=filtered(),pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));page=Math.min(page,pages);
- const subset=items.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
- let heads='',body='';
- if(selectedType==='Pelawat'||selectedType==='IN'){
-  heads='<tr><th>Visitor ID</th><th>Unit</th><th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Lawatan</th><th>Scan Time Terakhir</th><th>Status QR Hari Ini</th><th>Status IN</th><th>Status Rekod</th></tr>';
-  body=subset.map(r=>`<tr><td>${esc(r.referenceId)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.visitorName)}</td><td><b>${esc(r.plate)}</b></td><td>${esc(r.visitDate)}</td><td>${esc(r.lastScan||'—')}</td><td><span class="status-badge ${r.scanned?'status-complete':'status-pending'}">${r.scanned?'SUDAH DIIMBAS':'BELUM DIIMBAS'}</span></td><td>${esc(r.statusIn||'—')}</td><td>${esc(r.passStatus||'—')}</td></tr>`).join('');
- }else{
-  heads='<tr><th>Open House ID</th><th>Tarikh Daftar</th><th>Tarikh Open House</th><th>Unit</th><th>Nama Tuan Rumah</th><th>No. Telefon</th><th>Count</th><th>Status</th><th>Email Pendaftar</th></tr>';
-  body=subset.map(r=>`<tr><td>${esc(r.openHouseId)}</td><td>${esc(r.timestamp)}</td><td>${esc(r.eventDate)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.phone)}</td><td><b>${esc(r.count)}</b></td><td><span class="status-badge ${r.status==='ACTIVE'?'status-complete':r.status==='EXPIRED'?'status-pending':'status-none'}">${esc(r.status)}</span></td><td>${esc(r.registrantEmail)}</td></tr>`).join('');
- }
- $('thead').innerHTML=heads;$('tbody').innerHTML=body||`<tr><td colspan="10" class="empty">Tiada rekod ditemui.</td></tr>`;
- const totalRecords = items.length;
- const startRecord = totalRecords ? (page - 1) * PAGE_SIZE + 1 : 0;
- const endRecord = Math.min(page * PAGE_SIZE, totalRecords);
- $('count').textContent = totalRecords ? `${totalRecords} rekod ditemui` : '0 rekod ditemui';
 
- const pag=$('pagination');
- if(pages<=1){pag.innerHTML='';return;}
- let buttonsHtml=`<button type="button" data-page="${page-1}" ${page===1?'disabled':''}>‹ Sebelum</button>`;
- const pageSet=new Set([1,pages]);
- for(let p=Math.max(1,page-2);p<=Math.min(pages,page+2);p++)pageSet.add(p);
- let previous=0;
- for(const p of [...pageSet].sort((a,b)=>a-b)){
-   if(previous&&p-previous>1)buttonsHtml+='<span class="ellipsis" aria-hidden="true">…</span>';
-   buttonsHtml+=`<button type="button" data-page="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}>${p}</button>`;
-   previous=p;
- }
- buttonsHtml+=`<button type="button" data-page="${page+1}" ${page===pages?'disabled':''}>Seterusnya ›</button>`;
- const infoHtml=`<div class="pagination-info">Memaparkan ${startRecord}–${endRecord} daripada ${totalRecords} rekod · Halaman ${page} daripada ${pages}</div>`;
- pag.innerHTML=`<div class="pagination-controls">${buttonsHtml}</div>${infoHtml}`;
+function render(){
+  const items = filtered();
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+
+  page = Math.min(page, pages);
+
+  const subset = items.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE
+  );
+
+  let heads = '';
+  let body = '';
+
+  // TAB IN: PAPARAN KHAS 5 KOLUM
+  if (selectedType === 'IN') {
+
+    heads = `
+      <tr>
+        <th>Tarikh</th>
+        <th>Visitor ID</th>
+        <th>No. Plat</th>
+        <th>Status IN</th>
+        <th>Dikemas Kini</th>
+      </tr>
+    `;
+
+    body = subset.map(r => `
+      <tr>
+        <td>${esc(r.date || '—')}</td>
+        <td>${esc(r.referenceId || '—')}</td>
+        <td><b>${esc(r.plate || '—')}</b></td>
+        <td>
+          <span class="status-badge status-complete">
+            ${esc(r.statusIn || 'IN')}
+          </span>
+        </td>
+        <td>${esc(r.updatedAt || '—')}</td>
+      </tr>
+    `).join('');
+
+  } else if (selectedType === 'Pelawat') {
+
+    heads = `
+      <tr>
+        <th>Visitor ID</th>
+        <th>Unit</th>
+        <th>Nama Penduduk</th>
+        <th>Nama Pelawat</th>
+        <th>No. Plat</th>
+        <th>Tarikh Lawatan</th>
+        <th>Scan Time Terakhir</th>
+        <th>Status QR Hari Ini</th>
+        <th>Status IN</th>
+        <th>Status Rekod</th>
+      </tr>
+    `;
+
+    body = subset.map(r => `
+      <tr>
+        <td>${esc(r.referenceId)}</td>
+        <td>${esc(r.unit)}</td>
+        <td>${esc(r.residentName)}</td>
+        <td>${esc(r.visitorName)}</td>
+        <td><b>${esc(r.plate)}</b></td>
+        <td>${esc(r.visitDate)}</td>
+        <td>${esc(r.lastScan || '—')}</td>
+        <td>
+          <span class="status-badge ${r.scanned ? 'status-complete' : 'status-pending'}">
+            ${r.scanned ? 'SUDAH DIIMBAS' : 'BELUM DIIMBAS'}
+          </span>
+        </td>
+        <td>${esc(r.statusIn || '—')}</td>
+        <td>${esc(r.passStatus || '—')}</td>
+      </tr>
+    `).join('');
+
+  } else if (selectedType === 'Search Record') {
+
+    heads = `
+      <tr>
+        <th>Tarikh &amp; Masa</th>
+        <th>Pengguna</th>
+        <th>No. Plat Dicari</th>
+        <th>No. Plate Result</th>
+        <th>Jumlah Rekod</th>
+        <th>Status</th>
+        <th>Sumber Rekod</th>
+      </tr>
+    `;
+
+    body = subset.map(r => `
+      <tr>
+        <td>${esc(r.searchDateTime || '—')}</td>
+        <td>${esc(r.user || '—')}</td>
+        <td><b>${esc(r.plateSearched || '—')}</b></td>
+        <td>${esc(r.plateResult || '—')}</td>
+        <td>${esc(r.totalRecords ?? 0)}</td>
+        <td>
+          <span class="status-badge ${String(r.status || '').toUpperCase() === 'TIADA REKOD' ? 'status-pending' : 'status-complete'}">
+            ${esc(r.status || '—')}
+          </span>
+        </td>
+        <td>${esc(r.recordSource || '—')}</td>
+      </tr>
+    `).join('');
+
+  } else {
+
+    heads = `
+      <tr>
+        <th>Open House ID</th>
+        <th>Tarikh Daftar</th>
+        <th>Tarikh Open House</th>
+        <th>Unit</th>
+        <th>Nama Tuan Rumah</th>
+        <th>No. Telefon</th>
+        <th>Count</th>
+        <th>Status</th>
+        <th>Email Pendaftar</th>
+      </tr>
+    `;
+
+    body = subset.map(r => `
+      <tr>
+        <td>${esc(r.openHouseId)}</td>
+        <td>${esc(r.timestamp)}</td>
+        <td>${esc(r.eventDate)}</td>
+        <td>${esc(r.unit)}</td>
+        <td>${esc(r.residentName)}</td>
+        <td>${esc(r.phone)}</td>
+        <td><b>${esc(r.count)}</b></td>
+        <td>
+          <span class="status-badge ${r.status === 'ACTIVE' ? 'status-complete' : r.status === 'EXPIRED' ? 'status-pending' : 'status-none'}">
+            ${esc(r.status)}
+          </span>
+        </td>
+        <td>${esc(r.registrantEmail)}</td>
+      </tr>
+    `).join('');
+  }
+
+  $('thead').innerHTML = heads;
+
+  $('tbody').innerHTML = body ||
+    `<tr><td colspan="${selectedType === 'IN' ? 5 : selectedType === 'Pelawat' ? 10 : selectedType === 'Open House' ? 9 : 7}" class="empty">Tiada rekod ditemui.</td></tr>`;
+
+  const totalRecords = items.length;
+  const startRecord = totalRecords ? (page - 1) * PAGE_SIZE + 1 : 0;
+  const endRecord = Math.min(page * PAGE_SIZE, totalRecords);
+
+  $('count').textContent = totalRecords
+    ? `${totalRecords} rekod ditemui`
+    : '0 rekod ditemui';
+
+  const pag = $('pagination');
+
+  if (pages <= 1) {
+    pag.innerHTML = '';
+    return;
+  }
+
+  let buttonsHtml = `
+    <button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''}>
+      ‹ Sebelum
+    </button>
+  `;
+
+  const pageSet = new Set([1, pages]);
+
+  for (
+    let p = Math.max(1, page - 2);
+    p <= Math.min(pages, page + 2);
+    p++
+  ) {
+    pageSet.add(p);
+  }
+
+  let previous = 0;
+
+  for (const p of [...pageSet].sort((a, b) => a - b)) {
+    if (previous && p - previous > 1) {
+      buttonsHtml += '<span class="ellipsis">…</span>';
+    }
+
+    buttonsHtml += `
+      <button
+        type="button"
+        data-page="${p}"
+        class="${p === page ? 'active' : ''}"
+        ${p === page ? 'aria-current="page"' : ''}
+      >${p}</button>
+    `;
+
+    previous = p;
+  }
+
+  buttonsHtml += `
+    <button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''}>
+      Seterusnya ›
+    </button>
+  `;
+
+  const infoHtml = `
+    <div class="pagination-info">
+      Memaparkan ${startRecord}–${endRecord}
+      daripada ${totalRecords} rekod · Halaman ${page} daripada ${pages}
+    </div>
+  `;
+
+  pag.innerHTML = `
+    <div class="pagination-controls">${buttonsHtml}</div>
+    ${infoHtml}
+  `;
 }
+
 function share(){
  const items=filtered();
  if(!items.length){msg('Tiada rekod untuk dikongsi.','error');return}
@@ -279,8 +492,13 @@ function share(){
   t+=`\n\n*IN (BELUM DIIMBAS)*\n*${summary.manualIn??manualItems.length}*`;
   manualItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
  }else if(selectedType==='IN'){
-  t+=`\n*Jumlah IN Manual*\n*${summary.total??items.length}*`;
-  items.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+  t+=`\n*Jumlah IN Tanpa Scan QR*\n*${summary.total??items.length}*`;
+  items.forEach(r=>{t+=`\n• ${r.plate||'-'} | ${r.referenceId||'-'} | ${r.date||'-'} | ${r.updatedAt||'-'}`;});
+ }else if(selectedType==='Search Record'){
+  t+=`\n*Jumlah Carian Plat*\n*${summary.total??items.length}*`;
+  items.forEach(r=>{
+   t+=`\n• ${r.searchDateTime||'-'} | ${r.user||'-'} | ${r.plateSearched||'-'} | ${r.plateResult||'-'} | ${r.totalRecords??0} | ${r.status||'-'} | ${r.recordSource||'-'}`;
+  });
  }else{
   t+=`\nJenis: ${selectedType}\nJumlah: ${items.length}\n`;
   items.forEach((r,i)=>{
@@ -291,7 +509,28 @@ function share(){
 
  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
-document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{selectedType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));mode();search()}));
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{
+ selectedType=b.dataset.type;
+ records=[];
+ summary={};
+ page=1;
+ selectedStatus='';
+
+ $('total').textContent='0';
+ $('statA').textContent='0';
+ $('statB').textContent='0';
+ $('statC').textContent='0';
+ $('count').textContent='Sedang mencari rekod...';
+ $('thead').innerHTML='';
+ $('tbody').innerHTML='';
+ $('pagination').innerHTML='';
+
+ document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));
+
+ mode();
+ search();
+}));
 document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{selectedStatus=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));page=1;render()}));
 $('filterForm').addEventListener('submit',e=>{e.preventDefault();search()});
 $('resetBtn').addEventListener('click',()=>{$('startDate').value=today();$('endDate').value=today();$('q').value='';selectedStatus='';document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));search()});

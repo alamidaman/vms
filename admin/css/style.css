@@ -73,7 +73,7 @@ body .empty {text-align:center;padding:35px;color:var(--muted);}
 body .tag {display:inline-block;padding:5px 8px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;}
 body .positive {color:var(--green);}
 body .negative {color:var(--red);}
-body .message {display:none;padding:11px 14px;border-radius:8px;margin-bottom:16px;}
+body .message {display:none;padding:11px 14px;border-radius:8px;margin-bottom:16px;background:#eff6ff;color:#1d4ed8;}
 body .message.show {display:block;}
 body .message.error {background:#fef2f2;color:#b91c1c;}
 body .message.success {background:#f0fdf4;color:#166534;}
@@ -2556,4 +2556,60 @@ form.filters button {
         min-height: 36px;
         align-items: center;
     }
+}
+
+/* =====================================================
+   NOTIFIKASI - RESPONSIVE MOBILE
+===================================================== */
+
+@media (max-width: 767px) {
+
+    .notification-wrapper {
+        position: static !important;
+    }
+
+    .notification-dropdown {
+        position: fixed !important;
+
+        top: 68px !important;
+        left: 10px !important;
+        right: 10px !important;
+
+        width: auto !important;
+        max-width: none !important;
+
+        margin: 0 !important;
+        transform: none !important;
+
+        z-index: 99999 !important;
+
+        box-sizing: border-box;
+    }
+
+    .notification-dropdown.active,
+    .notification-dropdown.show {
+        display: block !important;
+    }
+
+    .notification-dropdown .notification-item {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .notification-dropdown .notification-item-content {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+}
+
+/* Skrin telefon kecil */
+@media (max-width: 380px) {
+
+    .notification-dropdown {
+        left: 8px !important;
+        right: 8px !important;
+        top: 64px !important;
+    }
+
 }
